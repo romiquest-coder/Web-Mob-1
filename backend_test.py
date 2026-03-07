@@ -1,6 +1,6 @@
 """
 FoodQuest AI Features Comprehensive Audit
-Testing AI-powered endpoints at https://gamified-eats.preview.emergentagent.com
+Testing AI-powered endpoints at https://fq-native-app.preview.emergentagent.com
 Test credentials: test@test.com / test
 
 Focused on AI Feature Testing:
@@ -19,7 +19,7 @@ import base64
 
 class FoodQuestAIAuditTest:
     def __init__(self):
-        self.base_url = "https://gamified-eats.preview.emergentagent.com"
+        self.base_url = "https://fq-native-app.preview.emergentagent.com"
         self.session = requests.Session()
         self.session.headers.update({"Content-Type": "application/json"})
         self.auth_token = None

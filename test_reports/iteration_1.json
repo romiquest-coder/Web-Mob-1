@@ -39,7 +39,7 @@
   "seed_data_creation": "None - used existing test user test@test.com/test",
   "retest_needed": false,
   "should_main_agent_self_test": false,
-  "context_for_next_testing_agent": "Full-stack FoodQuest mobile app tested successfully. Backend has 31 API endpoints, all critical ones verified. Frontend is Expo/React Native with file-based routing (Expo Router). Test user test@test.com/test works. App uses mobile-first design with bottom tab navigation (Feed, FoodCard, Surprise, Profile). Backend API at https://expo-quest-build.preview.emergentagent.com/api. Login flow redirects to home feed after authentication. Feed loads with hero section and multiple carousels (Foodie Feed, Near You, Today's Deals, Hidden Gems). All tabs are functional. Auth uses modal presentation. No critical issues found.",
+  "context_for_next_testing_agent": "Full-stack FoodQuest mobile app tested successfully. Backend has 31 API endpoints, all critical ones verified. Frontend is Expo/React Native with file-based routing (Expo Router). Test user test@test.com/test works. App uses mobile-first design with bottom tab navigation (Feed, FoodCard, Surprise, Profile). Backend API at https://fq-native-app.preview.emergentagent.com/api. Login flow redirects to home feed after authentication. Feed loads with hero section and multiple carousels (Foodie Feed, Near You, Today's Deals, Hidden Gems). All tabs are functional. Auth uses modal presentation. No critical issues found.",
   "features_tested": {
     "backend_apis": [
       "✓ Health check (/api/health)",
@@ -72,8 +72,8 @@
     ]
   },
   "test_environment": {
-    "frontend_url": "https://expo-quest-build.preview.emergentagent.com",
-    "backend_url": "https://expo-quest-build.preview.emergentagent.com/api",
+    "frontend_url": "https://fq-native-app.preview.emergentagent.com",
+    "backend_url": "https://fq-native-app.preview.emergentagent.com/api",
     "test_credentials": "test@test.com / test",
     "mobile_viewport": "390x844",
     "expo_version": "Running Metro bundler, tunnel connected",

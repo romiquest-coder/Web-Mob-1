@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONT, SPACING } from '../../constants/theme';
+import { COLORS, FONT } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 
 type SectionHeaderProps = {
   title: string;
@@ -10,15 +11,14 @@ type SectionHeaderProps = {
   light?: boolean;
 };
 
-export default function SectionHeader({ title, subtitle, onSeeAll, light = true }: SectionHeaderProps) {
-  const titleColor = light ? '#18181B' : COLORS.white;
-  const subColor = light ? '#71717A' : COLORS.gray400;
+export default function SectionHeader({ title, subtitle, onSeeAll }: SectionHeaderProps) {
+  const { colors } = useTheme();
 
   return (
     <View style={styles.wrap}>
       <View style={{ flex: 1 }}>
-        <Text style={[styles.title, { color: titleColor }]}>{title}</Text>
-        {subtitle && <Text style={[styles.sub, { color: subColor }]}>{subtitle}</Text>}
+        <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+        {subtitle && <Text style={[styles.sub, { color: colors.textMuted }]}>{subtitle}</Text>}
       </View>
       {onSeeAll && (
         <TouchableOpacity onPress={onSeeAll} style={styles.seeAll}>
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 12,
   },
-  title: { fontSize: 20, ...FONT.semibold },
+  title: { fontSize: 20, fontWeight: '800' },
   sub: { fontSize: 13, marginTop: 2 },
   seeAll: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   seeAllText: { fontSize: 13, ...FONT.semibold, color: COLORS.primary },

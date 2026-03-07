@@ -6,7 +6,7 @@ import os
 def base_url():
     """Get base URL from environment"""
     # Try multiple env vars or use default
-    url = os.environ.get('EXPO_PUBLIC_API_URL') or os.environ.get('EXPO_PUBLIC_BACKEND_URL') or 'https://expo-quest-build.preview.emergentagent.com'
+    url = os.environ.get('EXPO_PUBLIC_API_URL') or os.environ.get('EXPO_PUBLIC_BACKEND_URL') or 'https://fq-native-app.preview.emergentagent.com'
     return url.rstrip('/')
 
 @pytest.fixture(scope="session")

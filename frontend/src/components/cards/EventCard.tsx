@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONT, RADIUS, FALLBACK_IMG } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 
@@ -25,11 +26,12 @@ type EventCardProps = {
 };
 
 export default function EventCard({ event, onPress, width }: EventCardProps) {
+  const { colors, isDark } = useTheme();
   const cardWidth = width || SCREEN_W * 0.7;
   const imgUri = event.image || FALLBACK_IMG;
 
   return (
-    <TouchableOpacity style={[styles.card, { width: cardWidth }]} onPress={onPress} activeOpacity={0.85}>
+    <TouchableOpacity style={[styles.card, { width: cardWidth, backgroundColor: colors.card }]} onPress={onPress} activeOpacity={0.85}>
       <Image source={{ uri: imgUri }} style={styles.img} />
       {event.featured && (
         <View style={styles.featuredBadge}>
@@ -43,25 +45,25 @@ export default function EventCard({ event, onPress, width }: EventCardProps) {
         </View>
       )}
       <View style={styles.body}>
-        <Text style={styles.title} numberOfLines={2}>{event.title || 'Event'}</Text>
+        <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>{event.title || 'Event'}</Text>
         {event.date && (
           <View style={styles.metaRow}>
             <Ionicons name="calendar-outline" size={13} color={COLORS.primary} />
-            <Text style={styles.metaText}>{event.date}{event.time ? ` · ${event.time}` : ''}</Text>
+            <Text style={[styles.metaText, { color: colors.textSecondary }]}>{event.date}{event.time ? ` · ${event.time}` : ''}</Text>
           </View>
         )}
         {event.location && (
           <View style={styles.metaRow}>
             <Ionicons name="location-outline" size={13} color={COLORS.primary} />
-            <Text style={styles.metaText} numberOfLines={1}>{event.location}</Text>
+            <Text style={[styles.metaText, { color: colors.textSecondary }]} numberOfLines={1}>{event.location}</Text>
           </View>
         )}
         <View style={styles.bottomRow}>
           {event.price && <Text style={styles.price}>{event.price}</Text>}
           {event.attendees !== undefined && (
             <View style={styles.attendeesRow}>
-              <Ionicons name="people-outline" size={13} color={COLORS.gray400} />
-              <Text style={styles.attendeesText}>{event.attendees}</Text>
+              <Ionicons name="people-outline" size={13} color={colors.textMuted} />
+              <Text style={[styles.attendeesText, { color: colors.textMuted }]}>{event.attendees}</Text>
             </View>
           )}
         </View>
@@ -74,7 +76,6 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#FFF',
     shadowColor: '#000',
     shadowOpacity: 0.08,
     shadowRadius: 10,
@@ -96,11 +97,11 @@ const styles = StyleSheet.create({
   },
   categoryText: { fontSize: 10, ...FONT.semibold, color: '#FFF' },
   body: { padding: 12 },
-  title: { fontSize: 14, ...FONT.bold, color: '#18181B' },
+  title: { fontSize: 14, fontWeight: '800' },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
-  metaText: { fontSize: 12, color: '#52525B' },
+  metaText: { fontSize: 12 },
   bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
   price: { fontSize: 14, ...FONT.bold, color: COLORS.primary },
   attendeesRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  attendeesText: { fontSize: 12, color: COLORS.gray400 },
+  attendeesText: { fontSize: 12 },
 });
