@@ -19,6 +19,12 @@ FoodQuest is a gamified food discovery mobile app built with Expo/React Native, 
 - **Cards**: rounded-20px, glass effect (bg-black/45)
 - **Nav**: Instagram-style 4-tab bottom bar (Feed, FoodCard, Surprise, Profile)
 - **Feed**: Netflix horizontal carousels
+- **Logo**: Fork icon in orange/gold square + "Food" (dark) + "Quest" (orange) text
+- **FoodCard Icon**: Fork/knife in square frame, green (#10B981) when active
+- **Profile Icon**: People outline
+- **Quest Cards**: Dark (#1A1A2E) with Quest/AI Pick badges, Verify & Repost/Skip/Unsure buttons
+- **Hero**: "Cook Like a Chef / at home tonight" with glass filter bar
+- **Location Banner**: Orange (#FFF0E6) rounded pill "Set your location for personalized discoveries"
 
 ## Phase 1 - Core (COMPLETED)
 1. ✅ Auth (login + register with email/password)
