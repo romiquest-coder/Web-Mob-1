@@ -178,8 +178,10 @@ export default function HomeScreen() {
               <Text style={styles.surpriseText}>Surprise Me — Let AI decide</Text>
             </TouchableOpacity>
           </View>
+        </View>
 
-          {/* ── DARK GLASS PANEL ── */}
+        {/* ── DARK GLASS PANEL (outside hero for proper touch handling) ── */}
+        <View style={styles.glassPanelWrap}>
           <View style={styles.glassPanel}>
             <View style={styles.gpRow}>
               <FilterDropdown
@@ -220,19 +222,17 @@ export default function HomeScreen() {
               />
             </View>
             <View style={styles.actionsRow}>
-              <TouchableOpacity testID="promote-btn" style={styles.promoteBtn} onPress={() => router.push('/subscription')}>
+              <TouchableOpacity testID="promote-btn" style={styles.promoteBtn} onPress={() => { console.log('PROMOTE pressed'); router.push('/subscription'); }}>
                 <Ionicons name="lock-closed-outline" size={16} color="#FF6B35" />
                 <Text style={styles.promoteBtnText}>Promote</Text>
               </TouchableOpacity>
-              <TouchableOpacity testID="discover-btn" style={styles.discoverBtn} onPress={() => router.push({ pathname: '/recommendations', params: { comfort, vibe, cuisine, diet } })}>
+              <TouchableOpacity testID="discover-btn" style={styles.discoverBtn} onPress={() => { console.log('DISCOVER pressed', { comfort, vibe, cuisine, diet }); router.push({ pathname: '/recommendations', params: { comfort, vibe, cuisine, diet } }); }}>
                 <Ionicons name="sparkles" size={16} color="white" />
                 <Text style={styles.discoverBtnText}>Discover</Text>
               </TouchableOpacity>
             </View>
           </View>
         </View>
-
-        <View style={{ height: 70 }} />
 
         {/* ── LOCATION BANNER ── */}
         <TouchableOpacity testID="location-banner" style={styles.locationBanner}>
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   loadingText: { marginTop: 16, fontSize: 14, color: '#71717A' },
 
   // Hero
-  heroContainer: { position: 'relative', height: 400 },
+  heroContainer: { position: 'relative', height: 340 },
   heroImage: { width: '100%', height: '100%' },
   heroGradient: {
     position: 'absolute', bottom: 0, left: 0, right: 0, height: '60%',
@@ -390,9 +390,14 @@ const styles = StyleSheet.create({
   surpriseIcon: { fontSize: 18 },
   surpriseText: { fontSize: 16, color: 'rgba(255,255,255,0.8)', marginLeft: 6 },
 
-  // Glass panel
+  // Glass panel - pulled out of hero, overlaps with negative margin
+  glassPanelWrap: {
+    marginTop: -50,
+    paddingHorizontal: 16,
+    zIndex: 10,
+    marginBottom: 8,
+  },
   glassPanel: {
-    position: 'absolute', bottom: -60, left: 16, right: 16,
     backgroundColor: 'rgba(0,0,0,0.75)', borderRadius: 16, padding: 16,
   },
   gpRow: { flexDirection: 'row', alignItems: 'center' },
