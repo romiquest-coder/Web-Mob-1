@@ -4,14 +4,38 @@ import {
   ScrollView, TextInput, ActivityIndicator, Alert, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Camera, Upload, MapPin, Sparkles, Send, RefreshCw, Check } from 'lucide-react-native';
+import Svg, { Rect, Circle, Path } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { apiFetch } from '../../src/utils/api';
-import { COLORS, SPACING, RADIUS, FONT, API_URL } from '../../src/constants/theme';
+import { COLORS, SPACING, RADIUS, FONT } from '../../src/constants/theme';
+
+const DARK_BG = '#1C1C1C';
+const PRIMARY = '#FF6B35';
+const ACCENT = '#FFB347';
 
 type Stage = 'upload' | 'analyzing' | 'preview' | 'publishing' | 'success';
+
+/* ── FoodQuest Logo SVG ─────────────────────────── */
+function FoodQuestLogo() {
+  return (
+    <View style={{ width: 36, height: 36 }}>
+      <Svg width={36} height={36} viewBox="0 0 40 40">
+        <Rect x="2" y="2" width="36" height="36" rx="8" stroke="#FF6B35" strokeWidth="2" fill="none" />
+        <Circle cx="20" cy="16" r="8" stroke="#00CED1" strokeWidth="1.5" fill="none" />
+        <Path d="M10 10V22" stroke="#FFD700" strokeWidth="1.5" strokeLinecap="round" />
+        <Path d="M8 10V14" stroke="#FFD700" strokeWidth="1" strokeLinecap="round" />
+        <Path d="M12 10V14" stroke="#FFD700" strokeWidth="1" strokeLinecap="round" />
+        <Path d="M30 10V22" stroke="#FFD700" strokeWidth="1.5" strokeLinecap="round" />
+        <Path d="M30 10C32 10 33 12 33 14C33 16 31 17 30 17" stroke="#FFD700" strokeWidth="1" fill="none" />
+        <Path d="M35 5V11" stroke="#FF6B35" strokeWidth="1.5" strokeLinecap="round" />
+        <Path d="M32 8H38" stroke="#FF6B35" strokeWidth="1.5" strokeLinecap="round" />
+      </Svg>
+    </View>
+  );
+}
 
 export default function CreateFoodCardScreen() {
   const router = useRouter();
@@ -135,7 +159,7 @@ export default function CreateFoodCardScreen() {
       <SafeAreaView style={styles.safe}>
         <View style={styles.centeredContent}>
           <View style={styles.iconCircle}>
-            <Ionicons name="camera" size={40} color={COLORS.white} />
+            <Camera size={40} color="#FFFFFF" />
           </View>
           <Text style={styles.centeredTitle}>Create a FoodCard</Text>
           <Text style={styles.centeredSub}>Sign in to snap food photos and let AI create beautiful FoodCards</Text>
@@ -149,16 +173,31 @@ export default function CreateFoodCardScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
+      {/* ── TOP NAV BAR ── */}
+      <View style={styles.navBar}>
+        <View style={styles.navLogoRow}>
+          <FoodQuestLogo />
+          <Text style={styles.navLogoText}>
+            <Text style={{ color: PRIMARY }}>Food</Text>
+            <Text style={{ color: ACCENT }}>Quest</Text>
+          </Text>
+        </View>
+        <TouchableOpacity style={styles.phoneIcon}>
+          <Svg width={20} height={20} viewBox="0 0 24 24">
+            <Rect x="5" y="2" width="14" height="20" rx="2" stroke={PRIMARY} strokeWidth="2" fill="none" />
+          </Svg>
+        </TouchableOpacity>
+      </View>
+
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.headerIcon}>
-            <Ionicons name="sparkles" size={20} color={COLORS.accent} />
-          </View>
-          <View>
-            <Text style={styles.headerTitle}>Create FoodCard</Text>
-            <Text style={styles.headerSub}>Snap → AI Magic → Share</Text>
-          </View>
+        {/* ── HERO BANNER ── */}
+        <View style={styles.heroBanner}>
+          <Image
+            source={{ uri: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&q=80' }}
+            style={styles.heroImage}
+            resizeMode="cover"
+          />
+          <View style={styles.heroOverlay} />
         </View>
 
         {/* Stage: Upload */}
@@ -174,25 +213,25 @@ export default function CreateFoodCardScreen() {
                 <View style={{ width: '100%' }}>
                   <Image source={{ uri: imageUri }} style={styles.previewImg} />
                   <TouchableOpacity style={styles.removeImgBtn} onPress={resetFlow}>
-                    <Ionicons name="close" size={20} color={COLORS.white} />
+                    <Text style={{ color: '#FFF', fontSize: 20 }}>×</Text>
                   </TouchableOpacity>
                 </View>
               ) : (
                 <View style={styles.uploadPlaceholder}>
                   <View style={styles.uploadIconCircle}>
-                    <Ionicons name="camera" size={36} color={COLORS.white} />
+                    <Camera size={36} color="#FFFFFF" />
                   </View>
                   <Text style={styles.uploadTitle}>Snap or Upload</Text>
                   <Text style={styles.uploadSub}>Take a photo of your food or choose from gallery</Text>
                   <View style={styles.uploadActions}>
                     <TouchableOpacity style={styles.uploadActionBtn} onPress={() => pickImage(true)}>
-                      <Ionicons name="camera-outline" size={18} color={COLORS.gray500} />
+                      <Camera size={18} color="#A1A1AA" />
                       <Text style={styles.uploadActionText}>Camera</Text>
                     </TouchableOpacity>
                     <View style={styles.uploadDivider} />
                     <TouchableOpacity style={styles.uploadActionBtn} onPress={() => pickImage(false)}>
-                      <Ionicons name="image-outline" size={18} color={COLORS.gray500} />
-                      <Text style={styles.uploadActionText}>Gallery</Text>
+                      <Upload size={18} color="#A1A1AA" />
+                      <Text style={styles.uploadActionText}>Upload</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -200,16 +239,17 @@ export default function CreateFoodCardScreen() {
             </TouchableOpacity>
 
             <View style={styles.venueInput}>
-              <Ionicons name="storefront-outline" size={18} color={COLORS.gray400} />
+              <MapPin size={18} color="#71717A" />
               <TextInput
                 testID="venue-input"
                 style={styles.venueTextInput}
                 placeholder="Where are you? (Optional)"
-                placeholderTextColor={COLORS.gray400}
+                placeholderTextColor="#71717A"
                 value={venueName}
                 onChangeText={setVenueName}
               />
             </View>
+            <Text style={styles.venueHint}>Restaurant or cafe name...</Text>
 
             <TouchableOpacity
               testID="analyze-button"
@@ -218,7 +258,7 @@ export default function CreateFoodCardScreen() {
               disabled={!imageUri}
               activeOpacity={0.8}
             >
-              <Ionicons name="sparkles" size={18} color={COLORS.white} />
+              <Sparkles size={18} color="#FFFFFF" />
               <Text style={styles.analyzeBtnText}>Let AI Identify This Dish</Text>
             </TouchableOpacity>
           </View>
@@ -231,17 +271,12 @@ export default function CreateFoodCardScreen() {
               <View style={styles.analyzingImgWrap}>
                 <Image source={{ uri: imageUri }} style={styles.analyzingImg} />
                 <View style={styles.analyzingOverlay}>
-                  <ActivityIndicator size="large" color={COLORS.white} />
+                  <ActivityIndicator size="large" color="#FFFFFF" />
                 </View>
               </View>
             )}
             <Text style={styles.centeredTitle}>AI is analyzing your photo...</Text>
             <Text style={styles.centeredSub}>Identifying dish, estimating nutrition, generating hashtags</Text>
-            <View style={styles.analyzingIcons}>
-              <Ionicons name="restaurant-outline" size={18} color={COLORS.gray400} />
-              <Ionicons name="flame-outline" size={18} color={COLORS.gray400} />
-              <Ionicons name="pricetag-outline" size={18} color={COLORS.gray400} />
-            </View>
           </View>
         )}
 
@@ -250,16 +285,15 @@ export default function CreateFoodCardScreen() {
           <View style={styles.previewSection}>
             <View style={styles.previewCard}>
               <Image source={{ uri: imageUri || '' }} style={styles.previewCardImg} />
-              <View style={styles.previewImgOverlay} />
               <View style={styles.aiBadge}>
-                <Ionicons name="flash" size={12} color={COLORS.white} />
+                <Sparkles size={12} color="#FFFFFF" />
                 <Text style={styles.aiBadgeText}>AI Validated</Text>
               </View>
               <View style={styles.previewDishName}>
                 <Text style={styles.previewDishText}>{dishName}</Text>
                 {venueName ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <Ionicons name="storefront-outline" size={12} color="rgba(255,255,255,0.8)" />
+                    <MapPin size={12} color="rgba(255,255,255,0.8)" />
                     <Text style={styles.previewVenueText}>{venueName}</Text>
                   </View>
                 ) : null}
@@ -290,7 +324,7 @@ export default function CreateFoodCardScreen() {
                   <Text style={styles.macrosLabel}>Estimated Nutrition</Text>
                   <View style={styles.macrosGrid}>
                     {[
-                      { val: cardData.macros.estimated_calories, unit: 'kcal', color: COLORS.gray900 },
+                      { val: cardData.macros.estimated_calories, unit: 'kcal', color: '#18181B' },
                       { val: `${cardData.macros.protein_g}g`, unit: 'Protein', color: '#2563EB' },
                       { val: `${cardData.macros.carbs_g}g`, unit: 'Carbs', color: '#D97706' },
                       { val: `${cardData.macros.fat_g}g`, unit: 'Fat', color: '#DC2626' },
@@ -341,11 +375,11 @@ export default function CreateFoodCardScreen() {
 
             <View style={styles.actionRow}>
               <TouchableOpacity style={styles.secondaryBtn} onPress={resetFlow}>
-                <Ionicons name="refresh" size={16} color={COLORS.gray600} />
+                <RefreshCw size={16} color="#52525B" />
                 <Text style={styles.secondaryBtnText}>Start Over</Text>
               </TouchableOpacity>
               <TouchableOpacity testID="publish-button" style={styles.publishBtn} onPress={publishCard}>
-                <Ionicons name="send" size={16} color={COLORS.white} />
+                <Send size={16} color="#FFFFFF" />
                 <Text style={styles.publishBtnText}>Publish FoodCard</Text>
               </TouchableOpacity>
             </View>
@@ -355,8 +389,8 @@ export default function CreateFoodCardScreen() {
         {/* Stage: Publishing */}
         {stage === 'publishing' && (
           <View style={styles.centeredContent}>
-            <View style={[styles.iconCircle, { backgroundColor: COLORS.primary }]}>
-              <ActivityIndicator size="large" color={COLORS.white} />
+            <View style={[styles.iconCircle, { backgroundColor: PRIMARY }]}>
+              <ActivityIndicator size="large" color="#FFFFFF" />
             </View>
             <Text style={styles.centeredTitle}>Publishing your FoodCard...</Text>
             <Text style={styles.centeredSub}>This will just take a moment</Text>
@@ -366,8 +400,8 @@ export default function CreateFoodCardScreen() {
         {/* Stage: Success */}
         {stage === 'success' && (
           <View style={styles.centeredContent}>
-            <View style={[styles.iconCircle, { backgroundColor: COLORS.success }]}>
-              <Ionicons name="checkmark" size={40} color={COLORS.white} />
+            <View style={[styles.iconCircle, { backgroundColor: '#22C55E' }]}>
+              <Check size={40} color="#FFFFFF" />
             </View>
             <Text style={styles.centeredTitle}>FoodCard Published!</Text>
             <Text style={styles.centeredSub}>Your FoodCard is now live on your feed</Text>
@@ -382,152 +416,150 @@ export default function CreateFoodCardScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: COLORS.gray50 },
-  scrollContent: { paddingBottom: SPACING.xxl },
-  header: {
-    flexDirection: 'row', alignItems: 'center', gap: SPACING.md,
-    paddingHorizontal: SPACING.md, paddingVertical: SPACING.md,
-    backgroundColor: COLORS.white, borderBottomWidth: 1, borderBottomColor: COLORS.gray100,
+  safe: { flex: 1, backgroundColor: DARK_BG },
+  scrollContent: { paddingBottom: 32 },
+
+  // Nav
+  navBar: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: DARK_BG,
   },
-  headerIcon: {
-    width: 40, height: 40, borderRadius: RADIUS.lg,
-    backgroundColor: 'rgba(244,196,48,0.15)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  headerTitle: { fontSize: 20, ...FONT.bold, color: COLORS.gray900 },
-  headerSub: { fontSize: 13, color: COLORS.gray500 },
+  navLogoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  navLogoText: { fontSize: 20, fontWeight: '700' },
+  phoneIcon: { padding: 4 },
+
+  // Hero
+  heroBanner: { height: 160, position: 'relative' },
+  heroImage: { width: '100%', height: '100%' },
+  heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.3)' },
 
   // Upload
-  uploadSection: { padding: SPACING.md, gap: SPACING.md },
+  uploadSection: { padding: 16, marginTop: -40, gap: 12 },
   uploadArea: {
-    borderRadius: RADIUS.xxl, borderWidth: 2, borderStyle: 'dashed',
-    borderColor: COLORS.gray300, overflow: 'hidden', backgroundColor: COLORS.white,
+    borderRadius: 16, borderWidth: 2, borderStyle: 'dashed',
+    borderColor: 'rgba(255,255,255,0.3)', overflow: 'hidden', backgroundColor: DARK_BG,
   },
-  uploadAreaActive: { borderColor: COLORS.primary, borderStyle: 'solid' },
+  uploadAreaActive: { borderColor: PRIMARY, borderStyle: 'solid' },
   previewImg: { width: '100%', aspectRatio: 4 / 3 },
   removeImgBtn: {
     position: 'absolute', top: 12, right: 12,
     width: 36, height: 36, borderRadius: 18,
     backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center',
   },
-  uploadPlaceholder: { paddingVertical: 48, alignItems: 'center', gap: SPACING.sm },
+  uploadPlaceholder: { paddingVertical: 48, alignItems: 'center', gap: 8 },
   uploadIconCircle: {
     width: 72, height: 72, borderRadius: 36,
-    backgroundColor: COLORS.primary,
-    alignItems: 'center', justifyContent: 'center', marginBottom: SPACING.sm,
+    backgroundColor: PRIMARY,
+    alignItems: 'center', justifyContent: 'center', marginBottom: 8,
   },
-  uploadTitle: { fontSize: 18, ...FONT.bold, color: COLORS.gray900 },
-  uploadSub: { fontSize: 14, color: COLORS.gray500, textAlign: 'center', paddingHorizontal: SPACING.xl },
-  uploadActions: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, marginTop: SPACING.md },
+  uploadTitle: { fontSize: 18, fontWeight: '700', color: '#FFFFFF' },
+  uploadSub: { fontSize: 14, color: '#A1A1AA', textAlign: 'center', paddingHorizontal: 24 },
+  uploadActions: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 16 },
   uploadActionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  uploadActionText: { fontSize: 13, color: COLORS.gray500 },
-  uploadDivider: { width: 1, height: 16, backgroundColor: COLORS.gray300 },
+  uploadActionText: { fontSize: 13, color: '#A1A1AA' },
+  uploadDivider: { width: 1, height: 16, backgroundColor: 'rgba(255,255,255,0.2)' },
 
   venueInput: {
-    flexDirection: 'row', alignItems: 'center', gap: SPACING.sm,
-    backgroundColor: COLORS.white, borderRadius: RADIUS.xl,
-    paddingHorizontal: SPACING.md, height: 52,
-    borderWidth: 1, borderColor: COLORS.gray200,
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12,
+    paddingHorizontal: 16, height: 52,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
   },
-  venueTextInput: { flex: 1, fontSize: 14, color: COLORS.gray900 },
+  venueTextInput: { flex: 1, fontSize: 14, color: '#FFFFFF' },
+  venueHint: { fontSize: 12, color: '#71717A', marginLeft: 4, marginTop: -4 },
 
   analyzeBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    height: 56, borderRadius: RADIUS.xl, backgroundColor: COLORS.primary,
+    height: 52, borderRadius: 26, backgroundColor: PRIMARY, marginTop: 8,
   },
   analyzeBtnDisabled: { opacity: 0.5 },
-  analyzeBtnText: { fontSize: 16, ...FONT.bold, color: COLORS.white },
+  analyzeBtnText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
 
   // Analyzing
-  analyzingImgWrap: { width: 120, height: 120, borderRadius: RADIUS.xl, overflow: 'hidden', marginBottom: SPACING.lg },
+  analyzingImgWrap: { width: 120, height: 120, borderRadius: 16, overflow: 'hidden', marginBottom: 20 },
   analyzingImg: { width: '100%', height: '100%' },
   analyzingOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center',
   },
-  analyzingIcons: { flexDirection: 'row', gap: SPACING.lg, marginTop: SPACING.md },
 
   // Preview
-  previewSection: { padding: SPACING.md, gap: SPACING.md },
-  previewCard: { borderRadius: RADIUS.xxl, overflow: 'hidden', backgroundColor: COLORS.white },
+  previewSection: { padding: 16, gap: 12 },
+  previewCard: { borderRadius: 20, overflow: 'hidden', backgroundColor: '#27272A' },
   previewCardImg: { width: '100%', aspectRatio: 4 / 3 },
-  previewImgOverlay: {
-    position: 'absolute', bottom: 0, left: 0, right: 0, height: 100,
-    backgroundColor: 'rgba(0,0,0,0.01)',
-  },
   aiBadge: {
     position: 'absolute', top: 12, left: 12,
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: COLORS.success, borderRadius: RADIUS.full,
+    backgroundColor: '#22C55E', borderRadius: 20,
     paddingHorizontal: 10, paddingVertical: 5,
   },
-  aiBadgeText: { fontSize: 11, ...FONT.bold, color: COLORS.white },
+  aiBadgeText: { fontSize: 11, fontWeight: '700', color: '#FFFFFF' },
   previewDishName: { position: 'absolute', bottom: 16, left: 16, right: 16 },
-  previewDishText: { fontSize: 22, ...FONT.bold, color: COLORS.white },
+  previewDishText: { fontSize: 22, fontWeight: '700', color: '#FFFFFF' },
   previewVenueText: { fontSize: 13, color: 'rgba(255,255,255,0.8)' },
 
   previewDetails: {
-    backgroundColor: COLORS.white, borderRadius: RADIUS.xl,
-    padding: SPACING.md, gap: SPACING.md,
+    backgroundColor: '#27272A', borderRadius: 16,
+    padding: 16, gap: 12,
   },
-  detailLabel: { fontSize: 11, ...FONT.medium, color: COLORS.gray500, textTransform: 'uppercase' },
-  detailText: { fontSize: 14, color: COLORS.gray700, lineHeight: 20 },
+  detailLabel: { fontSize: 11, fontWeight: '500', color: '#A1A1AA', textTransform: 'uppercase' },
+  detailText: { fontSize: 14, color: '#E4E4E7', lineHeight: 20 },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tag: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: RADIUS.full },
-  tagText: { fontSize: 12, ...FONT.medium },
+  tag: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20 },
+  tagText: { fontSize: 12, fontWeight: '500' },
 
   macrosBox: {
-    backgroundColor: COLORS.gray50, borderRadius: RADIUS.lg, padding: SPACING.md,
+    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, padding: 12,
   },
-  macrosLabel: { fontSize: 11, ...FONT.medium, color: COLORS.gray500, marginBottom: 8 },
+  macrosLabel: { fontSize: 11, fontWeight: '500', color: '#A1A1AA', marginBottom: 8 },
   macrosGrid: { flexDirection: 'row', justifyContent: 'space-around' },
   macroItem: { alignItems: 'center' },
-  macroVal: { fontSize: 18, ...FONT.bold },
-  macroUnit: { fontSize: 11, color: COLORS.gray500 },
+  macroVal: { fontSize: 18, fontWeight: '700' },
+  macroUnit: { fontSize: 11, color: '#A1A1AA' },
 
   vibeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   vibeChip: {
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.full,
-    backgroundColor: COLORS.gray100,
+    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.1)',
   },
-  vibeChipActive: { backgroundColor: COLORS.primary },
-  vibeChipText: { fontSize: 13, color: COLORS.gray600 },
-  vibeChipTextActive: { color: COLORS.white, ...FONT.semibold },
+  vibeChipActive: { backgroundColor: PRIMARY },
+  vibeChipText: { fontSize: 13, color: '#A1A1AA' },
+  vibeChipTextActive: { color: '#FFFFFF', fontWeight: '600' },
 
   captionBox: {
-    backgroundColor: '#FFF5F0', borderRadius: RADIUS.lg, padding: SPACING.md,
+    backgroundColor: 'rgba(255,107,53,0.1)', borderRadius: 12, padding: 12,
   },
-  captionLabel: { fontSize: 11, ...FONT.medium, color: COLORS.primary, marginBottom: 4 },
-  captionText: { fontSize: 13, color: COLORS.gray700, lineHeight: 18 },
+  captionLabel: { fontSize: 11, fontWeight: '500', color: PRIMARY, marginBottom: 4 },
+  captionText: { fontSize: 13, color: '#E4E4E7', lineHeight: 18 },
 
-  actionRow: { flexDirection: 'row', gap: SPACING.md },
+  actionRow: { flexDirection: 'row', gap: 12 },
   secondaryBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    height: 52, borderRadius: RADIUS.xl, borderWidth: 1, borderColor: COLORS.gray200,
-    backgroundColor: COLORS.white,
+    height: 52, borderRadius: 26, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: 'transparent',
   },
-  secondaryBtnText: { fontSize: 14, ...FONT.semibold, color: COLORS.gray600 },
+  secondaryBtnText: { fontSize: 14, fontWeight: '600', color: '#A1A1AA' },
   publishBtn: {
     flex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    height: 52, borderRadius: RADIUS.xl, backgroundColor: COLORS.primary,
+    height: 52, borderRadius: 26, backgroundColor: PRIMARY,
   },
-  publishBtnText: { fontSize: 14, ...FONT.bold, color: COLORS.white },
+  publishBtnText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
 
-  // Centered content (auth gate, success, analyzing)
+  // Centered content
   centeredContent: {
     flex: 1, alignItems: 'center', justifyContent: 'center',
-    paddingHorizontal: SPACING.xl, paddingVertical: SPACING.xxl * 2,
+    paddingHorizontal: 32, paddingVertical: 80,
   },
   iconCircle: {
-    width: 80, height: 80, borderRadius: 28,
-    backgroundColor: COLORS.primary,
-    alignItems: 'center', justifyContent: 'center', marginBottom: SPACING.lg,
+    width: 80, height: 80, borderRadius: 40,
+    backgroundColor: PRIMARY,
+    alignItems: 'center', justifyContent: 'center', marginBottom: 20,
   },
-  centeredTitle: { fontSize: 20, ...FONT.bold, color: COLORS.gray900, textAlign: 'center', marginBottom: SPACING.sm },
-  centeredSub: { fontSize: 14, color: COLORS.gray500, textAlign: 'center', marginBottom: SPACING.lg, lineHeight: 20 },
+  centeredTitle: { fontSize: 20, fontWeight: '700', color: '#FFFFFF', textAlign: 'center', marginBottom: 8 },
+  centeredSub: { fontSize: 14, color: '#A1A1AA', textAlign: 'center', marginBottom: 20, lineHeight: 20 },
   primaryBtn: {
-    height: 52, borderRadius: RADIUS.xl, backgroundColor: COLORS.primary,
-    paddingHorizontal: SPACING.xl, alignItems: 'center', justifyContent: 'center',
+    height: 52, borderRadius: 26, backgroundColor: PRIMARY,
+    paddingHorizontal: 32, alignItems: 'center', justifyContent: 'center',
   },
-  primaryBtnText: { fontSize: 16, ...FONT.bold, color: COLORS.white },
+  primaryBtnText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
 });

@@ -4,23 +4,48 @@ import {
   ScrollView, FlatList, Image, ActivityIndicator, Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { ArrowLeft, Search, RefreshCw, Utensils, ShoppingBag, ChefHat } from 'lucide-react-native';
+import Svg, { Rect, Circle, Path } from 'react-native-svg';
+import { useRouter } from 'expo-router';
 import { COLORS, SPACING, RADIUS, FONT, FALLBACK_IMG, API_URL } from '../../src/constants/theme';
 import { apiFetch } from '../../src/utils/api';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 const CARD_W = SCREEN_W * 0.75;
+const DARK_BG = '#1C1C1C';
+const GLASS_BG = 'rgba(45,45,45,0.95)';
+const PRIMARY = '#FF6B35';
+const ACCENT = '#FFB347';
 
 const PROMPTS = [
   'best brunch near me', 'healthy dinner under $30', 'easy pasta tonight',
   'romantic date night', 'comfort food', 'quick lunch', 'vegan street food', 'late-night ramen',
 ];
 
-const TABS = [
-  { key: 'dine-out', label: 'Dine Out', icon: 'restaurant-outline' },
-  { key: 'order-in', label: 'Order In', icon: 'bag-outline' },
-  { key: 'prepare-it', label: 'Prepare It', icon: 'flame-outline' },
+const FILTER_TABS = [
+  { key: 'dine-out', label: 'Dine Out', Icon: Utensils },
+  { key: 'order-in', label: 'Order In', Icon: ShoppingBag },
+  { key: 'prepare-it', label: 'Prepare It', Icon: ChefHat },
 ];
+
+/* ── FoodQuest Logo SVG ─────────────────────────── */
+function FoodQuestLogo() {
+  return (
+    <View style={{ width: 36, height: 36 }}>
+      <Svg width={36} height={36} viewBox="0 0 40 40">
+        <Rect x="2" y="2" width="36" height="36" rx="8" stroke="#FF6B35" strokeWidth="2" fill="none" />
+        <Circle cx="20" cy="16" r="8" stroke="#00CED1" strokeWidth="1.5" fill="none" />
+        <Path d="M10 10V22" stroke="#FFD700" strokeWidth="1.5" strokeLinecap="round" />
+        <Path d="M8 10V14" stroke="#FFD700" strokeWidth="1" strokeLinecap="round" />
+        <Path d="M12 10V14" stroke="#FFD700" strokeWidth="1" strokeLinecap="round" />
+        <Path d="M30 10V22" stroke="#FFD700" strokeWidth="1.5" strokeLinecap="round" />
+        <Path d="M30 10C32 10 33 12 33 14C33 16 31 17 30 17" stroke="#FFD700" strokeWidth="1" fill="none" />
+        <Path d="M35 5V11" stroke="#FF6B35" strokeWidth="1.5" strokeLinecap="round" />
+        <Path d="M32 8H38" stroke="#FF6B35" strokeWidth="1.5" strokeLinecap="round" />
+      </Svg>
+    </View>
+  );
+}
 
 function ResultCard({ item }: { item: any }) {
   return (
@@ -30,26 +55,13 @@ function ResultCard({ item }: { item: any }) {
         <Text style={cardStyles.name} numberOfLines={1}>{item.name || item.dish_name || 'Dish'}</Text>
         {item.restaurant && <Text style={cardStyles.sub} numberOfLines={1}>{item.restaurant}</Text>}
         {item.description && <Text style={cardStyles.desc} numberOfLines={2}>{item.description}</Text>}
-        <View style={cardStyles.metaRow}>
-          {item.cuisine && (
-            <View style={cardStyles.pill}>
-              <Text style={cardStyles.pillText}>{item.cuisine}</Text>
-            </View>
-          )}
-          {item.price && <Text style={cardStyles.price}>${item.price}</Text>}
-          {item.rating && (
-            <View style={cardStyles.ratingRow}>
-              <Ionicons name="star" size={12} color={COLORS.accent} />
-              <Text style={cardStyles.ratingText}>{item.rating}</Text>
-            </View>
-          )}
-        </View>
       </View>
     </View>
   );
 }
 
 export default function SurpriseMeScreen() {
+  const router = useRouter();
   const [query, setQuery] = useState('');
   const [viewMode, setViewMode] = useState<'surprise' | 'search'>('surprise');
   const [activeTab, setActiveTab] = useState('dine-out');
@@ -98,71 +110,110 @@ export default function SurpriseMeScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <View style={styles.headerIcon}>
-            <Ionicons name="sparkles" size={20} color={COLORS.accent} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.headerTitle}>
-              {viewMode === 'search' ? 'Search Results' : 'Surprise Me'}
-            </Text>
-            <Text style={styles.headerSub}>AI-powered food discovery</Text>
-          </View>
-          {viewMode === 'search' && (
-            <TouchableOpacity onPress={goBackToSurprise} style={styles.backBtn}>
-              <Ionicons name="sparkles" size={16} color={COLORS.primary} />
-              <Text style={styles.backBtnText}>New Surprises</Text>
-            </TouchableOpacity>
-          )}
+      {/* ── TOP NAV BAR ── */}
+      <View style={styles.navBar}>
+        <View style={styles.navLogoRow}>
+          <FoodQuestLogo />
+          <Text style={styles.navLogoText}>
+            <Text style={{ color: PRIMARY }}>Food</Text>
+            <Text style={{ color: ACCENT }}>Quest</Text>
+          </Text>
         </View>
-
-        {/* Search bar */}
-        <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={COLORS.gray400} />
-          <TextInput
-            testID="surprise-search-input"
-            style={styles.searchInput}
-            placeholder="What are you craving?"
-            placeholderTextColor={COLORS.gray400}
-            value={query}
-            onChangeText={setQuery}
-            onSubmitEditing={doSearch}
-            returnKeyType="search"
-          />
-          {query.length > 0 && (
-            <TouchableOpacity onPress={() => setQuery('')}>
-              <Ionicons name="close-circle" size={18} color={COLORS.gray400} />
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity
-            testID="surprise-search-btn"
-            style={styles.searchGoBtn}
-            onPress={doSearch}
-          >
-            <Text style={styles.searchGoBtnText}>Go</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Quick prompts */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.promptsRow}>
-          {PROMPTS.map(p => (
-            <TouchableOpacity
-              key={p}
-              style={styles.promptPill}
-              onPress={() => { setQuery(p); }}
-            >
-              <Text style={styles.promptPillText}>{p}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+        <TouchableOpacity style={styles.phoneIcon}>
+          <Svg width={20} height={20} viewBox="0 0 24 24">
+            <Rect x="5" y="2" width="14" height="20" rx="2" stroke={PRIMARY} strokeWidth="2" fill="none" />
+          </Svg>
+        </TouchableOpacity>
       </View>
 
-      {/* Content */}
+      {/* ── HERO SECTION WITH SEARCH ── */}
+      <View style={styles.heroSection}>
+        <Image
+          source={{ uri: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80' }}
+          style={styles.heroImage}
+          resizeMode="cover"
+        />
+        <View style={styles.heroOverlay} />
+        
+        <View style={styles.heroContent}>
+          {/* Back Button */}
+          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+            <ArrowLeft size={18} color="#FFFFFF" />
+            <Text style={styles.backText}>Back</Text>
+          </TouchableOpacity>
+
+          {/* Title */}
+          <Text style={styles.heroTitle}>Surprise Me <Text style={{ color: PRIMARY }}>!</Text></Text>
+          <Text style={styles.heroSubtitle}>Tell us what you're craving — AI finds the best picks</Text>
+
+          {/* Search Bar */}
+          <View style={styles.searchBar}>
+            <Search size={18} color="#A1A1AA" />
+            <TextInput
+              testID="surprise-search-input"
+              style={styles.searchInput}
+              placeholder="e.g., vegan brunch, late-night ramen..."
+              placeholderTextColor="#71717A"
+              value={query}
+              onChangeText={setQuery}
+              onSubmitEditing={doSearch}
+              returnKeyType="search"
+            />
+            <TouchableOpacity
+              testID="surprise-search-btn"
+              style={styles.searchGoBtn}
+              onPress={doSearch}
+            >
+              <Search size={16} color="white" />
+              <Text style={styles.searchGoBtnText}>Search</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Quick Prompts */}
+          <View style={styles.promptsSection}>
+            <Text style={styles.tryLabel}>Try:</Text>
+            <View style={styles.promptsWrap}>
+              {PROMPTS.map(p => (
+                <TouchableOpacity
+                  key={p}
+                  style={styles.promptPill}
+                  onPress={() => setQuery(p)}
+                >
+                  <Text style={styles.promptPillText}>{p}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* ── FILTER TABS ── */}
+      <View style={styles.filterTabsRow}>
+        {FILTER_TABS.map(tab => {
+          const isActive = activeTab === tab.key;
+          return (
+            <TouchableOpacity
+              key={tab.key}
+              style={[styles.filterTab, isActive && styles.filterTabActive]}
+              onPress={() => setActiveTab(tab.key)}
+            >
+              <tab.Icon size={16} color={isActive ? '#FFFFFF' : '#A1A1AA'} />
+              <Text style={[styles.filterTabText, isActive && styles.filterTabTextActive]}>
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+        <TouchableOpacity style={styles.newSurprisesBtn} onPress={fetchSurprise}>
+          <RefreshCw size={14} color="#FFFFFF" />
+          <Text style={styles.newSurprisesBtnText}>New Surprises</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* ── CONTENT ── */}
       {searchLoading ? (
         <View style={styles.loadingWrap}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <ActivityIndicator size="large" color={PRIMARY} />
           <Text style={styles.loadingText}>AI is searching...</Text>
         </View>
       ) : viewMode === 'search' && searchResults ? (
@@ -173,7 +224,6 @@ export default function SurpriseMeScreen() {
           renderItem={({ item }) => <ResultCard item={item} />}
           ListEmptyComponent={
             <View style={styles.emptyWrap}>
-              <Ionicons name="search-outline" size={48} color={COLORS.gray300} />
               <Text style={styles.emptyText}>No results found. Try a different query!</Text>
             </View>
           }
@@ -182,7 +232,7 @@ export default function SurpriseMeScreen() {
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.surpriseContent}>
           {loading ? (
             <View style={styles.loadingWrap}>
-              <ActivityIndicator size="large" color={COLORS.primary} />
+              <ActivityIndicator size="large" color={PRIMARY} />
               <Text style={styles.loadingText}>Cooking up surprises...</Text>
             </View>
           ) : (
@@ -205,21 +255,12 @@ export default function SurpriseMeScreen() {
                         {item.restaurant && (
                           <Text style={styles.surpriseCardSub} numberOfLines={1}>{item.restaurant}</Text>
                         )}
-                        {item.description && (
-                          <Text style={styles.surpriseCardDesc} numberOfLines={2}>{item.description}</Text>
-                        )}
                       </View>
                     </View>
                   )}
                 />
               </View>
             ))
-          )}
-          {!loading && Object.keys(sections).length === 0 && (
-            <View style={styles.emptyWrap}>
-              <Ionicons name="sparkles-outline" size={48} color={COLORS.gray300} />
-              <Text style={styles.emptyText}>No surprises yet. Pull to refresh!</Text>
-            </View>
           )}
         </ScrollView>
       )}
@@ -228,90 +269,112 @@ export default function SurpriseMeScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: COLORS.gray50 },
-  header: { backgroundColor: COLORS.white, paddingBottom: SPACING.sm, borderBottomWidth: 1, borderBottomColor: COLORS.gray100 },
-  headerTop: {
-    flexDirection: 'row', alignItems: 'center', gap: SPACING.sm,
-    paddingHorizontal: SPACING.md, paddingTop: SPACING.sm, paddingBottom: SPACING.sm,
+  safe: { flex: 1, backgroundColor: '#FFFFFF' },
+  
+  // Nav
+  navBar: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: DARK_BG,
   },
-  headerIcon: {
-    width: 36, height: 36, borderRadius: RADIUS.md,
-    backgroundColor: 'rgba(244,196,48,0.15)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  headerTitle: { fontSize: 20, ...FONT.bold, color: COLORS.gray900 },
-  headerSub: { fontSize: 12, color: COLORS.gray500 },
-  backBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingHorizontal: 12, paddingVertical: 6,
-    borderRadius: RADIUS.full, borderWidth: 1, borderColor: COLORS.primary,
-  },
-  backBtnText: { fontSize: 12, ...FONT.semibold, color: COLORS.primary },
+  navLogoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  navLogoText: { fontSize: 20, fontWeight: '700' },
+  phoneIcon: { padding: 4 },
 
+  // Hero
+  heroSection: { position: 'relative', minHeight: 360 },
+  heroImage: { width: '100%', height: '100%', position: 'absolute' },
+  heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.55)' },
+  heroContent: { padding: 16, paddingTop: 12 },
+  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 },
+  backText: { color: '#FFFFFF', fontSize: 14 },
+  heroTitle: { fontSize: 28, fontWeight: '700', color: '#FFFFFF', marginBottom: 4 },
+  heroSubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.8)', marginBottom: 16 },
+
+  // Search
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    marginHorizontal: SPACING.md, backgroundColor: COLORS.gray50,
-    borderRadius: RADIUS.xl, paddingHorizontal: SPACING.md, height: 48,
-    borderWidth: 1, borderColor: COLORS.gray200,
+    backgroundColor: 'rgba(50,50,50,0.9)', borderRadius: 28,
+    paddingLeft: 16, paddingRight: 4, height: 52,
   },
-  searchInput: { flex: 1, fontSize: 14, color: COLORS.gray900 },
+  searchInput: { flex: 1, fontSize: 14, color: '#FFFFFF' },
   searchGoBtn: {
-    backgroundColor: COLORS.primary, borderRadius: RADIUS.lg,
-    paddingHorizontal: 16, paddingVertical: 8,
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: PRIMARY, borderRadius: 24,
+    paddingHorizontal: 16, paddingVertical: 10,
   },
-  searchGoBtnText: { fontSize: 13, ...FONT.bold, color: COLORS.white },
+  searchGoBtnText: { fontSize: 14, fontWeight: '600', color: '#FFFFFF' },
 
-  promptsRow: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.sm, gap: 8 },
+  // Prompts
+  promptsSection: { marginTop: 16 },
+  tryLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 13, marginBottom: 10 },
+  promptsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   promptPill: {
     paddingHorizontal: 14, paddingVertical: 8,
-    backgroundColor: COLORS.background, borderRadius: RADIUS.full,
-    borderWidth: 1, borderColor: 'rgba(255,107,53,0.2)',
+    backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 20,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)',
   },
-  promptPillText: { fontSize: 12, color: COLORS.primary, ...FONT.medium },
+  promptPillText: { fontSize: 12, color: '#FFFFFF' },
 
-  loadingWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: SPACING.xxl * 2 },
-  loadingText: { marginTop: SPACING.md, fontSize: 14, color: COLORS.gray500 },
+  // Filter tabs
+  filterTabsRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1, borderBottomColor: '#E4E4E7',
+  },
+  filterTab: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 12, paddingVertical: 8,
+  },
+  filterTabActive: {},
+  filterTabText: { fontSize: 13, color: '#71717A' },
+  filterTabTextActive: { color: '#18181B', fontWeight: '600' },
+  newSurprisesBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    marginLeft: 'auto',
+    backgroundColor: '#18181B', borderRadius: 20,
+    paddingHorizontal: 14, paddingVertical: 8,
+  },
+  newSurprisesBtnText: { fontSize: 12, fontWeight: '600', color: '#FFFFFF' },
 
-  surpriseContent: { paddingBottom: SPACING.xxl },
-  surpriseSection: { marginTop: SPACING.lg },
+  // Loading
+  loadingWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 80 },
+  loadingText: { marginTop: 12, fontSize: 14, color: '#71717A' },
+
+  // Surprise content
+  surpriseContent: { paddingBottom: 32 },
+  surpriseSection: { marginTop: 20 },
   sectionTitle: {
-    fontSize: 18, ...FONT.bold, color: COLORS.gray900,
-    paddingHorizontal: SPACING.md, marginBottom: SPACING.sm,
+    fontSize: 18, fontWeight: '700', color: '#18181B',
+    paddingHorizontal: 16, marginBottom: 12,
   },
-  carousel: { paddingLeft: SPACING.md, paddingRight: SPACING.sm, gap: SPACING.md },
+  carousel: { paddingLeft: 16, paddingRight: 8, gap: 12 },
   surpriseCard: {
-    borderRadius: RADIUS.xl, overflow: 'hidden',
-    backgroundColor: COLORS.white,
-    shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
+    borderRadius: 16, overflow: 'hidden',
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
-  surpriseImg: { width: '100%', height: 160, backgroundColor: COLORS.gray200 },
+  surpriseImg: { width: '100%', height: 160, backgroundColor: '#E4E4E7' },
   surpriseBody: { padding: 12 },
-  surpriseCardTitle: { fontSize: 14, ...FONT.bold, color: COLORS.gray900 },
-  surpriseCardSub: { fontSize: 12, ...FONT.medium, color: COLORS.gray600, marginTop: 2 },
-  surpriseCardDesc: { fontSize: 12, color: COLORS.gray500, marginTop: 4, lineHeight: 16 },
+  surpriseCardTitle: { fontSize: 14, fontWeight: '700', color: '#18181B' },
+  surpriseCardSub: { fontSize: 12, color: '#71717A', marginTop: 2 },
 
-  resultsList: { padding: SPACING.md, gap: SPACING.md, paddingBottom: SPACING.xxl },
-  emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingVertical: SPACING.xxl * 2, gap: SPACING.md },
-  emptyText: { fontSize: 14, color: COLORS.gray400, textAlign: 'center' },
+  // Results
+  resultsList: { padding: 16, gap: 12, paddingBottom: 32 },
+  emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 12 },
+  emptyText: { fontSize: 14, color: '#71717A', textAlign: 'center' },
 });
 
 const cardStyles = StyleSheet.create({
   card: {
-    flexDirection: 'row', backgroundColor: COLORS.white,
-    borderRadius: RADIUS.xl, overflow: 'hidden',
+    flexDirection: 'row', backgroundColor: '#FFFFFF',
+    borderRadius: 16, overflow: 'hidden',
     shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
-  img: { width: 120, height: 120, backgroundColor: COLORS.gray200 },
+  img: { width: 100, height: 100, backgroundColor: '#E4E4E7' },
   body: { flex: 1, padding: 12, justifyContent: 'center', gap: 4 },
-  name: { fontSize: 15, ...FONT.bold, color: COLORS.gray900 },
-  sub: { fontSize: 12, ...FONT.medium, color: COLORS.gray600 },
-  desc: { fontSize: 12, color: COLORS.gray500, lineHeight: 16 },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  pill: { backgroundColor: '#FFF7ED', paddingHorizontal: 8, paddingVertical: 3, borderRadius: RADIUS.full },
-  pillText: { fontSize: 11, color: '#EA580C', ...FONT.medium },
-  price: { fontSize: 13, ...FONT.bold, color: COLORS.primary },
-  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  ratingText: { fontSize: 12, ...FONT.semibold, color: COLORS.gray700 },
+  name: { fontSize: 15, fontWeight: '700', color: '#18181B' },
+  sub: { fontSize: 12, color: '#71717A' },
+  desc: { fontSize: 12, color: '#A1A1AA', lineHeight: 16 },
 });
