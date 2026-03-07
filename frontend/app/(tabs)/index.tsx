@@ -582,7 +582,7 @@ const styles = StyleSheet.create({
   surpriseIcon: { fontSize: 18 },
   surpriseText: { fontSize: 15, fontWeight: '600', color: ACCENT, marginLeft: 6 },
 
-  glassPanelWrap: { marginTop: -60, paddingHorizontal: 16, zIndex: 10 },
+  glassPanelWrap: { marginTop: -70, paddingHorizontal: 16, zIndex: 10 },
   glassPanel: { borderRadius: 20, padding: 16 },
   gpRow: { flexDirection: 'row', alignItems: 'center' },
   modeSelector: { flexDirection: 'row', alignItems: 'center', gap: 6 },
