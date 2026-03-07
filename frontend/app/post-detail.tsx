@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../src/contexts/AuthContext';
+import { useTheme } from '../src/contexts/ThemeContext';
 import { apiFetch } from '../src/utils/api';
 import { COLORS, SPACING, RADIUS, FONT, FALLBACK_IMG } from '../src/constants/theme';
 
@@ -24,6 +25,7 @@ export default function PostDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ postId?: string }>();
   const { user } = useAuth();
+  const { colors, isDark } = useTheme();
   const postId = params.postId || '';
 
   const [post, setPost] = useState<any>(null);
@@ -32,7 +34,6 @@ export default function PostDetailScreen() {
   const [newComment, setNewComment] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [showReactions, setShowReactions] = useState(false);
 
   const fetchPost = useCallback(async () => {
     if (!postId) return;
@@ -79,17 +80,16 @@ export default function PostDetailScreen() {
       });
       fetchPost();
     } catch {}
-    setShowReactions(false);
   };
 
   return (
-    <SafeAreaView style={s.safe} edges={['top']}>
+    <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
-      <View style={s.header}>
+      <View style={[s.header, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={s.backBtn}>
-          <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+          <Ionicons name="arrow-back" size={22} color={colors.text} />
         </TouchableOpacity>
-        <Text style={s.headerTitle}>Post</Text>
+        <Text style={[s.headerTitle, { color: colors.text }]}>Post</Text>
         <View style={{ width: 32 }} />
       </View>
 
@@ -114,18 +114,18 @@ export default function PostDetailScreen() {
                       <TouchableOpacity
                         key={r.type}
                         testID={`reaction-${r.type}`}
-                        style={[s.reactionChip, count > 0 && s.reactionChipActive]}
+                        style={[s.reactionChip, { backgroundColor: colors.card, borderColor: colors.border }, count > 0 && { borderColor: COLORS.primary, backgroundColor: isDark ? 'rgba(255,107,53,0.1)' : '#FFF0E6' }]}
                         onPress={() => toggleReaction(r.type)}
                       >
                         <Text style={s.reactionEmoji}>{r.emoji}</Text>
-                        {count > 0 && <Text style={s.reactionCount}>{count}</Text>}
+                        {count > 0 && <Text style={[s.reactionCount, { color: colors.text }]}>{count}</Text>}
                       </TouchableOpacity>
                     );
                   })}
                 </View>
 
                 {/* Comments header */}
-                <Text style={s.commentsTitle}>
+                <Text style={[s.commentsTitle, { color: colors.text }]}>
                   Comments ({comments.length})
                 </Text>
               </View>
@@ -137,14 +137,14 @@ export default function PostDetailScreen() {
                     {(item.user_name || 'U')[0]}
                   </Text>
                 </View>
-                <View style={s.commentBody}>
+                <View style={[s.commentBody, { backgroundColor: colors.card }]}>
                   <View style={s.commentHeader}>
-                    <Text style={s.commentAuthor}>{item.user_name || 'User'}</Text>
-                    <Text style={s.commentTime}>
+                    <Text style={[s.commentAuthor, { color: colors.text }]}>{item.user_name || 'User'}</Text>
+                    <Text style={[s.commentTime, { color: colors.textMuted }]}>
                       {item.created_at ? new Date(item.created_at).toLocaleDateString() : ''}
                     </Text>
                   </View>
-                  <Text style={s.commentText}>{item.content}</Text>
+                  <Text style={[s.commentText, { color: colors.textSecondary }]}>{item.content}</Text>
                   <View style={s.commentActions}>
                     <TouchableOpacity
                       style={s.commentAction}
@@ -154,12 +154,12 @@ export default function PostDetailScreen() {
                         }
                       }}
                     >
-                      <Ionicons name="heart-outline" size={14} color={COLORS.gray400} />
-                      <Text style={s.commentActionText}>{item.likes || 0}</Text>
+                      <Ionicons name="heart-outline" size={14} color={colors.textMuted} />
+                      <Text style={[s.commentActionText, { color: colors.textMuted }]}>{item.likes || 0}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={s.commentAction}>
-                      <Ionicons name="chatbubble-outline" size={14} color={COLORS.gray400} />
-                      <Text style={s.commentActionText}>Reply</Text>
+                      <Ionicons name="chatbubble-outline" size={14} color={colors.textMuted} />
+                      <Text style={[s.commentActionText, { color: colors.textMuted }]}>Reply</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -167,20 +167,20 @@ export default function PostDetailScreen() {
             )}
             ListEmptyComponent={
               <View style={s.emptyComments}>
-                <Ionicons name="chatbubble-outline" size={32} color={COLORS.gray600} />
-                <Text style={s.emptyText}>No comments yet. Be the first!</Text>
+                <Ionicons name="chatbubble-outline" size={32} color={colors.textMuted} />
+                <Text style={[s.emptyText, { color: colors.textMuted }]}>No comments yet. Be the first!</Text>
               </View>
             }
           />
         )}
 
         {/* Comment input */}
-        <View style={s.inputBar}>
+        <View style={[s.inputBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
           <TextInput
             testID="comment-input"
-            style={s.commentInput}
+            style={[s.commentInput, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5', color: colors.text }]}
             placeholder="Add a comment..."
-            placeholderTextColor={COLORS.gray400}
+            placeholderTextColor={colors.textMuted}
             value={newComment}
             onChangeText={setNewComment}
           />
@@ -190,8 +190,8 @@ export default function PostDetailScreen() {
             onPress={addComment}
             disabled={!newComment.trim() || submitting}
           >
-            {submitting ? <ActivityIndicator size="small" color={COLORS.white} /> : (
-              <Ionicons name="send" size={16} color={COLORS.white} />
+            {submitting ? <ActivityIndicator size="small" color="#FFFFFF" /> : (
+              <Ionicons name="send" size={16} color="#FFFFFF" />
             )}
           </TouchableOpacity>
         </View>
@@ -201,30 +201,28 @@ export default function PostDetailScreen() {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: COLORS.bgDark },
+  safe: { flex: 1 },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: SPACING.md, paddingVertical: SPACING.md,
-    backgroundColor: COLORS.bgCard, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)',
+    borderBottomWidth: 1,
   },
-  headerTitle: { fontSize: 18, ...FONT.bold, color: COLORS.white },
-  backBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 18, fontWeight: '800' },
+  backBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: SPACING.md, paddingBottom: SPACING.xxl },
 
-  // Reactions
   reactionsBar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: SPACING.lg },
   reactionChip: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: COLORS.bgCard, borderRadius: RADIUS.full,
+    borderRadius: RADIUS.full,
     paddingHorizontal: 12, paddingVertical: 8,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    borderWidth: 1,
   },
-  reactionChipActive: { borderColor: COLORS.primary, backgroundColor: 'rgba(255,107,53,0.1)' },
   reactionEmoji: { fontSize: 18 },
-  reactionCount: { fontSize: 12, ...FONT.bold, color: COLORS.white },
+  reactionCount: { fontSize: 12, fontWeight: '700' },
 
-  commentsTitle: { fontSize: 18, ...FONT.bold, color: COLORS.white, marginBottom: SPACING.md },
+  commentsTitle: { fontSize: 18, fontWeight: '800', marginBottom: SPACING.md },
 
   commentCard: {
     flexDirection: 'row', gap: SPACING.sm, marginBottom: SPACING.md,
@@ -233,27 +231,27 @@ const s = StyleSheet.create({
     width: 36, height: 36, borderRadius: RADIUS.full,
     backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center',
   },
-  commentAvatarText: { fontSize: 14, ...FONT.bold, color: COLORS.white },
-  commentBody: { flex: 1, backgroundColor: COLORS.bgCard, borderRadius: RADIUS.lg, padding: SPACING.md },
+  commentAvatarText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+  commentBody: { flex: 1, borderRadius: RADIUS.lg, padding: SPACING.md },
   commentHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
-  commentAuthor: { fontSize: 13, ...FONT.bold, color: COLORS.white },
-  commentTime: { fontSize: 11, color: COLORS.gray500 },
-  commentText: { fontSize: 14, color: COLORS.gray300, lineHeight: 20 },
+  commentAuthor: { fontSize: 13, fontWeight: '700' },
+  commentTime: { fontSize: 11 },
+  commentText: { fontSize: 14, lineHeight: 20 },
   commentActions: { flexDirection: 'row', gap: SPACING.md, marginTop: SPACING.sm },
   commentAction: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  commentActionText: { fontSize: 12, color: COLORS.gray400 },
+  commentActionText: { fontSize: 12 },
 
   emptyComments: { alignItems: 'center', paddingVertical: SPACING.xxl, gap: SPACING.sm },
-  emptyText: { fontSize: 14, color: COLORS.gray500 },
+  emptyText: { fontSize: 14 },
 
   inputBar: {
     flexDirection: 'row', alignItems: 'center', gap: SPACING.sm,
     paddingHorizontal: SPACING.md, paddingVertical: SPACING.sm,
-    backgroundColor: COLORS.bgCard, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)',
+    borderTopWidth: 1,
   },
   commentInput: {
-    flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: RADIUS.full,
-    paddingHorizontal: SPACING.md, paddingVertical: 10, fontSize: 14, color: COLORS.white,
+    flex: 1, borderRadius: RADIUS.full,
+    paddingHorizontal: SPACING.md, paddingVertical: 10, fontSize: 14,
   },
   sendBtn: {
     width: 40, height: 40, borderRadius: RADIUS.full,

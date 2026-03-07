@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../src/contexts/AuthContext';
+import { useTheme } from '../src/contexts/ThemeContext';
 import FoodPostCard from '../src/components/cards/FoodPostCard';
 import EmptyState from '../src/components/ui/EmptyState';
 import { COLORS, FONT, API_URL } from '../src/constants/theme';
@@ -20,8 +21,9 @@ const TABS = [
 
 export default function FoodieFeedScreen() {
   const router = useRouter();
+  const { colors, isDark } = useTheme();
   const { tab: paramTab } = useLocalSearchParams<{ tab?: string }>();
-  const { user, token } = useAuth();
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState(paramTab || 'feed');
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,7 +32,6 @@ export default function FoodieFeedScreen() {
   const fetchPosts = useCallback(async () => {
     try {
       const headers: any = { 'Content-Type': 'application/json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
       const res = await fetch(`${API_URL}/api/posts/feed?tab=${activeTab}&limit=20`, { headers });
       if (res.ok) {
         const data = await res.json();
@@ -42,7 +43,7 @@ export default function FoodieFeedScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [activeTab, token]);
+  }, [activeTab]);
 
   useEffect(() => {
     setLoading(true);
@@ -50,27 +51,27 @@ export default function FoodieFeedScreen() {
   }, [fetchPosts]);
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color="#18181B" />
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Foodie Feed</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>Foodie Feed</Text>
         <View style={{ width: 40 }} />
       </View>
 
       {/* Tabs */}
-      <View style={styles.tabBar}>
+      <View style={[styles.tabBar, { borderBottomColor: colors.border }]}>
         {TABS.map(t => {
           const active = activeTab === t.key;
           return (
             <TouchableOpacity
               key={t.key}
-              style={[styles.tab, active && styles.tabActive]}
+              style={[styles.tab, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#F4F4F5' }, active && styles.tabActive]}
               onPress={() => setActiveTab(t.key)}
             >
-              <Text style={[styles.tabText, active && styles.tabTextActive]}>{t.label}</Text>
+              <Text style={[styles.tabText, { color: colors.textMuted }, active && styles.tabTextActive]}>{t.label}</Text>
             </TouchableOpacity>
           );
         })}
@@ -115,24 +116,23 @@ export default function FoodieFeedScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#FFFFFF' },
+  safe: { flex: 1 },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: '#F4F4F5',
+    borderBottomWidth: 1,
   },
-  backBtn: { width: 40, height: 40, justifyContent: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#18181B' },
+  backBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 18, fontWeight: '800' },
   tabBar: {
     flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 8,
-    borderBottomWidth: 1, borderBottomColor: '#F4F4F5', gap: 4,
+    borderBottomWidth: 1, gap: 6,
   },
   tab: {
     paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999,
-    backgroundColor: '#F4F4F5',
   },
   tabActive: { backgroundColor: COLORS.primary },
-  tabText: { fontSize: 13, fontWeight: '600', color: '#71717A' },
+  tabText: { fontSize: 13, fontWeight: '700' },
   tabTextActive: { color: '#FFFFFF' },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   list: { padding: 16, gap: 20 },

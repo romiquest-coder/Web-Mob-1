@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity,
   ActivityIndicator, KeyboardAvoidingView, Platform, Image,
@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../src/contexts/AuthContext';
+import { useTheme } from '../src/contexts/ThemeContext';
 import { apiFetch } from '../src/utils/api';
 import { COLORS, SPACING, RADIUS, FONT } from '../src/constants/theme';
 
@@ -17,6 +18,7 @@ export default function DMScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ userId?: string; userName?: string }>();
   const { user } = useAuth();
+  const { colors, isDark } = useTheme();
   const [view, setView] = useState<'list' | 'chat'>(params.userId ? 'chat' : 'list');
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -52,7 +54,6 @@ export default function DMScreen() {
       if (res.ok) {
         const data = await res.json();
         setMessages(data.messages || []);
-        // Mark as read
         apiFetch(`/api/dm/read/${otherUserId}`, { method: 'PUT' });
       }
     } catch {} finally { setLoading(false); }
@@ -80,10 +81,10 @@ export default function DMScreen() {
 
   if (!user) {
     return (
-      <SafeAreaView style={s.safe}>
+      <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]}>
         <View style={s.centered}>
-          <Ionicons name="chatbubbles-outline" size={48} color={COLORS.gray300} />
-          <Text style={s.emptyTitle}>Sign in to use DMs</Text>
+          <Ionicons name="chatbubbles-outline" size={48} color={colors.textMuted} />
+          <Text style={[s.emptyTitle, { color: colors.textMuted }]}>Sign in to use DMs</Text>
           <TouchableOpacity style={s.primaryBtn} onPress={() => router.push('/auth')}>
             <Text style={s.primaryBtnText}>Sign In</Text>
           </TouchableOpacity>
@@ -95,13 +96,12 @@ export default function DMScreen() {
   // Chat view
   if (view === 'chat') {
     return (
-      <SafeAreaView style={s.safe} edges={['top']}>
-        {/* Header */}
-        <View style={s.chatHeader}>
+      <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]} edges={['top']}>
+        <View style={[s.chatHeader, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
           <TouchableOpacity onPress={() => setView('list')} style={s.backBtn}>
-            <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+            <Ionicons name="arrow-back" size={22} color={colors.text} />
           </TouchableOpacity>
-          <Text style={s.chatHeaderName} numberOfLines={1}>{chatUser.name}</Text>
+          <Text style={[s.chatHeaderName, { color: colors.text }]} numberOfLines={1}>{chatUser.name}</Text>
           <View style={{ width: 32 }} />
         </View>
 
@@ -123,9 +123,9 @@ export default function DMScreen() {
                 const isMe = item.sender_id === user.user_id;
                 return (
                   <View style={[s.msgRow, isMe && s.msgRowMe]}>
-                    <View style={[s.msgBubble, isMe ? s.msgBubbleMe : s.msgBubbleOther]}>
-                      <Text style={[s.msgText, isMe && { color: COLORS.white }]}>{item.content}</Text>
-                      <Text style={[s.msgTime, isMe && { color: 'rgba(255,255,255,0.6)' }]}>
+                    <View style={[s.msgBubble, isMe ? s.msgBubbleMe : [s.msgBubbleOther, { backgroundColor: colors.card }]]}>
+                      <Text style={[s.msgText, { color: isMe ? '#FFFFFF' : colors.text }]}>{item.content}</Text>
+                      <Text style={[s.msgTime, { color: isMe ? 'rgba(255,255,255,0.6)' : colors.textMuted }]}>
                         {new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </Text>
                     </View>
@@ -134,20 +134,19 @@ export default function DMScreen() {
               }}
               ListEmptyComponent={
                 <View style={s.centered}>
-                  <Ionicons name="chatbubble-outline" size={40} color={COLORS.gray300} />
-                  <Text style={s.emptyTitle}>Start a conversation</Text>
+                  <Ionicons name="chatbubble-outline" size={40} color={colors.textMuted} />
+                  <Text style={[s.emptyTitle, { color: colors.textMuted }]}>Start a conversation</Text>
                 </View>
               }
             />
           )}
 
-          {/* Input bar */}
-          <View style={s.inputBar}>
+          <View style={[s.inputBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
             <TextInput
               testID="dm-input"
-              style={s.msgInput}
+              style={[s.msgInput, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5', color: colors.text }]}
               placeholder="Type a message..."
-              placeholderTextColor={COLORS.gray400}
+              placeholderTextColor={colors.textMuted}
               value={text}
               onChangeText={setText}
               multiline
@@ -158,8 +157,8 @@ export default function DMScreen() {
               onPress={sendMessage}
               disabled={!text.trim() || sending}
             >
-              {sending ? <ActivityIndicator size="small" color={COLORS.white} /> : (
-                <Ionicons name="send" size={18} color={COLORS.white} />
+              {sending ? <ActivityIndicator size="small" color="#FFFFFF" /> : (
+                <Ionicons name="send" size={18} color="#FFFFFF" />
               )}
             </TouchableOpacity>
           </View>
@@ -170,12 +169,12 @@ export default function DMScreen() {
 
   // Conversations list
   return (
-    <SafeAreaView style={s.safe} edges={['top']}>
-      <View style={s.header}>
+    <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]} edges={['top']}>
+      <View style={[s.header, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={s.backBtn}>
-          <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+          <Ionicons name="arrow-back" size={22} color={colors.text} />
         </TouchableOpacity>
-        <Text style={s.headerTitle}>Messages</Text>
+        <Text style={[s.headerTitle, { color: colors.text }]}>Messages</Text>
         <View style={{ width: 32 }} />
       </View>
 
@@ -189,7 +188,7 @@ export default function DMScreen() {
           renderItem={({ item }) => (
             <TouchableOpacity
               testID={`conv-${item.user_id}`}
-              style={s.convCard}
+              style={[s.convCard, { backgroundColor: colors.card }]}
               onPress={() => openChat(item)}
               activeOpacity={0.7}
             >
@@ -201,8 +200,8 @@ export default function DMScreen() {
                 </View>
               )}
               <View style={s.convBody}>
-                <Text style={s.convName} numberOfLines={1}>{item.name}</Text>
-                <Text style={s.convLastMsg} numberOfLines={1}>{item.last_message || 'No messages yet'}</Text>
+                <Text style={[s.convName, { color: colors.text }]} numberOfLines={1}>{item.name}</Text>
+                <Text style={[s.convLastMsg, { color: colors.textMuted }]} numberOfLines={1}>{item.last_message || 'No messages yet'}</Text>
               </View>
               {(item.unread_count || 0) > 0 && (
                 <View style={s.unreadBadge}>
@@ -213,9 +212,9 @@ export default function DMScreen() {
           )}
           ListEmptyComponent={
             <View style={s.centered}>
-              <Ionicons name="chatbubbles-outline" size={48} color={COLORS.gray300} />
-              <Text style={s.emptyTitle}>No conversations yet</Text>
-              <Text style={s.emptySub}>Start a conversation by visiting a user's profile</Text>
+              <Ionicons name="chatbubbles-outline" size={48} color={colors.textMuted} />
+              <Text style={[s.emptyTitle, { color: colors.textMuted }]}>No conversations yet</Text>
+              <Text style={[s.emptySub, { color: colors.textMuted }]}>Start a conversation by visiting a user's profile</Text>
             </View>
           }
         />
@@ -225,67 +224,67 @@ export default function DMScreen() {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: COLORS.bgDark },
+  safe: { flex: 1 },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: SPACING.md, paddingVertical: SPACING.md,
-    backgroundColor: COLORS.bgCard, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)',
+    borderBottomWidth: 1,
   },
-  headerTitle: { fontSize: 20, ...FONT.bold, color: COLORS.white },
+  headerTitle: { fontSize: 20, fontWeight: '800' },
   chatHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: SPACING.md, paddingVertical: SPACING.md,
-    backgroundColor: COLORS.bgCard, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)',
+    borderBottomWidth: 1,
   },
-  chatHeaderName: { fontSize: 18, ...FONT.bold, color: COLORS.white, flex: 1, textAlign: 'center' },
-  backBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  chatHeaderName: { fontSize: 18, fontWeight: '800', flex: 1, textAlign: 'center' },
+  backBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SPACING.xl, gap: SPACING.md },
-  emptyTitle: { fontSize: 18, ...FONT.bold, color: COLORS.gray400 },
-  emptySub: { fontSize: 14, color: COLORS.gray500, textAlign: 'center' },
+  emptyTitle: { fontSize: 18, fontWeight: '700' },
+  emptySub: { fontSize: 14, textAlign: 'center' },
   primaryBtn: {
     backgroundColor: COLORS.primary, borderRadius: RADIUS.full,
     paddingHorizontal: SPACING.xl, paddingVertical: 14,
   },
-  primaryBtnText: { fontSize: 16, ...FONT.bold, color: COLORS.white },
+  primaryBtnText: { fontSize: 16, fontWeight: '800', color: '#FFFFFF' },
 
   convList: { padding: SPACING.md, gap: SPACING.sm },
   convCard: {
     flexDirection: 'row', alignItems: 'center', gap: SPACING.md,
-    backgroundColor: COLORS.bgCard, borderRadius: RADIUS.xl, padding: SPACING.md,
+    borderRadius: 20, padding: SPACING.md,
   },
   convAvatar: { width: 48, height: 48, borderRadius: RADIUS.full },
   convAvatarFallback: {
     width: 48, height: 48, borderRadius: RADIUS.full,
     backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center',
   },
-  convAvatarText: { fontSize: 18, ...FONT.bold, color: COLORS.white },
+  convAvatarText: { fontSize: 18, fontWeight: '700', color: '#FFFFFF' },
   convBody: { flex: 1 },
-  convName: { fontSize: 15, ...FONT.semibold, color: COLORS.white },
-  convLastMsg: { fontSize: 13, color: COLORS.gray400, marginTop: 2 },
+  convName: { fontSize: 15, fontWeight: '700' },
+  convLastMsg: { fontSize: 13, marginTop: 2 },
   unreadBadge: {
     backgroundColor: COLORS.primary, borderRadius: RADIUS.full,
     minWidth: 22, height: 22, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6,
   },
-  unreadText: { fontSize: 11, ...FONT.bold, color: COLORS.white },
+  unreadText: { fontSize: 11, fontWeight: '800', color: '#FFFFFF' },
 
   messagesList: { padding: SPACING.md, paddingBottom: SPACING.xxl },
   msgRow: { marginBottom: SPACING.sm },
   msgRowMe: { alignItems: 'flex-end' },
   msgBubble: { maxWidth: '80%', borderRadius: RADIUS.xl, padding: SPACING.md },
   msgBubbleMe: { backgroundColor: COLORS.primary, borderBottomRightRadius: 4 },
-  msgBubbleOther: { backgroundColor: COLORS.bgCard, borderBottomLeftRadius: 4 },
-  msgText: { fontSize: 15, color: COLORS.white, lineHeight: 20 },
-  msgTime: { fontSize: 10, color: COLORS.gray400, marginTop: 4, alignSelf: 'flex-end' },
+  msgBubbleOther: { borderBottomLeftRadius: 4 },
+  msgText: { fontSize: 15, lineHeight: 20 },
+  msgTime: { fontSize: 10, marginTop: 4, alignSelf: 'flex-end' },
 
   inputBar: {
     flexDirection: 'row', alignItems: 'flex-end', gap: SPACING.sm,
     paddingHorizontal: SPACING.md, paddingVertical: SPACING.sm,
-    backgroundColor: COLORS.bgCard, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)',
+    borderTopWidth: 1,
   },
   msgInput: {
-    flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: RADIUS.xl,
+    flex: 1, borderRadius: RADIUS.xl,
     paddingHorizontal: SPACING.md, paddingVertical: 10, maxHeight: 100,
-    fontSize: 15, color: COLORS.white,
+    fontSize: 15,
   },
   sendBtn: {
     width: 44, height: 44, borderRadius: RADIUS.full,

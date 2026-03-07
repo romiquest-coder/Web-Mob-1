@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, TouchableOpacity,
+  View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput,
   Image, FlatList, ActivityIndicator, RefreshControl, Dimensions, Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -63,49 +63,100 @@ function FoodQuestLogo() {
 /* ── Location Picker Modal ── */
 function LocationModal({ visible, onClose, onSelect }: { visible: boolean; onClose: () => void; onSelect: (loc: string) => void }) {
   const { colors, isDark } = useTheme();
-  const locations = ['New York', 'Los Angeles', 'Chicago', 'Miami', 'San Francisco', 'Seattle', 'Austin', 'Boston'];
+  const [search, setSearch] = useState('');
+  const locations = ['New York', 'Los Angeles', 'Chicago', 'Miami', 'San Francisco', 'Seattle', 'Austin', 'Boston', 'Denver', 'Portland'];
+  const filtered = search.trim()
+    ? locations.filter(l => l.toLowerCase().includes(search.toLowerCase()))
+    : locations;
   
   return (
     <Modal visible={visible} transparent animationType="slide">
-      <View style={[modalStyles.overlay, { backgroundColor: 'rgba(0,0,0,0.5)' }]}>
-        <View style={[modalStyles.content, { backgroundColor: colors.card }]}>
+      <TouchableOpacity style={modalStyles.overlay} activeOpacity={1} onPress={onClose}>
+        <TouchableOpacity style={[modalStyles.content, { backgroundColor: colors.card }]} activeOpacity={1}>
+          {/* Handle bar */}
+          <View style={[modalStyles.handle, { backgroundColor: isDark ? 'rgba(255,255,255,0.15)' : '#D4D4D8' }]} />
+          
           <View style={modalStyles.header}>
             <Text style={[modalStyles.title, { color: colors.text }]}>Set Location</Text>
-            <TouchableOpacity onPress={onClose}>
-              <X size={24} color={colors.textMuted} />
+            <TouchableOpacity onPress={onClose} style={[modalStyles.closeBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]}>
+              <X size={20} color={colors.textMuted} />
             </TouchableOpacity>
           </View>
-          <TouchableOpacity style={[modalStyles.currentLocation, { borderColor: PRIMARY }]}>
+
+          {/* Search Input */}
+          <View style={[modalStyles.searchBox, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#F4F4F5', borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB' }]}>
+            <MapPin size={18} color={colors.textMuted} />
+            <TextInput
+              style={[modalStyles.searchInput, { color: colors.text }]}
+              placeholder="Search city..."
+              placeholderTextColor={colors.textMuted}
+              value={search}
+              onChangeText={setSearch}
+              autoCapitalize="words"
+            />
+            {search.length > 0 && (
+              <TouchableOpacity onPress={() => setSearch('')}>
+                <X size={16} color={colors.textMuted} />
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {/* Use Current Location */}
+          <TouchableOpacity style={[modalStyles.currentLocation, { borderColor: PRIMARY }]} onPress={() => { onSelect('Current Location'); onClose(); }}>
             <Navigation size={18} color={PRIMARY} />
-            <Text style={[modalStyles.currentLocationText, { color: PRIMARY }]}>Use Current Location</Text>
+            <Text style={modalStyles.currentLocationText}>Use Current Location</Text>
           </TouchableOpacity>
-          <Text style={[modalStyles.sectionTitle, { color: colors.textMuted }]}>Popular Cities</Text>
-          {locations.map(loc => (
+
+          {/* Custom search entry */}
+          {search.trim().length > 0 && filtered.length === 0 && (
             <TouchableOpacity
-              key={loc}
               style={[modalStyles.locationItem, { borderBottomColor: colors.border }]}
-              onPress={() => { onSelect(loc); onClose(); }}
+              onPress={() => { onSelect(search.trim()); onClose(); setSearch(''); }}
             >
-              <MapPin size={16} color={colors.textSecondary} />
-              <Text style={[modalStyles.locationText, { color: colors.text }]}>{loc}</Text>
+              <MapPin size={16} color={PRIMARY} />
+              <Text style={[modalStyles.locationText, { color: PRIMARY, fontWeight: '700' }]}>Use "{search.trim()}"</Text>
             </TouchableOpacity>
-          ))}
-        </View>
-      </View>
+          )}
+
+          <Text style={[modalStyles.sectionTitle, { color: colors.textMuted }]}>
+            {search.trim() ? 'Results' : 'Popular Cities'}
+          </Text>
+          <ScrollView style={{ maxHeight: 300 }} showsVerticalScrollIndicator={false}>
+            {filtered.map(loc => (
+              <TouchableOpacity
+                key={loc}
+                style={[modalStyles.locationItem, { borderBottomColor: colors.border }]}
+                onPress={() => { onSelect(loc); onClose(); setSearch(''); }}
+              >
+                <MapPin size={16} color={colors.textSecondary} />
+                <Text style={[modalStyles.locationText, { color: colors.text }]}>{loc}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </TouchableOpacity>
+      </TouchableOpacity>
     </Modal>
   );
 }
 
 const modalStyles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'flex-end' },
-  content: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: '70%' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  title: { fontSize: 20, fontWeight: '700' },
-  currentLocation: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16, borderWidth: 2, borderRadius: 12, marginBottom: 20 },
-  currentLocationText: { fontSize: 15, fontWeight: '600' },
-  sectionTitle: { fontSize: 13, fontWeight: '600', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.5 },
+  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' },
+  content: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: '75%' },
+  handle: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 16 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  title: { fontSize: 22, fontWeight: '800' },
+  closeBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  searchBox: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    borderRadius: 14, borderWidth: 1.5,
+    paddingHorizontal: 14, height: 48, marginBottom: 16,
+  },
+  searchInput: { flex: 1, fontSize: 15, fontWeight: '500' },
+  currentLocation: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderWidth: 2, borderRadius: 14, marginBottom: 16 },
+  currentLocationText: { fontSize: 15, fontWeight: '700', color: PRIMARY },
+  sectionTitle: { fontSize: 12, fontWeight: '700', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 },
   locationItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: 1 },
-  locationText: { fontSize: 16, fontWeight: '500' },
+  locationText: { fontSize: 16, fontWeight: '600' },
 });
 
 /* ── Top Navigation Bar ── */

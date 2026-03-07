@@ -8,10 +8,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import RecommendationCard from '../src/components/cards/RecommendationCard';
 import EmptyState from '../src/components/ui/EmptyState';
+import { useTheme } from '../src/contexts/ThemeContext';
 import { COLORS, API_URL } from '../src/constants/theme';
 
 export default function RecommendationsScreen() {
   const router = useRouter();
+  const { colors, isDark } = useTheme();
   const params = useLocalSearchParams<{ comfort?: string; vibe?: string; cuisine?: string; diet?: string; sort?: string }>();
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,29 +42,29 @@ export default function RecommendationsScreen() {
   const title = params.sort === 'hidden-gems' ? 'Hidden Gems' : params.sort === 'distance' ? 'Near You' : 'Recommendations';
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.header}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
+      <View style={[styles.header, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color="#18181B" />
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{title}</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>{title}</Text>
         <View style={{ width: 40 }} />
       </View>
 
       {/* Active filters */}
       <View style={styles.filtersRow}>
         {params.comfort && params.comfort !== 'dine-out' && (
-          <View style={styles.filterPill}>
+          <View style={[styles.filterPill, { backgroundColor: isDark ? 'rgba(255,107,53,0.15)' : '#FFF0E6' }]}>
             <Text style={styles.filterPillText}>{params.comfort}</Text>
           </View>
         )}
         {params.vibe && params.vibe !== 'any' && (
-          <View style={styles.filterPill}>
+          <View style={[styles.filterPill, { backgroundColor: isDark ? 'rgba(255,107,53,0.15)' : '#FFF0E6' }]}>
             <Text style={styles.filterPillText}>{params.vibe}</Text>
           </View>
         )}
         {params.cuisine && params.cuisine !== 'any' && (
-          <View style={styles.filterPill}>
+          <View style={[styles.filterPill, { backgroundColor: isDark ? 'rgba(255,107,53,0.15)' : '#FFF0E6' }]}>
             <Text style={styles.filterPillText}>{params.cuisine}</Text>
           </View>
         )}
@@ -71,7 +73,7 @@ export default function RecommendationsScreen() {
       {loading ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={COLORS.primary} />
-          <Text style={styles.loadingText}>Finding dishes for you...</Text>
+          <Text style={[styles.loadingText, { color: colors.textMuted }]}>Finding dishes for you...</Text>
         </View>
       ) : (
         <FlatList
@@ -102,25 +104,25 @@ export default function RecommendationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#FFFFFF' },
+  safe: { flex: 1 },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: '#F4F4F5',
+    borderBottomWidth: 1,
   },
-  backBtn: { width: 40, height: 40, justifyContent: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#18181B' },
+  backBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 18, fontWeight: '800' },
   filtersRow: {
     flexDirection: 'row', flexWrap: 'wrap', gap: 8,
     paddingHorizontal: 16, paddingVertical: 8,
   },
   filterPill: {
-    backgroundColor: '#FFF0E6', borderRadius: 999,
+    borderRadius: 999,
     paddingHorizontal: 12, paddingVertical: 6,
   },
-  filterPillText: { fontSize: 13, fontWeight: '600', color: COLORS.primary },
+  filterPillText: { fontSize: 13, fontWeight: '700', color: COLORS.primary },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
-  loadingText: { fontSize: 14, color: '#71717A' },
+  loadingText: { fontSize: 14 },
   list: { padding: 16, gap: 20 },
   cardWrap: { marginBottom: 0 },
 });

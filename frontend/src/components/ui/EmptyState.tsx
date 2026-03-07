@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONT, SPACING, RADIUS } from '../../constants/theme';
+import { COLORS, FONT, SPACING } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 import Button from './Button';
 
 type EmptyStateProps = {
@@ -13,11 +14,12 @@ type EmptyStateProps = {
 };
 
 export default function EmptyState({ icon = 'search-outline', title, subtitle, actionLabel, onAction }: EmptyStateProps) {
+  const { colors } = useTheme();
   return (
     <View style={styles.wrap}>
-      <Ionicons name={icon as any} size={48} color={COLORS.gray600} />
-      <Text style={styles.title}>{title}</Text>
-      {subtitle && <Text style={styles.sub}>{subtitle}</Text>}
+      <Ionicons name={icon as any} size={48} color={colors.textMuted} />
+      <Text style={[styles.title, { color: colors.textMuted }]}>{title}</Text>
+      {subtitle && <Text style={[styles.sub, { color: colors.textMuted }]}>{subtitle}</Text>}
       {actionLabel && onAction && (
         <Button label={actionLabel} onPress={onAction} style={{ marginTop: SPACING.md }} />
       )}
@@ -33,6 +35,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.xl,
     gap: SPACING.sm,
   },
-  title: { fontSize: 18, ...FONT.bold, color: COLORS.gray400, textAlign: 'center' },
-  sub: { fontSize: 14, color: COLORS.gray500, textAlign: 'center', lineHeight: 20 },
+  title: { fontSize: 18, ...FONT.bold, textAlign: 'center' },
+  sub: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
 });

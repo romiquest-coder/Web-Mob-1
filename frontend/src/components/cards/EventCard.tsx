@@ -59,13 +59,13 @@ export default function EventCard({ event, onPress, width }: EventCardProps) {
           </View>
         )}
         <View style={styles.bottomRow}>
-          {event.price && <Text style={styles.price}>{event.price}</Text>}
-          {event.attendees !== undefined && (
+          {event.price ? <Text style={styles.price}>{event.price}</Text> : null}
+          {event.attendees !== undefined ? (
             <View style={styles.attendeesRow}>
               <Ionicons name="people-outline" size={13} color={colors.textMuted} />
               <Text style={[styles.attendeesText, { color: colors.textMuted }]}>{event.attendees}</Text>
             </View>
-          )}
+          ) : null}
         </View>
       </View>
     </TouchableOpacity>

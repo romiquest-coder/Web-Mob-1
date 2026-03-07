@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../src/contexts/AuthContext';
+import { useTheme } from '../src/contexts/ThemeContext';
 import { apiFetch } from '../src/utils/api';
 import { COLORS, SPACING, RADIUS, FONT } from '../src/constants/theme';
 
@@ -44,6 +45,7 @@ const PLANS = [
 export default function SubscriptionScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const { colors, isDark } = useTheme();
   const [selectedPlan, setSelectedPlan] = useState('pro');
   const [loading, setLoading] = useState(false);
 
@@ -79,23 +81,26 @@ export default function SubscriptionScreen() {
     }
   };
 
+  const cardBg = isDark ? '#18181B' : '#FFFFFF';
+  const cardBorder = isDark ? 'rgba(255,255,255,0.08)' : '#E5E7EB';
+
   return (
-    <SafeAreaView style={s.safe}>
+    <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={s.headerRow}>
-          <TouchableOpacity testID="sub-close-btn" onPress={() => router.back()} style={s.closeBtn}>
-            <Ionicons name="close" size={24} color={COLORS.white} />
+          <TouchableOpacity testID="sub-back-btn" onPress={() => router.back()} style={[s.closeBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : '#F4F4F5' }]}>
+            <Ionicons name="arrow-back" size={22} color={colors.text} />
           </TouchableOpacity>
         </View>
 
         {/* Title */}
         <View style={s.titleSection}>
-          <View style={s.crownCircle}>
+          <View style={[s.crownCircle, { backgroundColor: isDark ? 'rgba(244,196,48,0.15)' : '#FFFBEB' }]}>
             <Ionicons name="diamond" size={32} color={COLORS.accent} />
           </View>
-          <Text style={s.title}>FoodQuest Premium</Text>
-          <Text style={s.subtitle}>Unlock the full food discovery experience</Text>
+          <Text style={[s.title, { color: colors.text }]}>FoodQuest Premium</Text>
+          <Text style={[s.subtitle, { color: colors.textMuted }]}>Unlock the full food discovery experience</Text>
         </View>
 
         {/* Plans */}
@@ -106,8 +111,8 @@ export default function SubscriptionScreen() {
               testID={`plan-${plan.id}`}
               style={[
                 s.planCard,
-                selectedPlan === plan.id && s.planCardActive,
-                plan.popular && s.planCardPopular,
+                { backgroundColor: cardBg, borderColor: cardBorder },
+                selectedPlan === plan.id && { borderColor: COLORS.primary },
               ]}
               onPress={() => setSelectedPlan(plan.id)}
               activeOpacity={0.8}
@@ -118,23 +123,23 @@ export default function SubscriptionScreen() {
                 </View>
               )}
               <View style={s.planHeader}>
-                <Text style={s.planName}>{plan.name}</Text>
+                <Text style={[s.planName, { color: colors.text }]}>{plan.name}</Text>
                 <View style={s.priceRow}>
                   <Text style={s.planPrice}>{plan.price}</Text>
-                  <Text style={s.planPeriod}>{plan.period}</Text>
+                  <Text style={[s.planPeriod, { color: colors.textMuted }]}>{plan.period}</Text>
                 </View>
               </View>
               <View style={s.featuresCol}>
                 {plan.features.map((f, i) => (
                   <View key={i} style={s.featureRow}>
                     <Ionicons name="checkmark-circle" size={16} color={COLORS.success} />
-                    <Text style={s.featureText}>{f}</Text>
+                    <Text style={[s.featureText, { color: colors.textSecondary }]}>{f}</Text>
                   </View>
                 ))}
               </View>
               {/* Select indicator */}
-              <View style={[s.selectCircle, selectedPlan === plan.id && s.selectCircleActive]}>
-                {selectedPlan === plan.id && <Ionicons name="checkmark" size={14} color={COLORS.white} />}
+              <View style={[s.selectCircle, { borderColor: colors.border }, selectedPlan === plan.id && s.selectCircleActive]}>
+                {selectedPlan === plan.id && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
               </View>
             </TouchableOpacity>
           ))}
@@ -148,9 +153,9 @@ export default function SubscriptionScreen() {
           disabled={loading}
           activeOpacity={0.8}
         >
-          {loading ? <ActivityIndicator color={COLORS.white} /> : (
+          {loading ? <ActivityIndicator color="#FFFFFF" /> : (
             <>
-              <Ionicons name="flash" size={18} color={COLORS.white} />
+              <Ionicons name="flash" size={18} color="#FFFFFF" />
               <Text style={s.subscribeBtnText}>
                 Subscribe to {selectedPlan === 'pro' ? 'Pro' : 'Basic'}
               </Text>
@@ -159,7 +164,7 @@ export default function SubscriptionScreen() {
         </TouchableOpacity>
 
         {/* Footer */}
-        <Text style={s.disclaimer}>
+        <Text style={[s.disclaimer, { color: colors.textMuted }]}>
           Cancel anytime. No long-term commitment. Powered by Stripe.
         </Text>
       </ScrollView>
@@ -168,43 +173,40 @@ export default function SubscriptionScreen() {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: COLORS.bgDark },
+  safe: { flex: 1 },
   scroll: { paddingHorizontal: SPACING.md, paddingBottom: SPACING.xxl },
-  headerRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingVertical: SPACING.sm },
-  closeBtn: { width: 40, height: 40, borderRadius: RADIUS.full, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
+  headerRow: { flexDirection: 'row', justifyContent: 'flex-start', paddingVertical: SPACING.sm },
+  closeBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   titleSection: { alignItems: 'center', marginVertical: SPACING.xl },
   crownCircle: {
     width: 72, height: 72, borderRadius: 24,
-    backgroundColor: 'rgba(244,196,48,0.15)',
     alignItems: 'center', justifyContent: 'center', marginBottom: SPACING.md,
   },
-  title: { fontSize: 28, ...FONT.bold, color: COLORS.white },
-  subtitle: { fontSize: 15, color: COLORS.gray400, marginTop: 4 },
+  title: { fontSize: 28, fontWeight: '800' },
+  subtitle: { fontSize: 15, marginTop: 4 },
 
   plansRow: { gap: SPACING.md, marginBottom: SPACING.lg },
   planCard: {
-    backgroundColor: COLORS.bgCard, borderRadius: RADIUS.xxl,
-    padding: SPACING.lg, borderWidth: 2, borderColor: 'transparent',
+    borderRadius: 20,
+    padding: SPACING.lg, borderWidth: 2,
   },
-  planCardActive: { borderColor: COLORS.primary },
-  planCardPopular: { },
   popularBadge: {
     alignSelf: 'flex-start', backgroundColor: COLORS.primary,
     borderRadius: RADIUS.full, paddingHorizontal: 12, paddingVertical: 4, marginBottom: SPACING.sm,
   },
-  popularText: { fontSize: 11, ...FONT.bold, color: COLORS.white },
+  popularText: { fontSize: 11, fontWeight: '800', color: '#FFFFFF' },
   planHeader: { marginBottom: SPACING.md },
-  planName: { fontSize: 20, ...FONT.bold, color: COLORS.white },
+  planName: { fontSize: 20, fontWeight: '800' },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', marginTop: 4 },
-  planPrice: { fontSize: 32, ...FONT.extrabold, color: COLORS.primary },
-  planPeriod: { fontSize: 14, color: COLORS.gray400, marginLeft: 4 },
+  planPrice: { fontSize: 32, fontWeight: '800', color: COLORS.primary },
+  planPeriod: { fontSize: 14, marginLeft: 4 },
   featuresCol: { gap: 10 },
   featureRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  featureText: { fontSize: 14, color: COLORS.gray300 },
+  featureText: { fontSize: 14 },
   selectCircle: {
     position: 'absolute', top: SPACING.lg, right: SPACING.lg,
     width: 24, height: 24, borderRadius: RADIUS.full,
-    borderWidth: 2, borderColor: COLORS.gray600, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 2, alignItems: 'center', justifyContent: 'center',
   },
   selectCircleActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
 
@@ -212,6 +214,6 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     height: 56, borderRadius: RADIUS.full, backgroundColor: COLORS.primary,
   },
-  subscribeBtnText: { fontSize: 16, ...FONT.bold, color: COLORS.white },
-  disclaimer: { fontSize: 12, color: COLORS.gray500, textAlign: 'center', marginTop: SPACING.md },
+  subscribeBtnText: { fontSize: 16, fontWeight: '800', color: '#FFFFFF' },
+  disclaimer: { fontSize: 12, textAlign: 'center', marginTop: SPACING.md },
 });
