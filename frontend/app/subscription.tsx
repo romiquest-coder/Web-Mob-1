@@ -58,8 +58,8 @@ export default function SubscriptionScreen() {
         method: 'POST',
         body: JSON.stringify({
           plan: selectedPlan,
-          success_url: 'https://gamified-eats.preview.emergentagent.com/',
-          cancel_url: 'https://gamified-eats.preview.emergentagent.com/',
+          success_url: 'https://expo-quest-build.preview.emergentagent.com/',
+          cancel_url: 'https://expo-quest-build.preview.emergentagent.com/',
         }),
       });
       if (res.ok) {

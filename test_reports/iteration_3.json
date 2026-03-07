@@ -113,8 +113,8 @@
   },
   
   "test_environment": {
-    "frontend_url": "https://foodquest-preview-1.preview.emergentagent.com",
-    "backend_url": "https://foodquest-preview-1.preview.emergentagent.com/api",
+    "frontend_url": "https://expo-quest-build.preview.emergentagent.com",
+    "backend_url": "https://expo-quest-build.preview.emergentagent.com/api",
     "test_credentials": "test@test.com / test",
     "mobile_viewport": "390x844",
     "expo_status": "Running, Metro bundler active",

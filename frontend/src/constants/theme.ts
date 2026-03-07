@@ -84,4 +84,4 @@ export const FALLBACK_IMG = 'https://images.unsplash.com/photo-1504674900247-087
 
 // Production backend API - mobile app connects to existing FoodQuest backend
 // This ensures user data consistency with FoodQuest.world production database
-export const API_URL = 'https://gamified-eats.preview.emergentagent.com';
+export const API_URL = 'https://expo-quest-build.preview.emergentagent.com';

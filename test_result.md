@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Build Expo/React Native mobile frontend for FoodQuest app, connecting to existing production backend at https://gamified-eats.preview.emergentagent.com/api. Ensure user data consistency with FoodQuest.world production database."
+user_problem_statement: "Build Expo/React Native mobile frontend for FoodQuest app, connecting to existing production backend at https://expo-quest-build.preview.emergentagent.com/api. Ensure user data consistency with FoodQuest.world production database."
 
 backend:
   - task: "Production Backend API Connectivity"
@@ -228,4 +228,4 @@ frontend:
 
 agent_communication:
   - agent: "main"
-    message: "Connected mobile app to production backend at https://gamified-eats.preview.emergentagent.com/api. All screens verified working with production data. Created consistent card component library (FoodPostCard, RecommendationCard, QuestCard, EventCard) and shared UI components (Avatar, Badge, Button, IconButton, Skeleton, EmptyState). Test credentials: test@test.com / test"
+    message: "Connected mobile app to production backend at https://expo-quest-build.preview.emergentagent.com/api. All screens verified working with production data. Created consistent card component library (FoodPostCard, RecommendationCard, QuestCard, EventCard) and shared UI components (Avatar, Badge, Button, IconButton, Skeleton, EmptyState). Test credentials: test@test.com / test"
