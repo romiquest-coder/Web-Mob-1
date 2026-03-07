@@ -7,8 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/contexts/AuthContext';
-import FoodCardIcon from '../../src/components/FoodCardIcon';
 import SectionHeader from '../../src/components/layout/SectionHeader';
+import FilterDropdown from '../../src/components/ui/FilterDropdown';
 import RecommendationCard from '../../src/components/cards/RecommendationCard';
 import QuestCard from '../../src/components/cards/QuestCard';
 import FoodPostCard from '../../src/components/cards/FoodPostCard';
@@ -20,6 +20,43 @@ const LOGO_URL = 'https://customer-assets.emergentagent.com/job_eats-quest-app/a
 const FOODCARD_ICON_URL = 'https://customer-assets.emergentagent.com/job_eats-quest-app/artifacts/0eobnu4b_image.png';
 
 type FeedData = { restaurants: any[]; deals: any[]; events: any[] };
+
+/* ── Dropdown Options ─────────────────────────── */
+const COMFORT_OPTIONS = [
+  { value: 'dine-out', label: '🍽️ Dine Out' },
+  { value: 'order-in', label: '🛵 Order In' },
+  { value: 'prepare-it', label: '👨‍🍳 Prepare It' },
+];
+const VIBE_OPTIONS = [
+  { value: 'any', label: 'Any Vibe' },
+  { value: 'romantic', label: '💕 Romantic' },
+  { value: 'casual', label: '😊 Casual' },
+  { value: 'family', label: '👨‍👩‍👧 Family' },
+  { value: 'business', label: '💼 Business' },
+  { value: 'quick-bite', label: '⚡ Quick Bite' },
+  { value: 'late-night', label: '🌙 Late Night' },
+];
+const CUISINE_OPTIONS = [
+  { value: 'any', label: 'Any Cuisine' },
+  { value: 'italian', label: '🍝 Italian' },
+  { value: 'japanese', label: '🍣 Japanese' },
+  { value: 'mexican', label: '🌮 Mexican' },
+  { value: 'indian', label: '🍛 Indian' },
+  { value: 'chinese', label: '🥡 Chinese' },
+  { value: 'thai', label: '🍜 Thai' },
+  { value: 'american', label: '🍔 American' },
+  { value: 'korean', label: '🥘 Korean' },
+  { value: 'mediterranean', label: '🫒 Mediterranean' },
+];
+const DIET_OPTIONS = [
+  { value: 'any', label: 'Any Diet' },
+  { value: 'vegetarian', label: '🥬 Vegetarian' },
+  { value: 'vegan', label: '🌱 Vegan' },
+  { value: 'gluten-free', label: '🌾 Gluten-Free' },
+  { value: 'keto', label: '🥑 Keto' },
+  { value: 'halal', label: '☪️ Halal' },
+  { value: 'dairy-free', label: '🥛 Dairy-Free' },
+];
 
 /* ── Top Navigation Bar ─────────────────────────── */
 function TopNavBar({ user, onSignIn }: { user: any; onSignIn: () => void }) {
@@ -85,6 +122,12 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
+  // Filter state for glass panel dropdowns
+  const [comfort, setComfort] = useState('prepare-it');
+  const [vibe, setVibe] = useState('any');
+  const [cuisine, setCuisine] = useState('any');
+  const [diet, setDiet] = useState('any');
+
   const fetchAll = useCallback(async () => {
     try {
       const [feedRes, foodieRes, questRes] = await Promise.allSettled([
@@ -139,11 +182,13 @@ export default function HomeScreen() {
           {/* ── DARK GLASS PANEL ── */}
           <View style={styles.glassPanel}>
             <View style={styles.gpRow}>
-              <TouchableOpacity style={styles.modeSelector}>
-                <Text style={styles.modeEmoji}>👨‍🍳</Text>
-                <Text style={styles.modeText}>Prepare It</Text>
-                <Ionicons name="chevron-down" size={16} color="white" />
-              </TouchableOpacity>
+              <FilterDropdown
+                testID="filter-comfort"
+                label="Comfort"
+                options={COMFORT_OPTIONS}
+                value={comfort}
+                onSelect={setComfort}
+              />
               <Text style={styles.gpDot}>·</Text>
               <TouchableOpacity style={styles.locationBtn}>
                 <Ionicons name="settings-outline" size={18} color="white" />
@@ -152,19 +197,34 @@ export default function HomeScreen() {
             </View>
             <Text style={styles.refineLabel}>Refine:</Text>
             <View style={styles.filtersRow}>
-              {['Any Vibe', 'Any Cuisine', 'Any Diet'].map(f => (
-                <TouchableOpacity key={f} style={styles.filterBtn}>
-                  <Text style={styles.filterText}>{f}</Text>
-                  <Ionicons name="chevron-down" size={14} color="white" />
-                </TouchableOpacity>
-              ))}
+              <FilterDropdown
+                testID="filter-vibe"
+                label="Vibe"
+                options={VIBE_OPTIONS}
+                value={vibe}
+                onSelect={setVibe}
+              />
+              <FilterDropdown
+                testID="filter-cuisine"
+                label="Cuisine"
+                options={CUISINE_OPTIONS}
+                value={cuisine}
+                onSelect={setCuisine}
+              />
+              <FilterDropdown
+                testID="filter-diet"
+                label="Diet"
+                options={DIET_OPTIONS}
+                value={diet}
+                onSelect={setDiet}
+              />
             </View>
             <View style={styles.actionsRow}>
-              <TouchableOpacity testID="promote-btn" style={styles.promoteBtn}>
+              <TouchableOpacity testID="promote-btn" style={styles.promoteBtn} onPress={() => router.push('/subscription')}>
                 <Ionicons name="lock-closed-outline" size={16} color="#FF6B35" />
                 <Text style={styles.promoteBtnText}>Promote</Text>
               </TouchableOpacity>
-              <TouchableOpacity testID="discover-btn" style={styles.discoverBtn} onPress={() => router.push('/(tabs)/surprise')}>
+              <TouchableOpacity testID="discover-btn" style={styles.discoverBtn} onPress={() => router.push({ pathname: '/recommendations', params: { comfort, vibe, cuisine, diet } })}>
                 <Ionicons name="sparkles" size={16} color="white" />
                 <Text style={styles.discoverBtnText}>Discover</Text>
               </TouchableOpacity>
@@ -182,7 +242,7 @@ export default function HomeScreen() {
 
         {/* ── 1. Foodie Feed ── */}
         <View style={styles.section}>
-          <SectionHeader title="Foodie Feed" subtitle="What foodies are eating now" onSeeAll={() => {}} />
+          <SectionHeader title="Foodie Feed" subtitle="What foodies are eating now" onSeeAll={() => router.push({ pathname: '/foodie-feed', params: { tab: 'feed' } })} />
           <FlatList
             data={foodiePosts.slice(0, 8)}
             horizontal
@@ -207,7 +267,7 @@ export default function HomeScreen() {
 
         {/* ── 2. AI Daily Quests ── */}
         <View style={styles.section}>
-          <SectionHeader title="AI Daily Quests" subtitle="Daily food challenges & AI picks" onSeeAll={() => {}} />
+          <SectionHeader title="AI Daily Quests" subtitle="Daily food challenges & AI picks" onSeeAll={() => router.push('/quests')} />
           <FlatList
             data={dailyQuest ? [
               { ...dailyQuest, _type: 'quest' },
@@ -231,7 +291,7 @@ export default function HomeScreen() {
         {/* ── 3. Near You ── */}
         {feed.restaurants.length > 0 && (
           <View style={styles.section}>
-            <SectionHeader title="Near You" subtitle="Trending restaurants nearby" onSeeAll={() => {}} />
+            <SectionHeader title="Near You" subtitle="Trending restaurants nearby" onSeeAll={() => router.push({ pathname: '/recommendations', params: { sort: 'distance' } })} />
             <FlatList
               data={feed.restaurants}
               horizontal
@@ -248,7 +308,7 @@ export default function HomeScreen() {
         {/* ── 4. Today's Deals ── */}
         {feed.deals.length > 0 && (
           <View style={styles.section}>
-            <SectionHeader title="Today's Deals" subtitle="AI-curated savings for you" onSeeAll={() => {}} />
+            <SectionHeader title="Today's Deals" subtitle="AI-curated savings for you" onSeeAll={() => router.push({ pathname: '/recommendations', params: { sort: 'deals' } })} />
             <FlatList
               data={feed.deals}
               horizontal
@@ -265,7 +325,7 @@ export default function HomeScreen() {
         {/* ── 5. Events Near You ── */}
         {feed.events.length > 0 && (
           <View style={styles.section}>
-            <SectionHeader title="This Week" subtitle="Festivals, classes & tastings" onSeeAll={() => {}} />
+            <SectionHeader title="This Week" subtitle="Festivals, classes & tastings" onSeeAll={() => router.push('/events')} />
             <FlatList
               data={feed.events}
               horizontal
@@ -279,7 +339,7 @@ export default function HomeScreen() {
 
         {/* ── 6. Hidden Gems ── */}
         <View style={[styles.section, { marginBottom: 48 }]}>
-          <SectionHeader title="Hidden Gems" subtitle="AI-curated niche picks" onSeeAll={() => {}} />
+          <SectionHeader title="Hidden Gems" subtitle="AI-curated niche picks" onSeeAll={() => router.push({ pathname: '/recommendations', params: { sort: 'hidden-gems' } })} />
           <FlatList
             data={[
               { name: 'Vegan Gems', color: '#F43F5E', icon: 'leaf-outline' },
@@ -336,16 +396,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.75)', borderRadius: 16, padding: 16,
   },
   gpRow: { flexDirection: 'row', alignItems: 'center' },
-  modeSelector: { flexDirection: 'row', alignItems: 'center' },
-  modeEmoji: { fontSize: 20 },
-  modeText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600', marginLeft: 6, marginRight: 4 },
   gpDot: { color: 'rgba(255,255,255,0.5)', marginHorizontal: 12, fontSize: 16 },
   locationBtn: { flexDirection: 'row', alignItems: 'center' },
   locationText: { color: '#FFFFFF', fontSize: 16, fontWeight: '500', marginLeft: 6 },
   refineLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 14, marginTop: 12, marginBottom: 8 },
-  filtersRow: { flexDirection: 'row', flexWrap: 'wrap' },
-  filterBtn: { flexDirection: 'row', alignItems: 'center', marginRight: 16, marginBottom: 8 },
-  filterText: { color: '#FFFFFF', fontSize: 15, marginRight: 4 },
+  filtersRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   actionsRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 16 },
   promoteBtn: {
     flexDirection: 'row', alignItems: 'center',
