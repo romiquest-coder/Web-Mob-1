@@ -12,6 +12,10 @@ export default function RootLayout() {
         <Stack.Screen name="dm" options={{ presentation: 'card', animation: 'slide_from_right' }} />
         <Stack.Screen name="subscription" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="post-detail" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="foodie-feed" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="recommendations" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="events" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="quests" options={{ presentation: 'card', animation: 'slide_from_right' }} />
       </Stack>
     </AuthProvider>
   );

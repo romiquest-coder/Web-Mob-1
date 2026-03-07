@@ -299,7 +299,7 @@ export default function HomeScreen() {
               keyExtractor={(item, i) => item.id || `rest-${i}`}
               contentContainerStyle={styles.carousel}
               renderItem={({ item }) => (
-                <RecommendationCard item={item} compact />
+                <RecommendationCard item={item} compact onPress={() => router.push({ pathname: '/recommendations', params: { sort: 'distance' } })} />
               )}
             />
           </View>
@@ -316,7 +316,7 @@ export default function HomeScreen() {
               keyExtractor={(item, i) => item.id || `deal-${i}`}
               contentContainerStyle={styles.carousel}
               renderItem={({ item }) => (
-                <RecommendationCard item={{ ...item, name: item.title }} compact />
+                <RecommendationCard item={{ ...item, name: item.title }} compact onPress={() => router.push({ pathname: '/recommendations', params: { sort: 'deals' } })} />
               )}
             />
           </View>
@@ -332,7 +332,7 @@ export default function HomeScreen() {
               showsHorizontalScrollIndicator={false}
               keyExtractor={(item, i) => item.id || `event-${i}`}
               contentContainerStyle={styles.carousel}
-              renderItem={({ item }) => <EventCard event={item} />}
+              renderItem={({ item }) => <EventCard event={item} onPress={() => router.push('/events')} />}
             />
           </View>
         )}
