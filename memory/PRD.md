@@ -35,18 +35,18 @@ FoodQuest is a gamified food discovery mobile app built with Expo/React Native, 
 6. ✅ Create FoodCard (camera/gallery → AI analysis → publish)
 7. ✅ Surprise Me / AI Search with quick prompts
 
-## Phase 2 - Social (TODO)
-- Google OAuth integration
-- Quest system (daily quests)
-- DMs
-- Follow/Following
-- Comments & reactions
+## Phase 2 - Social (COMPLETED)
+1. ✅ Google OAuth (Emergent-managed, redirect flow via auth.emergentagent.com)
+2. ✅ DMs (conversations list + real-time chat with send/read)
+3. ✅ Follow/Following (discover foodies, follow/unfollow, followers list)
+4. ✅ Comments & Reactions (6 food reaction emojis, comment threads on posts)
+5. ✅ Stripe Subscription Modal (Basic $10/mo, Pro $20/mo plans with Stripe checkout)
+6. ✅ Updated Brand Identity (dark zinc-based theme, custom FoodCard SVG icon, dark bottom nav)
 
 ## Phase 3 - Polish (TODO)
-- Stripe subscription flow UI
+- Push notification opt-in
 - Offline mode
-- Push notifications
-- App Store assets
+- App Store submission assets
 
 ## API Endpoints Used
 - POST /api/auth/login - Email/password login

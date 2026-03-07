@@ -7,79 +7,70 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/contexts/AuthContext';
+import FoodCardIcon from '../../src/components/FoodCardIcon';
 import { COLORS, SPACING, RADIUS, FONT, FALLBACK_IMG, API_URL } from '../../src/constants/theme';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 const CARD_W = SCREEN_W * 0.7;
 const CARD_W_SM = SCREEN_W * 0.55;
+const LOGO_URL = 'https://customer-assets.emergentagent.com/job_eats-quest-app/artifacts/pj326sbr_ChatGPT%20Image%20Mar%207%2C%202026%2C%2005_02_47%20PM.png';
 
 type FeedData = { restaurants: any[]; deals: any[]; events: any[] };
 
-/* ── Logo Component ─────────────────────────────── */
-function FQLogoHeader({ user, onSignIn }: { user: any; onSignIn: () => void }) {
+/* ── Top Navigation Bar ─────────────────────────── */
+function TopNavBar({ user, onSignIn }: { user: any; onSignIn: () => void }) {
+  const router = useRouter();
   return (
-    <View style={h.bar}>
-      {/* Logo */}
-      <View style={h.logoRow}>
-        <View style={h.logoIcon}>
-          <Ionicons name="restaurant" size={18} color={COLORS.white} />
+    <View style={nav.bar}>
+      {/* LEFT: Logo */}
+      <View style={nav.logoRow}>
+        <View style={nav.logoIcon}>
+          <Image source={{ uri: LOGO_URL }} style={nav.logoImg} resizeMode="contain" />
         </View>
-        <Text style={h.logoLabel}>
-          <Text style={h.logoFood}>Food</Text>
-          <Text style={h.logoQuest}>Quest</Text>
-        </Text>
+        <Text style={nav.logoText}>FoodQuest</Text>
       </View>
-      {/* Right actions */}
-      <View style={h.rightRow}>
-        <TouchableOpacity testID="header-mobile-icon" style={h.deviceBtn}>
-          <Ionicons name="phone-portrait-outline" size={18} color={COLORS.primary} />
+      {/* RIGHT: FoodCard + Avatar */}
+      <View style={nav.rightRow}>
+        <TouchableOpacity testID="nav-foodcard-btn" style={nav.foodCardBtn} onPress={() => router.push('/(tabs)/create')}>
+          <FoodCardIcon size={22} color="#71717A" />
         </TouchableOpacity>
-        {!user ? (
-          <TouchableOpacity testID="header-signin-btn" style={h.signInBtn} onPress={onSignIn}>
-            <Text style={h.signInText}>Sign In</Text>
+        {user ? (
+          <TouchableOpacity testID="nav-avatar" style={nav.avatar} onPress={() => router.push('/(tabs)/profile')}>
+            <Text style={nav.avatarText}>{(user.name || 'U')[0]}</Text>
           </TouchableOpacity>
         ) : (
-          <View style={h.avatarSmall}>
-            <Text style={h.avatarChar}>{(user.name || 'U')[0]}</Text>
-          </View>
+          <TouchableOpacity testID="nav-signin-btn" style={nav.avatar} onPress={onSignIn}>
+            <Ionicons name="person" size={18} color={COLORS.white} />
+          </TouchableOpacity>
         )}
       </View>
     </View>
   );
 }
 
-const h = StyleSheet.create({
+const nav = StyleSheet.create({
   bar: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: SPACING.md, paddingVertical: SPACING.sm,
-    backgroundColor: COLORS.white,
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFFFFF',
   },
-  logoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  logoRow: { flexDirection: 'row', alignItems: 'center' },
   logoIcon: {
-    width: 36, height: 36, borderRadius: 10,
-    borderWidth: 2, borderColor: COLORS.accent,
-    backgroundColor: COLORS.primary,
-    alignItems: 'center', justifyContent: 'center',
+    width: 44, height: 44, borderRadius: 12,
+    backgroundColor: '#FF6B35', overflow: 'hidden',
+    justifyContent: 'center', alignItems: 'center',
   },
-  logoLabel: { fontSize: 20, letterSpacing: -0.5 },
-  logoFood: { ...FONT.bold, color: COLORS.gray900 },
-  logoQuest: { ...FONT.bold, color: COLORS.primary },
-  rightRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  deviceBtn: {
-    width: 36, height: 36, borderRadius: 10,
-    borderWidth: 1.5, borderColor: COLORS.gray200,
-    alignItems: 'center', justifyContent: 'center',
+  logoImg: { width: 40, height: 40 },
+  logoText: { fontSize: 22, fontWeight: '700', color: '#18181B', marginLeft: 10 },
+  rightRow: { flexDirection: 'row', alignItems: 'center' },
+  foodCardBtn: {
+    width: 40, height: 40, borderWidth: 2, borderColor: '#E4E4E7',
+    borderRadius: 10, justifyContent: 'center', alignItems: 'center',
   },
-  signInBtn: {
-    paddingHorizontal: 18, paddingVertical: 8, borderRadius: RADIUS.full,
-    backgroundColor: COLORS.primary,
+  avatar: {
+    width: 40, height: 40, backgroundColor: '#FF6B35',
+    borderRadius: 20, justifyContent: 'center', alignItems: 'center', marginLeft: 8,
   },
-  signInText: { fontSize: 13, ...FONT.bold, color: COLORS.white },
-  avatarSmall: {
-    width: 32, height: 32, borderRadius: RADIUS.full,
-    backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center',
-  },
-  avatarChar: { fontSize: 14, ...FONT.bold, color: COLORS.white },
+  avatarText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
 });
 
 /* ── Carousel Card ──────────────────────────────── */
@@ -87,43 +78,27 @@ function CarouselCard({ item, width }: { item: any; width: number }) {
   return (
     <TouchableOpacity
       testID={`carousel-card-${item.id || item.name}`}
-      style={[styles.carouselCard, { width }]}
+      style={[cs.card, { width }]}
       activeOpacity={0.85}
     >
-      <Image
-        source={{ uri: item.image || item.image_url || FALLBACK_IMG }}
-        style={styles.carouselImg}
-      />
+      <Image source={{ uri: item.image || item.image_url || FALLBACK_IMG }} style={cs.img} />
       {item.rating && (
-        <View style={styles.ratingPill}>
+        <View style={cs.ratingPill}>
           <Ionicons name="star" size={12} color={COLORS.accent} />
-          <Text style={styles.ratingText}>{item.rating}</Text>
-          {item.priceRange && (
-            <>
-              <Text style={styles.dotSep}>·</Text>
-              <Text style={styles.ratingText}>{item.priceRange}</Text>
-            </>
-          )}
+          <Text style={cs.ratingText}>{item.rating}</Text>
+          {item.priceRange && <><Text style={cs.dot}>·</Text><Text style={cs.ratingText}>{item.priceRange}</Text></>}
         </View>
       )}
       {item.discount && (
-        <View style={styles.discountBadge}>
-          <Text style={styles.discountText}>{item.discount}% OFF</Text>
-        </View>
+        <View style={cs.discountBadge}><Text style={cs.discountText}>{item.discount}% OFF</Text></View>
       )}
-      <View style={styles.cardBottom}>
-        <Text style={styles.cardTitle} numberOfLines={1}>
-          {item.name || item.title || item.caption?.split(/[.!?,]/)[0] || 'Delicious Dish'}
-        </Text>
-        {(item.restaurantName || item.venue) && (
-          <Text style={styles.cardSub} numberOfLines={1}>{item.restaurantName || item.venue}</Text>
-        )}
+      <View style={cs.bottom}>
+        <Text style={cs.title} numberOfLines={1}>{item.name || item.title || item.caption?.split(/[.!?,]/)[0] || 'Dish'}</Text>
+        {(item.restaurantName || item.venue) && <Text style={cs.sub} numberOfLines={1}>{item.restaurantName || item.venue}</Text>}
         {(item.address || item.location || item.locationArea) && (
-          <View style={styles.locRow}>
+          <View style={cs.locRow}>
             <Ionicons name="location-outline" size={10} color={COLORS.gray400} />
-            <Text style={styles.locText} numberOfLines={1}>
-              {(item.address || item.location || item.locationArea || '').split(',')[0]}
-            </Text>
+            <Text style={cs.locText} numberOfLines={1}>{(item.address || item.location || item.locationArea || '').split(',')[0]}</Text>
           </View>
         )}
       </View>
@@ -131,17 +106,32 @@ function CarouselCard({ item, width }: { item: any; width: number }) {
   );
 }
 
+const cs = StyleSheet.create({
+  card: { borderRadius: 20, overflow: 'hidden', backgroundColor: '#FFF', shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
+  img: { width: '100%', height: 170, backgroundColor: '#E4E4E7' },
+  ratingPill: { position: 'absolute', top: 10, left: 10, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.4)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
+  ratingText: { fontSize: 11, fontWeight: '600', color: '#FFF' },
+  dot: { fontSize: 11, color: 'rgba(255,255,255,0.5)' },
+  discountBadge: { position: 'absolute', top: 10, left: 10, backgroundColor: '#EF4444', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  discountText: { fontSize: 11, fontWeight: '700', color: '#FFF' },
+  bottom: { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 10 },
+  title: { fontSize: 13, fontWeight: '700', color: '#18181B' },
+  sub: { fontSize: 11, fontWeight: '500', color: '#52525B', marginTop: 1 },
+  locRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 },
+  locText: { fontSize: 10, color: '#A1A1AA' },
+});
+
 /* ── Section Header ─────────────────────────────── */
 function SectionHeader({ title, subtitle, onSeeAll }: { title: string; subtitle?: string; onSeeAll?: () => void }) {
   return (
-    <View style={styles.sectionHeader}>
+    <View style={sh.wrap}>
       <View style={{ flex: 1 }}>
-        <Text style={styles.sectionTitle}>{title}</Text>
-        {subtitle && <Text style={styles.sectionSub}>{subtitle}</Text>}
+        <Text style={sh.title}>{title}</Text>
+        {subtitle && <Text style={sh.sub}>{subtitle}</Text>}
       </View>
       {onSeeAll && (
-        <TouchableOpacity onPress={onSeeAll} style={styles.seeAllBtn}>
-          <Text style={styles.seeAllText}>See All</Text>
+        <TouchableOpacity onPress={onSeeAll} style={sh.seeAll}>
+          <Text style={sh.seeAllText}>See All</Text>
           <Ionicons name="chevron-forward" size={16} color={COLORS.primary} />
         </TouchableOpacity>
       )}
@@ -149,75 +139,56 @@ function SectionHeader({ title, subtitle, onSeeAll }: { title: string; subtitle?
   );
 }
 
-/* ── Quest Card (dark card style matching screenshot) ── */
+const sh = StyleSheet.create({
+  wrap: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, marginBottom: 8 },
+  title: { fontSize: 20, fontWeight: '600', color: '#18181B' },
+  sub: { fontSize: 13, color: '#71717A', marginTop: 2 },
+  seeAll: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  seeAllText: { fontSize: 13, fontWeight: '600', color: '#FF6B35' },
+});
+
+/* ── Quest Card (dark) ──────────────────────────── */
 function QuestCard({ quest, isAiPick, onVerify }: { quest: any; isAiPick?: boolean; onVerify: () => void }) {
   return (
-    <View style={q.card}>
-      {/* Badge */}
-      <View style={[q.badge, isAiPick ? q.badgeAi : q.badgeQuest]}>
-        <Text style={q.badgeText}>{isAiPick ? 'AI Pick' : 'Quest'}</Text>
+    <View style={qc.card}>
+      <View style={[qc.badge, isAiPick ? qc.badgeAi : qc.badgeQuest]}>
+        <Text style={qc.badgeText}>{isAiPick ? 'AI Pick' : 'Quest'}</Text>
       </View>
-      {/* Comment icon top right */}
-      <TouchableOpacity style={q.commentIcon}>
-        <Ionicons name="chatbubble-outline" size={16} color="rgba(255,255,255,0.5)" />
-      </TouchableOpacity>
-      {/* Content */}
-      <Text style={q.title}>{quest.title || 'Local Food Explorer'}</Text>
-      <Text style={q.blurb} numberOfLines={3}>
-        {quest.blurb || quest.description || 'Discover something new in your city today — try a dish you\'ve never had before. Upload a photo...'}
-      </Text>
-      <Text style={q.disclaimer}>
-        {quest.disclosure || 'AI-suggested idea only - not representative of any real dish. Verify with your own experience!'}
-      </Text>
-      {/* Action buttons */}
-      <View style={q.actionRow}>
-        <TouchableOpacity testID="quest-verify-btn" style={q.verifyBtn} onPress={onVerify}>
-          <Ionicons name="camera-outline" size={16} color={COLORS.white} />
-          <Text style={q.verifyText}>Verify & Repost</Text>
+      <TouchableOpacity style={qc.commentBtn}><Ionicons name="chatbubble-outline" size={16} color="rgba(255,255,255,0.5)" /></TouchableOpacity>
+      <Text style={qc.title}>{quest.title || 'Local Food Explorer'}</Text>
+      <Text style={qc.blurb} numberOfLines={3}>{quest.blurb || quest.description || 'Discover something new today!'}</Text>
+      <Text style={qc.disclaimer}>{quest.disclosure || 'AI-suggested idea only. Verify with your own experience!'}</Text>
+      <View style={qc.actionRow}>
+        <TouchableOpacity testID="quest-verify-btn" style={qc.verifyBtn} onPress={onVerify}>
+          <Ionicons name="camera-outline" size={16} color="#FFF" />
+          <Text style={qc.verifyText}>Verify & Repost</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={q.skipBtn}>
-          <Text style={q.skipText}>Skip</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={q.skipBtn}>
-          <Text style={q.skipText}>Unsure</Text>
-        </TouchableOpacity>
+        <TouchableOpacity style={qc.skipBtn}><Text style={qc.skipText}>Skip</Text></TouchableOpacity>
+        <TouchableOpacity style={qc.skipBtn}><Text style={qc.skipText}>Unsure</Text></TouchableOpacity>
       </View>
-      {/* Footer */}
-      <View style={q.footer}>
+      <View style={qc.footer}>
         <Ionicons name="sparkles" size={12} color={COLORS.accent} />
-        <Text style={q.footerText}>AI-generated · Tap to try</Text>
+        <Text style={qc.footerText}>AI-generated · Tap to try</Text>
       </View>
     </View>
   );
 }
 
-const q = StyleSheet.create({
-  card: {
-    width: SCREEN_W * 0.82, backgroundColor: '#1A1A2E', borderRadius: RADIUS.xl,
-    padding: SPACING.md, marginRight: SPACING.md,
-  },
-  badge: {
-    alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4,
-    borderRadius: RADIUS.sm, marginBottom: 8,
-  },
-  badgeQuest: { backgroundColor: COLORS.primary },
-  badgeAi: { backgroundColor: COLORS.accent },
-  badgeText: { fontSize: 11, ...FONT.bold, color: COLORS.white },
-  commentIcon: { position: 'absolute', top: SPACING.md, right: SPACING.md },
-  title: { fontSize: 17, ...FONT.bold, color: COLORS.white, marginBottom: 6 },
+const qc = StyleSheet.create({
+  card: { width: SCREEN_W * 0.82, backgroundColor: '#18181B', borderRadius: 20, padding: 16, marginRight: 16 },
+  badge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, marginBottom: 8 },
+  badgeQuest: { backgroundColor: '#FF6B35' },
+  badgeAi: { backgroundColor: '#F4C430' },
+  badgeText: { fontSize: 11, fontWeight: '700', color: '#FFF' },
+  commentBtn: { position: 'absolute', top: 16, right: 16 },
+  title: { fontSize: 17, fontWeight: '700', color: '#FFF', marginBottom: 6 },
   blurb: { fontSize: 13, color: 'rgba(255,255,255,0.75)', lineHeight: 18, marginBottom: 6 },
   disclaimer: { fontSize: 10, color: 'rgba(255,255,255,0.4)', fontStyle: 'italic', marginBottom: 12 },
   actionRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
-  verifyBtn: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: '#10B981', borderRadius: RADIUS.lg, paddingVertical: 10,
-  },
-  verifyText: { fontSize: 13, ...FONT.bold, color: COLORS.white },
-  skipBtn: {
-    paddingHorizontal: 16, paddingVertical: 10, borderRadius: RADIUS.lg,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-  },
-  skipText: { fontSize: 13, ...FONT.medium, color: 'rgba(255,255,255,0.7)' },
+  verifyBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#22C55E', borderRadius: 12, paddingVertical: 10 },
+  verifyText: { fontSize: 13, fontWeight: '700', color: '#FFF' },
+  skipBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.1)' },
+  skipText: { fontSize: 13, fontWeight: '500', color: 'rgba(255,255,255,0.7)' },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   footerText: { fontSize: 11, color: 'rgba(255,255,255,0.4)' },
 });
@@ -231,33 +202,18 @@ export default function HomeScreen() {
   const [dailyQuest, setDailyQuest] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [activeMode, setActiveMode] = useState<'discover' | 'promote'>('discover');
 
   const fetchAll = useCallback(async () => {
     try {
       const [feedRes, foodieRes, questRes] = await Promise.allSettled([
-        fetch(`${API_URL}/api/home/feed`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ location: 'New York', user_preferences: {} }),
-        }),
-        fetch(`${API_URL}/api/home/foodie-feed`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ location: 'New York' }),
-        }),
+        fetch(`${API_URL}/api/home/feed`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ location: 'New York', user_preferences: {} }) }),
+        fetch(`${API_URL}/api/home/foodie-feed`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ location: 'New York' }) }),
         fetch(`${API_URL}/api/quests/daily?city=New%20York`),
       ]);
       if (feedRes.status === 'fulfilled' && feedRes.value.ok) setFeed(await feedRes.value.json());
-      if (foodieRes.status === 'fulfilled' && foodieRes.value.ok) {
-        const d = await foodieRes.value.json();
-        setFoodiePosts(d.posts || []);
-      }
+      if (foodieRes.status === 'fulfilled' && foodieRes.value.ok) { const d = await foodieRes.value.json(); setFoodiePosts(d.posts || []); }
       if (questRes.status === 'fulfilled' && questRes.value.ok) setDailyQuest(await questRes.value.json());
-    } catch {} finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
+    } catch {} finally { setLoading(false); setRefreshing(false); }
   }, []);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
@@ -265,7 +221,7 @@ export default function HomeScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
+        <ActivityIndicator size="large" color="#FF6B35" />
         <Text style={styles.loadingText}>Loading your feed...</Text>
       </SafeAreaView>
     );
@@ -273,85 +229,86 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      {/* ── Top Header Bar (Logo + Sign In) ── */}
-      <FQLogoHeader user={user} onSignIn={() => router.push('/auth')} />
+      {/* TOP NAV */}
+      <TopNavBar user={user} onSignIn={() => router.push('/auth')} />
 
       <ScrollView
-        style={styles.scroll}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchAll(); }} tintColor={COLORS.primary} />}
+        style={{ flex: 1 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchAll(); }} tintColor="#FF6B35" />}
         showsVerticalScrollIndicator={false}
       >
-        {/* ── Hero Section ── */}
-        <View style={styles.hero}>
+        {/* ── HERO SECTION ── */}
+        <View style={styles.heroContainer}>
           <Image
             source={{ uri: 'https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=1200&q=80' }}
-            style={StyleSheet.absoluteFillObject}
+            style={styles.heroImage}
+            resizeMode="cover"
           />
-          <View style={styles.heroOverlay} />
+          {/* Gradient overlay */}
+          <View style={styles.heroGradient} />
+
+          {/* Orange accent bar */}
+          <View style={styles.orangeBar} />
 
           {/* Hero text */}
           <View style={styles.heroContent}>
-            <View style={styles.heroAccent} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.heroTitle}>Cook Like a Chef</Text>
-              <Text style={styles.heroGold}>at home tonight</Text>
-              <TouchableOpacity
-                testID="surprise-me-pill"
-                style={styles.surprisePill}
-                onPress={() => router.push('/(tabs)/surprise')}
-              >
-                <Text style={styles.surprisePillText}>🎲 Surprise Me — Let AI decide</Text>
-              </TouchableOpacity>
-            </View>
+            <Text style={styles.heroTitle}>Cook Like a Chef</Text>
+            <Text style={styles.heroSubtitle}>at home tonight</Text>
+            <TouchableOpacity testID="surprise-me-pill" style={styles.surpriseMe} onPress={() => router.push('/(tabs)/surprise')}>
+              <Text style={styles.surpriseIcon}>🎲</Text>
+              <Text style={styles.surpriseText}>Surprise Me — Let AI decide</Text>
+            </TouchableOpacity>
           </View>
 
-          {/* ── Glass Filter Bar ── */}
-          <View style={styles.glassBar}>
+          {/* ── DARK GLASS PANEL ── */}
+          <View style={styles.glassPanel}>
             {/* Row 1: Mode + Location */}
-            <View style={styles.glassRow1}>
-              <TouchableOpacity style={styles.glassChip}>
-                <Text style={styles.glassChipIcon}>👨‍🍳</Text>
-                <Text style={styles.glassChipText}>Prepare It</Text>
-                <Ionicons name="chevron-down" size={14} color="rgba(255,255,255,0.6)" />
+            <View style={styles.gpRow}>
+              <TouchableOpacity style={styles.modeSelector}>
+                <Text style={styles.modeEmoji}>👨‍🍳</Text>
+                <Text style={styles.modeText}>Prepare It</Text>
+                <Ionicons name="chevron-down" size={16} color="white" />
               </TouchableOpacity>
-              <Text style={styles.glassDot}>·</Text>
-              <TouchableOpacity style={styles.glassChip}>
-                <Ionicons name="settings-outline" size={14} color="rgba(255,255,255,0.6)" />
-                <Text style={styles.glassChipText}>Set location</Text>
+              <Text style={styles.gpDot}>·</Text>
+              <TouchableOpacity style={styles.locationBtn}>
+                <Ionicons name="settings-outline" size={18} color="white" />
+                <Text style={styles.locationText}>Set location</Text>
               </TouchableOpacity>
             </View>
-            {/* Row 2: Filters + Actions */}
-            <View style={styles.glassRow2}>
-              <View style={styles.filterCol}>
-                <Text style={styles.refineLabel}>Refine:</Text>
-                {['Any Vibe', 'Any Cuisine', 'Any Diet'].map(f => (
-                  <TouchableOpacity key={f} style={styles.filterChip}>
-                    <Text style={styles.filterText}>{f}</Text>
-                    <Ionicons name="chevron-down" size={12} color="rgba(255,255,255,0.5)" />
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <View style={styles.actionCol}>
-                <TouchableOpacity testID="promote-btn" style={styles.promoteBtn}>
-                  <Ionicons name="lock-closed-outline" size={14} color={COLORS.accent} />
-                  <Text style={styles.promoteText}>Promote</Text>
+
+            {/* Refine label */}
+            <Text style={styles.refineLabel}>Refine:</Text>
+
+            {/* Row 2: Filter dropdowns */}
+            <View style={styles.filtersRow}>
+              {['Any Vibe', 'Any Cuisine', 'Any Diet'].map(f => (
+                <TouchableOpacity key={f} style={styles.filterBtn}>
+                  <Text style={styles.filterText}>{f}</Text>
+                  <Ionicons name="chevron-down" size={14} color="white" />
                 </TouchableOpacity>
-                <TouchableOpacity
-                  testID="discover-btn"
-                  style={styles.discoverBtn}
-                  onPress={() => router.push('/(tabs)/surprise')}
-                >
-                  <Ionicons name="sparkles" size={14} color={COLORS.white} />
-                  <Text style={styles.discoverBtnText}>Discover</Text>
-                </TouchableOpacity>
-              </View>
+              ))}
+            </View>
+
+            {/* Row 3: Action buttons */}
+            <View style={styles.actionsRow}>
+              <TouchableOpacity testID="promote-btn" style={styles.promoteBtn}>
+                <Ionicons name="lock-closed-outline" size={16} color="#FF6B35" />
+                <Text style={styles.promoteBtnText}>Promote</Text>
+              </TouchableOpacity>
+              <TouchableOpacity testID="discover-btn" style={styles.discoverBtn} onPress={() => router.push('/(tabs)/surprise')}>
+                <Ionicons name="sparkles" size={16} color="white" />
+                <Text style={styles.discoverBtnText}>Discover</Text>
+              </TouchableOpacity>
             </View>
           </View>
         </View>
 
-        {/* ── Location Banner (orange) ── */}
+        {/* Spacer for glass panel overlap */}
+        <View style={{ height: 70 }} />
+
+        {/* ── LOCATION BANNER ── */}
         <TouchableOpacity testID="location-banner" style={styles.locationBanner}>
-          <Ionicons name="settings-outline" size={16} color={COLORS.primary} />
+          <Ionicons name="settings-outline" size={16} color="#FF6B35" />
           <Text style={styles.locationBannerText}>Set your location for personalized discoveries</Text>
         </TouchableOpacity>
 
@@ -360,39 +317,23 @@ export default function HomeScreen() {
           <SectionHeader title="Foodie Feed" subtitle="What foodies are eating now" onSeeAll={() => {}} />
           <FlatList
             data={foodiePosts.slice(0, 8)}
-            horizontal
-            showsHorizontalScrollIndicator={false}
+            horizontal showsHorizontalScrollIndicator={false}
             keyExtractor={(item, i) => item.id || `foodie-${i}`}
             contentContainerStyle={styles.carousel}
             renderItem={({ item }) => <CarouselCard item={item} width={CARD_W_SM} />}
-            ListEmptyComponent={
-              <View style={styles.emptyCarousel}>
-                <Ionicons name="restaurant-outline" size={32} color={COLORS.gray300} />
-                <Text style={styles.emptyText}>No foodie posts yet</Text>
-              </View>
-            }
+            ListEmptyComponent={<View style={styles.emptyCarousel}><Ionicons name="restaurant-outline" size={32} color="#D4D4D8" /><Text style={styles.emptyText}>No foodie posts yet</Text></View>}
           />
         </View>
 
-        {/* ── 2. AI Daily Quests (dark cards with action buttons) ── */}
+        {/* ── 2. AI Daily Quests ── */}
         <View style={styles.section}>
           <SectionHeader title="AI Daily Quests" subtitle="Daily food challenges & AI picks" onSeeAll={() => {}} />
           <FlatList
-            data={dailyQuest ? [
-              { ...dailyQuest, _type: 'quest' },
-              { title: `Hidden ${dailyQuest.title?.split(' ')[0] || 'Ramen'} Spot`, blurb: `Discover the best creamy, unforgettable ${dailyQuest.title?.split(' ')[0] || 'ramen'} in town.`, _type: 'ai_pick', disclosure: 'AI-suggested idea · Tap to try' },
-            ] : []}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyExtractor={(item, i) => `quest-${i}`}
+            data={dailyQuest ? [{ ...dailyQuest, _type: 'quest' }, { title: `Hidden ${dailyQuest.title?.split(' ')[0] || 'Ramen'} Spot`, blurb: `Discover the best ${dailyQuest.title?.split(' ')[0] || 'ramen'} in town.`, _type: 'ai_pick', disclosure: 'AI-suggested idea · Tap to try' }] : []}
+            horizontal showsHorizontalScrollIndicator={false}
+            keyExtractor={(_, i) => `quest-${i}`}
             contentContainerStyle={styles.carousel}
-            renderItem={({ item }) => (
-              <QuestCard
-                quest={item}
-                isAiPick={item._type === 'ai_pick'}
-                onVerify={() => router.push('/(tabs)/create')}
-              />
-            )}
+            renderItem={({ item }) => <QuestCard quest={item} isAiPick={item._type === 'ai_pick'} onVerify={() => router.push('/(tabs)/create')} />}
           />
         </View>
 
@@ -400,29 +341,15 @@ export default function HomeScreen() {
         {feed.restaurants.length > 0 && (
           <View style={styles.section}>
             <SectionHeader title="Near You in New York" subtitle="Trending restaurants nearby" onSeeAll={() => {}} />
-            <FlatList
-              data={feed.restaurants}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(item, i) => item.id || `rest-${i}`}
-              contentContainerStyle={styles.carousel}
-              renderItem={({ item }) => <CarouselCard item={item} width={CARD_W} />}
-            />
+            <FlatList data={feed.restaurants} horizontal showsHorizontalScrollIndicator={false} keyExtractor={(item, i) => item.id || `rest-${i}`} contentContainerStyle={styles.carousel} renderItem={({ item }) => <CarouselCard item={item} width={CARD_W} />} />
           </View>
         )}
 
-        {/* ── 4. Today's Deals ── */}
+        {/* ── 4. Deals ── */}
         {feed.deals.length > 0 && (
           <View style={styles.section}>
             <SectionHeader title="Today's Deals" subtitle="AI-curated for New York" onSeeAll={() => {}} />
-            <FlatList
-              data={feed.deals}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(item, i) => item.id || `deal-${i}`}
-              contentContainerStyle={styles.carousel}
-              renderItem={({ item }) => <CarouselCard item={item} width={CARD_W} />}
-            />
+            <FlatList data={feed.deals} horizontal showsHorizontalScrollIndicator={false} keyExtractor={(item, i) => item.id || `deal-${i}`} contentContainerStyle={styles.carousel} renderItem={({ item }) => <CarouselCard item={item} width={CARD_W} />} />
           </View>
         )}
 
@@ -430,30 +357,22 @@ export default function HomeScreen() {
         {feed.events.length > 0 && (
           <View style={styles.section}>
             <SectionHeader title="This Week in New York" subtitle="Festivals, classes & tastings" onSeeAll={() => {}} />
-            <FlatList
-              data={feed.events}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(item, i) => item.id || `event-${i}`}
-              contentContainerStyle={styles.carousel}
-              renderItem={({ item }) => <CarouselCard item={item} width={CARD_W} />}
-            />
+            <FlatList data={feed.events} horizontal showsHorizontalScrollIndicator={false} keyExtractor={(item, i) => item.id || `event-${i}`} contentContainerStyle={styles.carousel} renderItem={({ item }) => <CarouselCard item={item} width={CARD_W} />} />
           </View>
         )}
 
         {/* ── 6. Hidden Gems ── */}
-        <View style={[styles.section, { marginBottom: SPACING.xxl }]}>
-          <SectionHeader title="Hidden Gems" subtitle="AI-curated niche picks you might love" onSeeAll={() => {}} />
+        <View style={[styles.section, { marginBottom: 48 }]}>
+          <SectionHeader title="Hidden Gems" subtitle="AI-curated niche picks" onSeeAll={() => {}} />
           <FlatList
             data={[
               { name: 'Vegan Gems', color: '#F43F5E' },
               { name: 'Late-Night Spots', color: '#6366F1' },
-              { name: 'Hole-in-the-Wall', color: '#10B981' },
+              { name: 'Hole-in-the-Wall', color: '#22C55E' },
               { name: 'Dessert Havens', color: '#F59E0B' },
               { name: 'Brunch Spots', color: '#3B82F6' },
             ]}
-            horizontal
-            showsHorizontalScrollIndicator={false}
+            horizontal showsHorizontalScrollIndicator={false}
             keyExtractor={(item) => item.name}
             contentContainerStyle={styles.carousel}
             renderItem={({ item }) => (
@@ -469,114 +388,80 @@ export default function HomeScreen() {
   );
 }
 
-/* ── Styles ──────────────────────────────────────── */
+/* ── Styles (pixel-perfect to reference) ────────── */
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: COLORS.background },
-  scroll: { flex: 1 },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.background },
-  loadingText: { marginTop: SPACING.md, fontSize: 14, color: COLORS.gray500 },
+  safe: { flex: 1, backgroundColor: '#FFFFFF' },
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' },
+  loadingText: { marginTop: 16, fontSize: 14, color: '#71717A' },
 
   // Hero
-  hero: { height: 420, justifyContent: 'flex-end', paddingHorizontal: SPACING.md, paddingBottom: SPACING.md },
-  heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.3)' },
-  heroContent: { flexDirection: 'row', marginBottom: SPACING.md },
-  heroAccent: { width: 3, borderRadius: 2, backgroundColor: COLORS.primary, marginRight: SPACING.md },
-  heroTitle: { fontSize: 26, ...FONT.bold, color: COLORS.white },
-  heroGold: { fontSize: 22, ...FONT.semibold, color: COLORS.accent },
-  surprisePill: { marginTop: 6 },
-  surprisePillText: { fontSize: 13, ...FONT.medium, color: COLORS.accent },
+  heroContainer: { position: 'relative', height: 400 },
+  heroImage: { width: '100%', height: '100%' },
+  heroGradient: {
+    position: 'absolute', bottom: 0, left: 0, right: 0, height: '60%',
+    backgroundColor: 'rgba(0,0,0,0.45)',
+  },
+  orangeBar: {
+    position: 'absolute', left: 16, top: '35%',
+    width: 4, height: 80, backgroundColor: '#FF6B35', borderRadius: 2,
+  },
+  heroContent: { position: 'absolute', left: 28, top: '35%' },
+  heroTitle: { fontSize: 32, fontWeight: '700', color: '#FFFFFF' },
+  heroSubtitle: { fontSize: 24, fontWeight: '400', color: 'rgba(255,255,255,0.85)', marginTop: 4 },
+  surpriseMe: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
+  surpriseIcon: { fontSize: 18 },
+  surpriseText: { fontSize: 16, color: 'rgba(255,255,255,0.8)', marginLeft: 6 },
 
-  // Glass Filter Bar
-  glassBar: {
-    backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: RADIUS.xl,
-    padding: SPACING.md, gap: 10,
+  // Glass panel
+  glassPanel: {
+    position: 'absolute', bottom: -60, left: 16, right: 16,
+    backgroundColor: 'rgba(0,0,0,0.75)', borderRadius: 16, padding: 16,
   },
-  glassRow1: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  glassChip: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  glassChipIcon: { fontSize: 16 },
-  glassChipText: { fontSize: 13, ...FONT.semibold, color: COLORS.white },
-  glassDot: { fontSize: 18, color: 'rgba(255,255,255,0.3)' },
-  glassRow2: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  filterCol: { gap: 4 },
-  refineLabel: { fontSize: 11, color: 'rgba(255,255,255,0.5)' },
-  filterChip: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  filterText: { fontSize: 13, ...FONT.medium, color: 'rgba(255,255,255,0.7)' },
-  actionCol: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  gpRow: { flexDirection: 'row', alignItems: 'center' },
+  modeSelector: { flexDirection: 'row', alignItems: 'center' },
+  modeEmoji: { fontSize: 20 },
+  modeText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600', marginLeft: 6, marginRight: 4 },
+  gpDot: { color: 'rgba(255,255,255,0.5)', marginHorizontal: 12, fontSize: 16 },
+  locationBtn: { flexDirection: 'row', alignItems: 'center' },
+  locationText: { color: '#FFFFFF', fontSize: 16, fontWeight: '500', marginLeft: 6 },
+  refineLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 14, marginTop: 12, marginBottom: 8 },
+  filtersRow: { flexDirection: 'row', flexWrap: 'wrap' },
+  filterBtn: { flexDirection: 'row', alignItems: 'center', marginRight: 16, marginBottom: 8 },
+  filterText: { color: '#FFFFFF', fontSize: 15, marginRight: 4 },
+  actionsRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 16 },
   promoteBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: COLORS.accent, borderRadius: RADIUS.xl,
-    paddingHorizontal: 16, paddingVertical: 10,
+    flexDirection: 'row', alignItems: 'center',
+    borderWidth: 2, borderColor: '#FF6B35', borderRadius: 9999,
+    paddingVertical: 12, paddingHorizontal: 20, marginRight: 12,
   },
-  promoteText: { fontSize: 13, ...FONT.bold, color: COLORS.accent },
+  promoteBtnText: { color: '#FF6B35', fontSize: 16, fontWeight: '600', marginLeft: 6 },
   discoverBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: COLORS.primary, borderRadius: RADIUS.xl,
-    paddingHorizontal: 18, paddingVertical: 10,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: '#FF6B35', borderRadius: 9999,
+    paddingVertical: 12, paddingHorizontal: 24,
   },
-  discoverBtnText: { fontSize: 13, ...FONT.bold, color: COLORS.white },
+  discoverBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600', marginLeft: 6 },
 
   // Location banner
   locationBanner: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    marginHorizontal: SPACING.md, marginVertical: SPACING.md,
-    paddingVertical: 12, paddingHorizontal: SPACING.md,
-    backgroundColor: '#FFF0E6', borderRadius: RADIUS.full,
+    marginHorizontal: 16, marginVertical: 16,
+    paddingVertical: 12, paddingHorizontal: 16,
+    backgroundColor: '#FFF0E6', borderRadius: 999,
     borderWidth: 1, borderColor: 'rgba(255,107,53,0.15)',
   },
-  locationBannerText: { fontSize: 13, ...FONT.medium, color: COLORS.primary },
+  locationBannerText: { fontSize: 13, fontWeight: '500', color: '#FF6B35' },
 
   // Sections
-  section: { marginBottom: SPACING.lg },
-  sectionHeader: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: SPACING.md, marginBottom: SPACING.sm,
-  },
-  sectionTitle: { fontSize: 20, ...FONT.bold, color: COLORS.gray900 },
-  sectionSub: { fontSize: 13, color: COLORS.gray500, marginTop: 2 },
-  seeAllBtn: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  seeAllText: { fontSize: 13, ...FONT.semibold, color: COLORS.primary },
+  section: { marginBottom: 24 },
+  carousel: { paddingLeft: 16, paddingRight: 8, gap: 16 },
 
-  // Carousel
-  carousel: { paddingLeft: SPACING.md, paddingRight: SPACING.sm, gap: SPACING.md },
-  carouselCard: {
-    borderRadius: RADIUS.xl, overflow: 'hidden',
-    backgroundColor: COLORS.white,
-    shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
-    elevation: 3,
-  },
-  carouselImg: { width: '100%', height: 170, backgroundColor: COLORS.gray200 },
-  ratingPill: {
-    position: 'absolute', top: 10, left: 10,
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(0,0,0,0.4)', borderRadius: RADIUS.full,
-    paddingHorizontal: 8, paddingVertical: 4,
-  },
-  ratingText: { fontSize: 11, ...FONT.semibold, color: COLORS.white },
-  dotSep: { fontSize: 11, color: 'rgba(255,255,255,0.5)' },
-  discountBadge: {
-    position: 'absolute', top: 10, left: 10,
-    backgroundColor: COLORS.error, borderRadius: RADIUS.full,
-    paddingHorizontal: 10, paddingVertical: 4,
-  },
-  discountText: { fontSize: 11, ...FONT.bold, color: COLORS.white },
-  cardBottom: { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 10 },
-  cardTitle: { fontSize: 13, ...FONT.bold, color: COLORS.gray900 },
-  cardSub: { fontSize: 11, ...FONT.medium, color: COLORS.gray600, marginTop: 1 },
-  locRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 },
-  locText: { fontSize: 10, color: COLORS.gray400 },
-
-  // Hidden Gems
-  gemCard: {
-    width: 160, height: 120, borderRadius: RADIUS.xl,
-    alignItems: 'center', justifyContent: 'center', padding: SPACING.md,
-  },
-  gemText: { fontSize: 15, ...FONT.bold, color: COLORS.white, textAlign: 'center' },
+  // Hidden gems
+  gemCard: { width: 160, height: 120, borderRadius: 20, alignItems: 'center', justifyContent: 'center', padding: 16 },
+  gemText: { fontSize: 15, fontWeight: '700', color: '#FFF', textAlign: 'center' },
   gemExplore: { fontSize: 10, color: 'rgba(255,255,255,0.7)', marginTop: 4 },
 
-  emptyCarousel: {
-    width: SCREEN_W - SPACING.md * 2, height: 180,
-    alignItems: 'center', justifyContent: 'center', gap: SPACING.sm,
-    backgroundColor: COLORS.gray100, borderRadius: RADIUS.xl,
-  },
-  emptyText: { fontSize: 13, color: COLORS.gray400 },
+  // Empty
+  emptyCarousel: { width: SCREEN_W - 32, height: 180, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#F4F4F5', borderRadius: 20 },
+  emptyText: { fontSize: 13, color: '#A1A1AA' },
 });
