@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
+  View, Text, TextInput, TouchableOpacity, StyleSheet, Image,
   KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator, Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -116,9 +116,7 @@ export default function AuthScreen() {
 
           {/* Logo */}
           <View style={styles.logoBox}>
-            <View style={styles.logoCircle}>
-              <Ionicons name="restaurant" size={28} color="#FFFFFF" />
-            </View>
+            <Image source={require('../assets/images/logo.png')} style={styles.logoImage} />
             <Text style={styles.logoText}>
               <Text style={{ color: colors.text }}>Food</Text>
               <Text style={{ color: COLORS.primary }}>Quest</Text>
@@ -277,11 +275,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1, paddingHorizontal: 24, paddingBottom: 40 },
   closeBtn: { alignSelf: 'flex-end', padding: 12, marginTop: 8 },
   logoBox: { alignItems: 'center', marginTop: 24, marginBottom: 32 },
-  logoCircle: {
-    width: 64, height: 64, borderRadius: 20,
-    backgroundColor: COLORS.primary, borderWidth: 2, borderColor: COLORS.accent,
-    alignItems: 'center', justifyContent: 'center', marginBottom: 16,
-  },
+  logoImage: { width: 72, height: 72, borderRadius: 18, marginBottom: 16 },
   logoText: { fontSize: 30, fontWeight: '800' },
   logoSub: { fontSize: 14, marginTop: 6 },
   toggleRow: {

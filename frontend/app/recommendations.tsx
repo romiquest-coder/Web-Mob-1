@@ -14,7 +14,7 @@ import { COLORS, API_URL } from '../src/constants/theme';
 export default function RecommendationsScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const params = useLocalSearchParams<{ comfort?: string; vibe?: string; cuisine?: string; diet?: string; sort?: string }>();
+  const params = useLocalSearchParams<{ comfort?: string; vibe?: string; cuisine?: string; diet?: string; sort?: string; location?: string }>();
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -22,9 +22,20 @@ export default function RecommendationsScreen() {
   const fetchData = useCallback(async () => {
     try {
       const comfort = params.comfort || 'dine-out';
-      const cuisine = params.cuisine || 'any';
-      const vibe = params.vibe || 'any';
-      const res = await fetch(`${API_URL}/api/recommendations?comfort=${comfort}&cuisine=${cuisine}&vibe=${vibe}&location=New%20York`);
+      const cuisine = params.cuisine || 'all';
+      const vibe = params.vibe || 'all';
+      const loc = params.location || 'New York';
+      // Use POST method as required by the backend
+      const res = await fetch(`${API_URL}/api/recommendations`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          comfort,
+          cuisine,
+          vibe,
+          location: loc,
+        }),
+      });
       if (res.ok) {
         const data = await res.json();
         setItems(data.recommendations || data.results || []);
@@ -35,7 +46,7 @@ export default function RecommendationsScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [params.comfort, params.cuisine, params.vibe]);
+  }, [params.comfort, params.cuisine, params.vibe, params.location]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
