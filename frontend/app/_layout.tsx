@@ -5,10 +5,13 @@ import { AuthProvider } from '../src/contexts/AuthContext';
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="auth" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="dm" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="subscription" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="post-detail" options={{ presentation: 'card', animation: 'slide_from_right' }} />
       </Stack>
     </AuthProvider>
   );

@@ -1,25 +1,55 @@
+/* ── FoodQuest Design Tokens ── */
+
 export const COLORS = {
+  // Primary brand
   primary: '#FF6B35',
-  primaryLight: '#FF8C42',
+  primaryDark: '#E85A24',
+  primaryLight: '#FF8C5A',
+
+  // Gradient endpoints
+  gradientStart: '#FF6B35',
+  gradientEnd: '#FFB347',
+
+  // Accent
   accent: '#F4C430',
   accentDark: '#E5B52A',
+
+  // Backgrounds
+  bgDark: '#09090B',       // zinc-950
+  bgCard: '#18181B',       // zinc-900
+  bgGlass: 'rgba(0,0,0,0.45)',
+  bgLight: '#FFFFFF',
+  bgMuted: '#F4F4F5',      // zinc-100
   background: '#FFF5F0',
+
+  // Legacy aliases
   white: '#FFFFFF',
   black: '#000000',
-  gray50: '#F9FAFB',
-  gray100: '#F3F4F6',
-  gray200: '#E5E7EB',
-  gray300: '#D1D5DB',
-  gray400: '#9CA3AF',
-  gray500: '#6B7280',
-  gray600: '#4B5563',
-  gray700: '#374151',
-  gray800: '#1F2937',
-  gray900: '#111827',
-  success: '#10B981',
+
+  // Zinc scale
+  gray50: '#FAFAFA',
+  gray100: '#F4F4F5',
+  gray200: '#E4E4E7',
+  gray300: '#D4D4D8',
+  gray400: '#A1A1AA',
+  gray500: '#71717A',
+  gray600: '#52525B',
+  gray700: '#3F3F46',
+  gray800: '#27272A',
+  gray900: '#18181B',
+
+  // Semantic
+  success: '#22C55E',
   error: '#EF4444',
   warning: '#F59E0B',
   info: '#3B82F6',
+
+  // Social
+  like: '#EF4444',
+  repost: '#22C55E',
+  bookmark: '#FF6B35',
+
+  // Card / Glass
   glassBg: 'rgba(0,0,0,0.45)',
   cardShadow: 'rgba(0,0,0,0.06)',
 };

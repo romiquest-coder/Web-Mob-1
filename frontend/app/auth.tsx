@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator, Alert,
@@ -11,13 +11,34 @@ import { COLORS, SPACING, RADIUS, FONT } from '../src/constants/theme';
 
 export default function AuthScreen() {
   const router = useRouter();
-  const { login, register } = useAuth();
+  const { login, register, loginWithGoogle, handleGoogleCallback } = useAuth();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  // Handle Google OAuth callback on web
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const hash = window.location.hash;
+      if (hash?.includes('session_id=')) {
+        const params = new URLSearchParams(hash.slice(1));
+        const sessionId = params.get('session_id');
+        if (sessionId) {
+          setLoading(true);
+          handleGoogleCallback(sessionId)
+            .then(() => {
+              window.location.hash = '';
+              router.replace('/(tabs)');
+            })
+            .catch(() => Alert.alert('Error', 'Google sign-in failed'))
+            .finally(() => setLoading(false));
+        }
+      }
+    }
+  }, []);
 
   const handleSubmit = async () => {
     if (!email.trim() || !password.trim()) {
@@ -50,21 +71,20 @@ export default function AuthScreen() {
         style={styles.flex}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          {/* Close button */}
-          <TouchableOpacity
-            testID="auth-close-btn"
-            onPress={() => router.back()}
-            style={styles.closeBtn}
-          >
-            <Ionicons name="close" size={24} color={COLORS.gray600} />
+          {/* Close */}
+          <TouchableOpacity testID="auth-close-btn" onPress={() => router.back()} style={styles.closeBtn}>
+            <Ionicons name="close" size={24} color={COLORS.gray500} />
           </TouchableOpacity>
 
           {/* Logo */}
           <View style={styles.logoBox}>
             <View style={styles.logoCircle}>
-              <Ionicons name="restaurant" size={32} color={COLORS.white} />
+              <Ionicons name="restaurant" size={28} color={COLORS.white} />
             </View>
-            <Text style={styles.logoText}>FoodQuest</Text>
+            <Text style={styles.logoText}>
+              <Text style={{ color: COLORS.gray900 }}>Food</Text>
+              <Text style={{ color: COLORS.primary }}>Quest</Text>
+            </Text>
             <Text style={styles.logoSub}>Discover great food people love</Text>
           </View>
 
@@ -75,18 +95,14 @@ export default function AuthScreen() {
               style={[styles.toggleBtn, mode === 'login' && styles.toggleActive]}
               onPress={() => setMode('login')}
             >
-              <Text style={[styles.toggleText, mode === 'login' && styles.toggleTextActive]}>
-                Sign In
-              </Text>
+              <Text style={[styles.toggleText, mode === 'login' && styles.toggleTextActive]}>Sign In</Text>
             </TouchableOpacity>
             <TouchableOpacity
               testID="tab-register"
               style={[styles.toggleBtn, mode === 'register' && styles.toggleActive]}
               onPress={() => setMode('register')}
             >
-              <Text style={[styles.toggleText, mode === 'register' && styles.toggleTextActive]}>
-                Register
-              </Text>
+              <Text style={[styles.toggleText, mode === 'register' && styles.toggleTextActive]}>Register</Text>
             </TouchableOpacity>
           </View>
 
@@ -142,12 +158,8 @@ export default function AuthScreen() {
               disabled={loading}
               activeOpacity={0.8}
             >
-              {loading ? (
-                <ActivityIndicator color={COLORS.white} />
-              ) : (
-                <Text style={styles.submitText}>
-                  {mode === 'login' ? 'Sign In' : 'Create Account'}
-                </Text>
+              {loading ? <ActivityIndicator color={COLORS.white} /> : (
+                <Text style={styles.submitText}>{mode === 'login' ? 'Sign In' : 'Create Account'}</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -159,10 +171,15 @@ export default function AuthScreen() {
             <View style={styles.dividerLine} />
           </View>
 
-          {/* Google */}
-          <TouchableOpacity testID="google-signin-btn" style={styles.googleBtn} activeOpacity={0.7}>
+          {/* Google OAuth */}
+          <TouchableOpacity
+            testID="google-signin-btn"
+            style={styles.googleBtn}
+            activeOpacity={0.7}
+            onPress={loginWithGoogle}
+          >
             <Ionicons name="logo-google" size={20} color={COLORS.gray700} />
-            <Text style={styles.googleText}>Google</Text>
+            <Text style={styles.googleText}>Sign in with Google</Text>
           </TouchableOpacity>
 
           {/* Test hint */}
@@ -179,31 +196,24 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.white },
   flex: { flex: 1 },
   scroll: { flexGrow: 1, paddingHorizontal: SPACING.lg, paddingBottom: SPACING.xxl },
-  closeBtn: {
-    alignSelf: 'flex-end',
-    padding: SPACING.sm,
-    marginTop: SPACING.sm,
-  },
+  closeBtn: { alignSelf: 'flex-end', padding: SPACING.sm, marginTop: SPACING.sm },
   logoBox: { alignItems: 'center', marginTop: SPACING.lg, marginBottom: SPACING.xl },
   logoCircle: {
     width: 64, height: 64, borderRadius: 20,
-    backgroundColor: COLORS.primary,
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: SPACING.md,
+    backgroundColor: COLORS.primary, borderWidth: 2, borderColor: COLORS.accent,
+    alignItems: 'center', justifyContent: 'center', marginBottom: SPACING.md,
   },
-  logoText: { fontSize: 28, ...FONT.bold, color: COLORS.gray900 },
+  logoText: { fontSize: 28, ...FONT.bold },
   logoSub: { fontSize: 14, color: COLORS.gray500, marginTop: 4 },
   toggleRow: {
-    flexDirection: 'row',
-    backgroundColor: COLORS.gray100,
-    borderRadius: RADIUS.lg,
-    padding: 4,
-    marginBottom: SPACING.lg,
+    flexDirection: 'row', backgroundColor: COLORS.gray100,
+    borderRadius: RADIUS.lg, padding: 4, marginBottom: SPACING.lg,
   },
-  toggleBtn: {
-    flex: 1, paddingVertical: 12, borderRadius: RADIUS.md, alignItems: 'center',
+  toggleBtn: { flex: 1, paddingVertical: 12, borderRadius: RADIUS.md, alignItems: 'center' },
+  toggleActive: {
+    backgroundColor: COLORS.white,
+    shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2,
   },
-  toggleActive: { backgroundColor: COLORS.white, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   toggleText: { fontSize: 15, ...FONT.semibold, color: COLORS.gray400 },
   toggleTextActive: { color: COLORS.gray900 },
   form: { gap: 14 },
@@ -217,22 +227,18 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontSize: 15, color: COLORS.gray900 },
   eyeBtn: { padding: 4 },
   submitBtn: {
-    height: 52, borderRadius: RADIUS.lg,
+    height: 52, borderRadius: RADIUS.full,
     backgroundColor: COLORS.primary,
-    alignItems: 'center', justifyContent: 'center',
-    marginTop: SPACING.sm,
+    alignItems: 'center', justifyContent: 'center', marginTop: SPACING.sm,
   },
   submitBtnDisabled: { opacity: 0.6 },
   submitText: { fontSize: 16, ...FONT.bold, color: COLORS.white },
-  dividerRow: {
-    flexDirection: 'row', alignItems: 'center',
-    marginVertical: SPACING.lg,
-  },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', marginVertical: SPACING.lg },
   dividerLine: { flex: 1, height: 1, backgroundColor: COLORS.gray200 },
   dividerText: { marginHorizontal: SPACING.md, fontSize: 13, color: COLORS.gray400 },
   googleBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    height: 52, borderRadius: RADIUS.lg,
+    height: 52, borderRadius: RADIUS.full,
     borderWidth: 1, borderColor: COLORS.gray200, gap: 10,
     backgroundColor: COLORS.white,
   },

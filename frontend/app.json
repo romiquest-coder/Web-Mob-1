@@ -50,7 +50,8 @@
           "photosPermission": "Upload food photos from gallery",
           "cameraPermission": "Snap food photos to create FoodCards"
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

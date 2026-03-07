@@ -1,23 +1,8 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { View, Text, StyleSheet } from 'react-native';
-import { COLORS } from '../../src/constants/theme';
 import { Platform } from 'react-native';
-
-function FoodCardIcon({ color, size }: { color: string; size: number }) {
-  return (
-    <View style={[iconStyles.foodcardWrap, { borderColor: color }]}>
-      <Ionicons name="restaurant" size={size - 8} color={color} />
-    </View>
-  );
-}
-
-const iconStyles = StyleSheet.create({
-  foodcardWrap: {
-    width: 28, height: 28, borderRadius: 6,
-    borderWidth: 2, alignItems: 'center', justifyContent: 'center',
-  },
-});
+import { COLORS } from '../../src/constants/theme';
+import FoodCardIcon from '../../src/components/FoodCardIcon';
 
 export default function TabLayout() {
   return (
@@ -25,18 +10,18 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: COLORS.primary,
-        tabBarInactiveTintColor: COLORS.gray400,
+        tabBarInactiveTintColor: 'rgba(255,255,255,0.6)',
         tabBarStyle: {
-          backgroundColor: COLORS.white,
+          backgroundColor: 'rgba(9,9,11,0.92)',
           borderTopWidth: 1,
-          borderTopColor: COLORS.gray100,
+          borderTopColor: 'rgba(255,255,255,0.1)',
           height: Platform.OS === 'ios' ? 88 : 64,
           paddingBottom: Platform.OS === 'ios' ? 28 : 8,
           paddingTop: 8,
         },
         tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '600',
+          fontSize: 12,
+          fontWeight: '500',
         },
       }}
     >
@@ -55,9 +40,8 @@ export default function TabLayout() {
         options={{
           title: 'FoodCard',
           tabBarTestID: 'bottom-nav-post-foodcard',
-          tabBarActiveTintColor: '#10B981',
-          tabBarIcon: ({ color, focused, size }) => (
-            <FoodCardIcon color={focused ? '#10B981' : color} size={size} />
+          tabBarIcon: ({ color, size }) => (
+            <FoodCardIcon size={size} color={color} />
           ),
         }}
       />
@@ -67,7 +51,7 @@ export default function TabLayout() {
           title: 'Surprise',
           tabBarTestID: 'bottom-nav-ai-search',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="sparkles-outline" size={size} color={color} />
+            <Ionicons name="sparkles" size={size} color={color} />
           ),
         }}
       />
@@ -77,7 +61,7 @@ export default function TabLayout() {
           title: 'Profile',
           tabBarTestID: 'bottom-nav-profile',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="people-outline" size={size} color={color} />
+            <Ionicons name="person" size={size} color={color} />
           ),
         }}
       />

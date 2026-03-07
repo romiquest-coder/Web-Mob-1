@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
 import { API_URL } from '../constants/theme';
 
 const AUTH_USER_KEY = 'fq_auth_user';
@@ -20,6 +22,8 @@ type AuthContextType = {
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
   register: (name: string, email: string, password: string) => Promise<User>;
+  loginWithGoogle: () => Promise<void>;
+  handleGoogleCallback: (sessionId: string) => Promise<User>;
   logout: () => Promise<void>;
   refetchUser: () => Promise<void>;
 };
@@ -43,10 +47,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const checkAuth = useCallback(async () => {
     try {
-      const storedUser = await AsyncStorage.getItem(AUTH_USER_KEY);
-      if (storedUser) {
-        setUserState(JSON.parse(storedUser));
+      // CRITICAL: Skip auth check if we're handling an OAuth callback
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location.hash?.includes('session_id=')) {
+        setLoading(false);
+        return;
       }
+
+      const storedUser = await AsyncStorage.getItem(AUTH_USER_KEY);
+      if (storedUser) setUserState(JSON.parse(storedUser));
+
       const token = await AsyncStorage.getItem(AUTH_TOKEN_KEY);
       const headers: Record<string, string> = {};
       if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -56,10 +65,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const userData = await res.json();
         setUserState(userData);
         await AsyncStorage.setItem(AUTH_USER_KEY, JSON.stringify(userData));
-      } else if (res.status === 401) {
-        if (!storedUser) {
-          await setUser(null);
-        }
+      } else if (res.status === 401 && !storedUser) {
+        await setUser(null);
       }
     } catch {
       // Network error — keep stored user
@@ -68,9 +75,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [setUser]);
 
-  useEffect(() => {
-    checkAuth();
-  }, [checkAuth]);
+  useEffect(() => { checkAuth(); }, [checkAuth]);
 
   const login = async (email: string, password: string): Promise<User> => {
     const res = await fetch(`${API_URL}/api/auth/login`, {
@@ -96,6 +101,39 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return data.user;
   };
 
+  // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+  const loginWithGoogle = async () => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const redirectUrl = window.location.origin + '/';
+      window.location.href = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
+    } else {
+      // Native: use expo-web-browser
+      const redirectUrl = `${API_URL}/`;
+      const result = await WebBrowser.openAuthSessionAsync(
+        `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`,
+        redirectUrl
+      );
+      if (result.type === 'success' && result.url) {
+        const hash = result.url.split('#')[1] || '';
+        const params = new URLSearchParams(hash);
+        const sessionId = params.get('session_id');
+        if (sessionId) await handleGoogleCallback(sessionId);
+      }
+    }
+  };
+
+  const handleGoogleCallback = async (sessionId: string): Promise<User> => {
+    const res = await fetch(`${API_URL}/api/auth/google/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Google login failed');
+    await setUser(data.user, data.session_token);
+    return data.user;
+  };
+
   const logout = async () => {
     try {
       const token = await AsyncStorage.getItem(AUTH_TOKEN_KEY);
@@ -108,7 +146,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refetchUser: checkAuth }}>
+    <AuthContext.Provider value={{ user, loading, login, register, loginWithGoogle, handleGoogleCallback, logout, refetchUser: checkAuth }}>
       {children}
     </AuthContext.Provider>
   );
