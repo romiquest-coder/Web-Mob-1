@@ -82,4 +82,6 @@ export const FONT = {
 
 export const FALLBACK_IMG = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=75';
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL || '';
+// Production backend API - mobile app connects to existing FoodQuest backend
+// This ensures user data consistency with FoodQuest.world production database
+export const API_URL = 'https://gamified-eats.preview.emergentagent.com';
