@@ -1,7 +1,23 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { View, Text, StyleSheet } from 'react-native';
 import { COLORS } from '../../src/constants/theme';
 import { Platform } from 'react-native';
+
+function FoodCardIcon({ color, size }: { color: string; size: number }) {
+  return (
+    <View style={[iconStyles.foodcardWrap, { borderColor: color }]}>
+      <Ionicons name="restaurant" size={size - 8} color={color} />
+    </View>
+  );
+}
+
+const iconStyles = StyleSheet.create({
+  foodcardWrap: {
+    width: 28, height: 28, borderRadius: 6,
+    borderWidth: 2, alignItems: 'center', justifyContent: 'center',
+  },
+});
 
 export default function TabLayout() {
   return (
@@ -39,8 +55,9 @@ export default function TabLayout() {
         options={{
           title: 'FoodCard',
           tabBarTestID: 'bottom-nav-post-foodcard',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="add-circle" size={size + 4} color={color} />
+          tabBarActiveTintColor: '#10B981',
+          tabBarIcon: ({ color, focused, size }) => (
+            <FoodCardIcon color={focused ? '#10B981' : color} size={size} />
           ),
         }}
       />
@@ -50,7 +67,7 @@ export default function TabLayout() {
           title: 'Surprise',
           tabBarTestID: 'bottom-nav-ai-search',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="sparkles" size={size} color={color} />
+            <Ionicons name="sparkles-outline" size={size} color={color} />
           ),
         }}
       />
@@ -60,7 +77,7 @@ export default function TabLayout() {
           title: 'Profile',
           tabBarTestID: 'bottom-nav-profile',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={size} color={color} />
+            <Ionicons name="people-outline" size={size} color={color} />
           ),
         }}
       />
