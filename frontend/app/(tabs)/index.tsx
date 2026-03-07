@@ -28,36 +28,64 @@ const HERO_CONTENT = {
   'prepare-it': { title: 'Cook Like a Chef', subtitle: 'at home tonight', image: 'https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=1200&q=80' },
 };
 
-/* ── Uber-like Location Search Modal ── */
+/* ── Enhanced Uber-like Location Search Modal ── */
 function LocationSearchModal({ visible, onClose, onSelect }: { visible: boolean; onClose: () => void; onSelect: (loc: string) => void }) {
   const { colors, isDark } = useTheme();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
+  const [savedAddresses, setSavedAddresses] = useState<{home?: string; work?: string}>({});
+  const [recentLocations, setRecentLocations] = useState<string[]>([]);
+  const [editingLabel, setEditingLabel] = useState<'home' | 'work' | null>(null);
   const debounceRef = useRef<any>(null);
   const inputRef = useRef<TextInput>(null);
 
   const POPULAR = ['New York', 'Los Angeles', 'Chicago', 'Miami', 'San Francisco', 'Seattle', 'Austin', 'Boston', 'Denver', 'Portland', 'Sydney'];
 
-  // Debounced search using Google Places via backend
+  // Load saved addresses & recents from AsyncStorage
+  useEffect(() => {
+    (async () => {
+      try {
+        const AsyncStorage = (await import('@react-native-async-storage/async-storage')).default;
+        const saved = await AsyncStorage.getItem('fq_saved_addresses');
+        const recent = await AsyncStorage.getItem('fq_recent_locations');
+        if (saved) setSavedAddresses(JSON.parse(saved));
+        if (recent) setRecentLocations(JSON.parse(recent));
+      } catch {}
+    })();
+  }, [visible]);
+
+  // Save to AsyncStorage helper
+  const persistSaved = async (data: {home?: string; work?: string}) => {
+    try {
+      const AsyncStorage = (await import('@react-native-async-storage/async-storage')).default;
+      await AsyncStorage.setItem('fq_saved_addresses', JSON.stringify(data));
+    } catch {}
+  };
+  const addRecent = async (loc: string) => {
+    const updated = [loc, ...recentLocations.filter(r => r !== loc)].slice(0, 5);
+    setRecentLocations(updated);
+    try {
+      const AsyncStorage = (await import('@react-native-async-storage/async-storage')).default;
+      await AsyncStorage.setItem('fq_recent_locations', JSON.stringify(updated));
+    } catch {}
+  };
+
+  // Debounced search using Google Places
   const searchPlaces = useCallback(async (text: string) => {
     if (text.length < 2) { setResults([]); return; }
     setSearching(true);
     try {
-      const res = await fetch(`${API_URL}/api/places/search?q=${encodeURIComponent(text + ' restaurant')}&limit=6`);
+      const res = await fetch(`${API_URL}/api/places/search?q=${encodeURIComponent(text)}&limit=6`);
       if (res.ok) {
         const data = await res.json();
-        // Extract unique city/area names from results
-        const places = (data.places || []).map((p: any) => ({
+        setResults((data.places || []).map((p: any) => ({
           name: p.name,
           address: p.address,
           city: p.address?.split(',').slice(-2, -1)[0]?.trim() || p.address?.split(',')[1]?.trim() || '',
-        }));
-        setResults(places);
+        })));
       }
-    } catch (e) {
-      console.log('Place search error:', e);
-    } finally { setSearching(false); }
+    } catch {} finally { setSearching(false); }
   }, []);
 
   const handleTextChange = (text: string) => {
@@ -67,17 +95,39 @@ function LocationSearchModal({ visible, onClose, onSelect }: { visible: boolean;
   };
 
   const handleSelect = (loc: string) => {
+    if (editingLabel) {
+      // We're setting a saved address
+      const updated = { ...savedAddresses, [editingLabel]: loc };
+      setSavedAddresses(updated);
+      persistSaved(updated);
+      setEditingLabel(null);
+      setQuery('');
+      setResults([]);
+      return;
+    }
+    addRecent(loc);
     onSelect(loc);
     onClose();
     setQuery('');
     setResults([]);
   };
 
-  // Focus input when modal opens
+  const removeSaved = async (label: 'home' | 'work') => {
+    const updated = { ...savedAddresses };
+    delete updated[label];
+    setSavedAddresses(updated);
+    persistSaved(updated);
+  };
+
   useEffect(() => {
     if (visible) setTimeout(() => inputRef.current?.focus(), 300);
-    if (!visible) { setQuery(''); setResults([]); }
+    if (!visible) { setQuery(''); setResults([]); setEditingLabel(null); }
   }, [visible]);
+
+  const inputBg = isDark ? 'rgba(255,255,255,0.06)' : '#F4F4F5';
+  const inputBorder = isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB';
+  const chipBg = isDark ? 'rgba(255,255,255,0.05)' : '#FAFAFA';
+  const orangeBg = isDark ? 'rgba(255,107,53,0.12)' : '#FFF7ED';
 
   return (
     <Modal visible={visible} transparent animationType="slide">
@@ -87,19 +137,21 @@ function LocationSearchModal({ visible, onClose, onSelect }: { visible: boolean;
           <View style={[locStyles.handle, { backgroundColor: isDark ? 'rgba(255,255,255,0.15)' : '#D4D4D8' }]} />
 
           <View style={locStyles.headerRow}>
-            <Text style={[locStyles.title, { color: colors.text }]}>Where are you?</Text>
-            <TouchableOpacity onPress={onClose} style={[locStyles.closeBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]}>
-              <X size={18} color={colors.textMuted} />
+            <Text style={[locStyles.title, { color: colors.text }]}>
+              {editingLabel ? `Set ${editingLabel === 'home' ? 'Home' : 'Work'} address` : 'Where are you?'}
+            </Text>
+            <TouchableOpacity onPress={() => { if (editingLabel) setEditingLabel(null); else onClose(); }} style={[locStyles.closeBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]}>
+              {editingLabel ? <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>Cancel</Text> : <X size={18} color={colors.textMuted} />}
             </TouchableOpacity>
           </View>
 
           {/* Search input */}
-          <View style={[locStyles.searchBar, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#F4F4F5', borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB' }]}>
+          <View style={[locStyles.searchBar, { backgroundColor: inputBg, borderColor: inputBorder }]}>
             <Search size={18} color={colors.textMuted} />
             <TextInput
               ref={inputRef}
               style={[locStyles.searchInput, { color: colors.text }]}
-              placeholder="Search for a city, area, or place..."
+              placeholder={editingLabel ? `Search ${editingLabel} address...` : 'Search city, neighborhood, or place...'}
               placeholderTextColor={colors.textMuted}
               value={query}
               onChangeText={handleTextChange}
@@ -114,56 +166,143 @@ function LocationSearchModal({ visible, onClose, onSelect }: { visible: boolean;
             {searching && <ActivityIndicator size="small" color={PRIMARY} style={{ marginLeft: 4 }} />}
           </View>
 
-          {/* Use current location */}
-          <TouchableOpacity style={[locStyles.currentBtn, { borderColor: PRIMARY }]} onPress={() => handleSelect('Current Location')}>
-            <Navigation size={18} color={PRIMARY} />
-            <Text style={locStyles.currentText}>Use Current Location</Text>
-          </TouchableOpacity>
-
-          {/* Results or popular cities */}
-          <ScrollView style={{ maxHeight: 320 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            {query.length >= 2 && results.length > 0 ? (
+          <ScrollView style={{ maxHeight: 380 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            {/* ── SEARCH RESULTS ── */}
+            {query.length >= 2 ? (
               <>
-                <Text style={[locStyles.sectionLabel, { color: colors.textMuted }]}>PLACES</Text>
-                {results.map((place, i) => (
+                {results.length > 0 && (
+                  <>
+                    <Text style={[locStyles.sectionLabel, { color: colors.textMuted }]}>PLACES</Text>
+                    {results.map((place, i) => (
+                      <TouchableOpacity
+                        key={`place-${i}`}
+                        style={[locStyles.resultRow, { borderBottomColor: colors.border }]}
+                        onPress={() => handleSelect(place.city || place.address?.split(',')[0] || place.name)}
+                      >
+                        <View style={[locStyles.pinCircle, { backgroundColor: orangeBg }]}>
+                          <MapPin size={14} color={PRIMARY} />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={[locStyles.resultName, { color: colors.text }]} numberOfLines={1}>{place.name}</Text>
+                          <Text style={[locStyles.resultAddr, { color: colors.textMuted }]} numberOfLines={1}>{place.address}</Text>
+                        </View>
+                      </TouchableOpacity>
+                    ))}
+                  </>
+                )}
+                {!searching && (
                   <TouchableOpacity
-                    key={`place-${i}`}
                     style={[locStyles.resultRow, { borderBottomColor: colors.border }]}
-                    onPress={() => handleSelect(place.city || place.address?.split(',')[0] || place.name)}
+                    onPress={() => handleSelect(query.trim())}
                   >
-                    <View style={[locStyles.pinCircle, { backgroundColor: isDark ? 'rgba(255,107,53,0.15)' : '#FFF0E6' }]}>
-                      <MapPin size={14} color={PRIMARY} />
+                    <View style={[locStyles.pinCircle, { backgroundColor: orangeBg }]}>
+                      <Search size={14} color={PRIMARY} />
                     </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[locStyles.resultName, { color: colors.text }]} numberOfLines={1}>{place.name}</Text>
-                      <Text style={[locStyles.resultAddr, { color: colors.textMuted }]} numberOfLines={1}>{place.address}</Text>
-                    </View>
+                    <Text style={[locStyles.resultName, { color: PRIMARY, fontWeight: '700' }]}>Use "{query.trim()}"</Text>
                   </TouchableOpacity>
-                ))}
-              </>
-            ) : query.length >= 2 && !searching ? (
-              <>
-                {/* Custom entry */}
-                <TouchableOpacity
-                  style={[locStyles.resultRow, { borderBottomColor: colors.border }]}
-                  onPress={() => handleSelect(query.trim())}
-                >
-                  <View style={[locStyles.pinCircle, { backgroundColor: isDark ? 'rgba(255,107,53,0.15)' : '#FFF0E6' }]}>
-                    <Search size={14} color={PRIMARY} />
-                  </View>
-                  <Text style={[locStyles.resultName, { color: PRIMARY, fontWeight: '700' }]}>Search "{query.trim()}"</Text>
-                </TouchableOpacity>
+                )}
               </>
             ) : (
               <>
-                <Text style={[locStyles.sectionLabel, { color: colors.textMuted }]}>POPULAR CITIES</Text>
+                {/* ── USE CURRENT LOCATION ── */}
+                {!editingLabel && (
+                  <TouchableOpacity style={[locStyles.currentBtn, { borderColor: PRIMARY }]} onPress={() => handleSelect('Current Location')}>
+                    <Navigation size={18} color={PRIMARY} />
+                    <Text style={locStyles.currentText}>Use Current Location</Text>
+                  </TouchableOpacity>
+                )}
+
+                {/* ── SAVED ADDRESSES ── */}
+                <Text style={[locStyles.sectionLabel, { color: colors.textMuted }]}>SAVED PLACES</Text>
+
+                {/* Home */}
+                <TouchableOpacity
+                  style={[locStyles.savedRow, { backgroundColor: chipBg, borderColor: colors.border }]}
+                  onPress={() => savedAddresses.home ? handleSelect(savedAddresses.home) : setEditingLabel('home')}
+                >
+                  <View style={[locStyles.savedIcon, { backgroundColor: isDark ? 'rgba(59,130,246,0.15)' : '#EFF6FF' }]}>
+                    <HomeIcon size={18} color="#3B82F6" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[locStyles.savedLabel, { color: colors.text }]}>Home</Text>
+                    <Text style={[locStyles.savedAddr, { color: colors.textMuted }]} numberOfLines={1}>
+                      {savedAddresses.home || 'Add home address'}
+                    </Text>
+                  </View>
+                  {savedAddresses.home ? (
+                    <View style={locStyles.savedActions}>
+                      <TouchableOpacity onPress={() => setEditingLabel('home')} style={locStyles.editBtn}>
+                        <Text style={{ fontSize: 12, color: PRIMARY, fontWeight: '600' }}>Edit</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => removeSaved('home')}>
+                        <X size={14} color={colors.textMuted} />
+                      </TouchableOpacity>
+                    </View>
+                  ) : (
+                    <View style={[locStyles.addBadge, { backgroundColor: isDark ? 'rgba(59,130,246,0.15)' : '#EFF6FF' }]}>
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: '#3B82F6' }}>Add</Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+
+                {/* Work */}
+                <TouchableOpacity
+                  style={[locStyles.savedRow, { backgroundColor: chipBg, borderColor: colors.border }]}
+                  onPress={() => savedAddresses.work ? handleSelect(savedAddresses.work) : setEditingLabel('work')}
+                >
+                  <View style={[locStyles.savedIcon, { backgroundColor: isDark ? 'rgba(168,85,247,0.15)' : '#FAF5FF' }]}>
+                    <UtensilsCrossed size={18} color="#A855F7" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[locStyles.savedLabel, { color: colors.text }]}>Work</Text>
+                    <Text style={[locStyles.savedAddr, { color: colors.textMuted }]} numberOfLines={1}>
+                      {savedAddresses.work || 'Add work address'}
+                    </Text>
+                  </View>
+                  {savedAddresses.work ? (
+                    <View style={locStyles.savedActions}>
+                      <TouchableOpacity onPress={() => setEditingLabel('work')} style={locStyles.editBtn}>
+                        <Text style={{ fontSize: 12, color: PRIMARY, fontWeight: '600' }}>Edit</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => removeSaved('work')}>
+                        <X size={14} color={colors.textMuted} />
+                      </TouchableOpacity>
+                    </View>
+                  ) : (
+                    <View style={[locStyles.addBadge, { backgroundColor: isDark ? 'rgba(168,85,247,0.15)' : '#FAF5FF' }]}>
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: '#A855F7' }}>Add</Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+
+                {/* ── RECENT LOCATIONS ── */}
+                {recentLocations.length > 0 && (
+                  <>
+                    <Text style={[locStyles.sectionLabel, { color: colors.textMuted, marginTop: 16 }]}>RECENT</Text>
+                    {recentLocations.map((loc, i) => (
+                      <TouchableOpacity
+                        key={`recent-${i}`}
+                        style={[locStyles.resultRow, { borderBottomColor: colors.border }]}
+                        onPress={() => handleSelect(loc)}
+                      >
+                        <View style={[locStyles.pinCircle, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#F4F4F5' }]}>
+                          <MapPin size={14} color={colors.textMuted} />
+                        </View>
+                        <Text style={[locStyles.resultName, { color: colors.text }]}>{loc}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </>
+                )}
+
+                {/* ── POPULAR CITIES ── */}
+                <Text style={[locStyles.sectionLabel, { color: colors.textMuted, marginTop: 16 }]}>POPULAR CITIES</Text>
                 {POPULAR.map(city => (
                   <TouchableOpacity
                     key={city}
                     style={[locStyles.resultRow, { borderBottomColor: colors.border }]}
                     onPress={() => handleSelect(city)}
                   >
-                    <View style={[locStyles.pinCircle, { backgroundColor: isDark ? 'rgba(255,107,53,0.15)' : '#FFF0E6' }]}>
+                    <View style={[locStyles.pinCircle, { backgroundColor: orangeBg }]}>
                       <MapPin size={14} color={PRIMARY} />
                     </View>
                     <Text style={[locStyles.resultName, { color: colors.text }]}>{city}</Text>
@@ -180,11 +319,11 @@ function LocationSearchModal({ visible, onClose, onSelect }: { visible: boolean;
 
 const locStyles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' },
-  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: '80%' },
+  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: '85%' },
   handle: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 16 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   title: { fontSize: 22, fontWeight: '800' },
-  closeBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  closeBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     borderRadius: 16, borderWidth: 1.5,
@@ -198,6 +337,16 @@ const locStyles = StyleSheet.create({
   pinCircle: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   resultName: { fontSize: 15, fontWeight: '600' },
   resultAddr: { fontSize: 12, marginTop: 1 },
+  savedRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    padding: 14, borderRadius: 16, borderWidth: 1, marginBottom: 8,
+  },
+  savedIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  savedLabel: { fontSize: 15, fontWeight: '700' },
+  savedAddr: { fontSize: 12, marginTop: 1 },
+  savedActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  editBtn: { paddingHorizontal: 8, paddingVertical: 4 },
+  addBadge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 },
 });
 
 /* ── Top Navigation Bar ── */
@@ -226,7 +375,7 @@ function TopNavBar({ location, onLocationPress }: { location: string; onLocation
 const nav = StyleSheet.create({
   bar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10 },
   logoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  logoImg: { width: 38, height: 38, borderRadius: 10 },
+  logoImg: { width: 40, height: 40 },
   logoText: { fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
   logoFood: { color: PRIMARY },
   logoQuest: { color: ACCENT },
