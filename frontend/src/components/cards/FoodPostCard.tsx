@@ -1,29 +1,23 @@
-import React from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONT, RADIUS, SPACING, FALLBACK_IMG } from '../../constants/theme';
+import React, { useState } from 'react';
+import {
+  View, Text, Image, TouchableOpacity, StyleSheet, Dimensions,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Heart, MessageCircle, Send, Bookmark, MapPin } from 'lucide-react-native';
+import { COLORS, FONT, RADIUS, FALLBACK_IMG } from '../../constants/theme';
 import Avatar from '../ui/Avatar';
-import Badge from '../ui/Badge';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 
 type FoodPostCardProps = {
   post: {
-    post_id?: string;
-    id?: string;
-    image_url?: string;
-    image?: string;
-    caption?: string;
-    dish_name?: string;
-    user_name?: string;
-    user_picture?: string;
-    location?: string;
-    city?: string;
-    cuisine?: string;
-    vibe?: string;
-    venue_name?: string;
-    likes_count?: number;
-    comments_count?: number;
+    post_id?: string; id?: string;
+    image_url?: string; image?: string;
+    caption?: string; dish_name?: string;
+    user_name?: string; user_picture?: string;
+    location?: string; city?: string;
+    cuisine?: string; vibe?: string; venue_name?: string;
+    likes_count?: number; comments_count?: number;
     created_at?: string;
     [key: string]: any;
   };
@@ -40,43 +34,62 @@ function timeAgo(dateStr?: string) {
   if (!dateStr) return '';
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'Just now';
   if (mins < 60) return `${mins}m`;
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h`;
+  if (hrs < 24) return `${hrs}h ago`;
   const days = Math.floor(hrs / 24);
-  return `${days}d`;
+  return `${days}d ago`;
 }
 
 export default function FoodPostCard({ post, onPress, onLike, onComment, onShare, onSave, onFollow, compact }: FoodPostCardProps) {
+  const [isLiked, setIsLiked] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+  const [likeCount, setLikeCount] = useState(post.likes_count || 0);
+
   const imgUri = post.image_url || post.image || FALLBACK_IMG;
   const name = post.user_name || 'Foodie';
   const city = post.city || post.location || '';
+  const cityShort = city.split(',')[0];
   const title = post.dish_name || post.caption?.split(/[.!?,]/)[0] || 'Delicious Dish';
-  const badges = [post.vibe, post.cuisine, post.venue_name].filter(Boolean);
+  const badges = [post.cuisine, post.vibe, post.venue_name].filter(Boolean);
+
+  const handleLike = () => {
+    setIsLiked(!isLiked);
+    setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
+    onLike?.();
+  };
+
+  const handleSave = () => {
+    setIsSaved(!isSaved);
+    onSave?.();
+  };
 
   if (compact) {
     return (
       <TouchableOpacity style={compactStyles.card} onPress={onPress} activeOpacity={0.85}>
         <Image source={{ uri: imgUri }} style={compactStyles.img} />
         {badges.length > 0 && (
-          <View style={compactStyles.badgeRow}>
-            {badges.slice(0, 2).map((b, i) => (
-              <View key={i} style={compactStyles.badge}>
-                <Text style={compactStyles.badgeText}>{b}</Text>
-              </View>
-            ))}
-          </View>
+          <LinearGradient colors={['transparent', 'rgba(0,0,0,0.6)']} style={compactStyles.gradient}>
+            <View style={compactStyles.badgeRow}>
+              {badges.slice(0, 2).map((b, i) => (
+                <View key={i} style={compactStyles.badge}>
+                  <Text style={compactStyles.badgeText}>{b}</Text>
+                </View>
+              ))}
+            </View>
+          </LinearGradient>
         )}
         <View style={compactStyles.body}>
           <Text style={compactStyles.title} numberOfLines={1}>{title}</Text>
           <View style={compactStyles.metaRow}>
             <Text style={compactStyles.author} numberOfLines={1}>{name}</Text>
-            {city ? <><Text style={compactStyles.dot}>·</Text><Text style={compactStyles.meta} numberOfLines={1}>{city.split(',')[0]}</Text></> : null}
+            {cityShort ? <><Text style={compactStyles.dot}>·</Text><Text style={compactStyles.meta} numberOfLines={1}>{cityShort}</Text></> : null}
           </View>
           <View style={compactStyles.statsRow}>
-            <Ionicons name="heart" size={14} color={COLORS.like} />
+            <Heart size={14} color={COLORS.like} fill={COLORS.like} />
             <Text style={compactStyles.statText}>{post.likes_count || 0}</Text>
-            <Ionicons name="chatbubble" size={13} color={COLORS.gray400} style={{ marginLeft: 8 }} />
+            <MessageCircle size={13} color={COLORS.gray400} style={{ marginLeft: 8 }} />
             <Text style={compactStyles.statText}>{post.comments_count || 0}</Text>
           </View>
         </View>
@@ -85,30 +98,34 @@ export default function FoodPostCard({ post, onPress, onLike, onComment, onShare
   }
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.9}>
-      {/* Image */}
+    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.95}>
+      {/* IMAGE */}
       <View style={styles.imgWrap}>
         <Image source={{ uri: imgUri }} style={styles.img} />
+        <LinearGradient colors={['transparent', 'rgba(0,0,0,0.7)']} style={styles.imgGradient} />
         {badges.length > 0 && (
           <View style={styles.badgeRow}>
             {badges.map((b, i) => (
               <View key={i} style={styles.badge}>
-                <Text style={styles.badgeText}>{b}</Text>
+                <Text style={styles.badgeText}>{i === 0 ? '🍽️ ' : i === 1 ? '✨ ' : '📍 '}{b}</Text>
               </View>
             ))}
           </View>
         )}
       </View>
 
-      {/* Author row */}
+      {/* AUTHOR ROW */}
       <View style={styles.authorRow}>
-        <Avatar uri={post.user_picture} name={name} size={32} borderColor="transparent" />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.authorName} numberOfLines={1}>
-            {name}
-            {city ? <Text style={styles.authorMeta}> · {city.split(',')[0]}</Text> : null}
-            {post.created_at ? <Text style={styles.authorMeta}> · {timeAgo(post.created_at)}</Text> : null}
-          </Text>
+        <View style={styles.authorInfo}>
+          <Avatar uri={post.user_picture} name={name} size={36} borderColor="transparent" />
+          <View style={styles.authorMeta}>
+            <Text style={styles.authorName} numberOfLines={1}>{name}</Text>
+            <View style={styles.metaRow}>
+              {cityShort ? <Text style={styles.metaText}>{cityShort}</Text> : null}
+              {cityShort && post.created_at ? <Text style={styles.metaDot}>·</Text> : null}
+              {post.created_at ? <Text style={styles.metaText}>{timeAgo(post.created_at)}</Text> : null}
+            </View>
+          </View>
         </View>
         {onFollow && (
           <TouchableOpacity style={styles.followBtn} onPress={onFollow}>
@@ -117,22 +134,29 @@ export default function FoodPostCard({ post, onPress, onLike, onComment, onShare
         )}
       </View>
 
-      {/* Engagement row */}
-      <View style={styles.engagementRow}>
-        <TouchableOpacity style={styles.engBtn} onPress={onLike}>
-          <Ionicons name="heart-outline" size={22} color={COLORS.white} />
-          <Text style={styles.engText}>{post.likes_count || 0}</Text>
+      {/* CAPTION */}
+      {post.caption && (
+        <Text style={styles.caption} numberOfLines={2}>{post.caption}</Text>
+      )}
+
+      {/* ENGAGEMENT BAR */}
+      <View style={styles.engBar}>
+        <TouchableOpacity style={styles.engItem} onPress={handleLike}>
+          <Heart size={22} color={isLiked ? '#EF4444' : '#71717A'} fill={isLiked ? '#EF4444' : 'transparent'} />
+          <Text style={[styles.engCount, isLiked && { color: '#EF4444' }]}>{likeCount > 0 ? likeCount : ''}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.engBtn} onPress={onComment}>
-          <Ionicons name="chatbubble-outline" size={22} color={COLORS.white} />
-          <Text style={styles.engText}>{post.comments_count || 0}</Text>
+        <TouchableOpacity style={styles.engItem} onPress={onComment}>
+          <MessageCircle size={22} color="#71717A" />
+          <Text style={styles.engCount}>{post.comments_count || ''}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.engBtn} onPress={onShare}>
-          <Ionicons name="arrow-redo-outline" size={22} color={COLORS.white} />
+        <TouchableOpacity style={styles.engItem} onPress={onShare}>
+          <Send size={20} color="#71717A" />
+          <Text style={styles.engLabel}>Share</Text>
         </TouchableOpacity>
         <View style={{ flex: 1 }} />
-        <TouchableOpacity onPress={onSave}>
-          <Ionicons name="bookmark-outline" size={22} color={COLORS.white} />
+        <TouchableOpacity style={styles.engItem} onPress={handleSave}>
+          <Bookmark size={22} color={isSaved ? '#FF6B35' : '#71717A'} fill={isSaved ? '#FF6B35' : 'transparent'} />
+          <Text style={[styles.engLabel, isSaved && { color: '#FF6B35' }]}>{isSaved ? 'Saved' : 'Save'}</Text>
         </TouchableOpacity>
       </View>
     </TouchableOpacity>
@@ -141,93 +165,66 @@ export default function FoodPostCard({ post, onPress, onLike, onComment, onShare
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
     backgroundColor: '#18181B',
+    borderRadius: 20,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 8,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3, shadowRadius: 8, elevation: 8,
   },
   imgWrap: { position: 'relative' },
-  img: { width: '100%', aspectRatio: 4 / 3, backgroundColor: COLORS.gray800 },
+  img: { width: '100%', aspectRatio: 4 / 3, backgroundColor: '#27272A' },
+  imgGradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '50%' },
   badgeRow: {
-    position: 'absolute',
-    bottom: 10,
-    left: 10,
-    right: 10,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
+    position: 'absolute', bottom: 12, left: 12, right: 12,
+    flexDirection: 'row', flexWrap: 'wrap', gap: 8,
   },
   badge: {
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: RADIUS.full,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.6)', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 20,
   },
-  badgeText: { fontSize: 11, ...FONT.semibold, color: COLORS.white },
+  badgeText: { color: '#FFFFFF', fontSize: 12, fontWeight: '500' },
   authorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 14, paddingVertical: 12,
+    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)',
   },
-  authorName: { fontSize: 14, ...FONT.semibold, color: COLORS.white },
-  authorMeta: { ...FONT.regular, color: COLORS.gray400 },
-  followBtn: {
-    backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.full,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+  authorInfo: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  authorMeta: { marginLeft: 10, flex: 1 },
+  authorName: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
+  metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
+  metaText: { color: '#A1A1AA', fontSize: 13 },
+  metaDot: { color: '#A1A1AA', marginHorizontal: 6 },
+  followBtn: { backgroundColor: '#FF6B35', paddingVertical: 6, paddingHorizontal: 16, borderRadius: 20 },
+  followText: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
+  caption: { color: '#E4E4E7', fontSize: 14, paddingHorizontal: 14, paddingTop: 10, lineHeight: 20 },
+  engBar: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around',
+    paddingVertical: 12, paddingHorizontal: 8,
   },
-  followText: { fontSize: 12, ...FONT.bold, color: COLORS.white },
-  engagementRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    gap: 4,
-  },
-  engBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingRight: 12 },
-  engText: { fontSize: 13, ...FONT.semibold, color: COLORS.white },
+  engItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6, paddingHorizontal: 10 },
+  engCount: { color: '#A1A1AA', fontSize: 14, fontWeight: '500', marginLeft: 6 },
+  engLabel: { color: '#A1A1AA', fontSize: 13, fontWeight: '500', marginLeft: 6 },
 });
 
 const compactStyles = StyleSheet.create({
   card: {
-    width: SCREEN_W * 0.6,
-    borderRadius: 20,
-    backgroundColor: '#18181B',
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 6,
+    width: SCREEN_W * 0.6, borderRadius: 20, backgroundColor: '#18181B', overflow: 'hidden',
+    shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 6,
   },
-  img: { width: '100%', aspectRatio: 4 / 3, backgroundColor: COLORS.gray800 },
-  badgeRow: {
-    position: 'absolute',
-    bottom: 8,
-    left: 8,
-    flexDirection: 'row',
-    gap: 4,
+  img: { width: '100%', aspectRatio: 4 / 3, backgroundColor: '#27272A' },
+  gradient: {
+    position: 'absolute', bottom: 0, left: 0, right: 0, height: 60,
+    justifyContent: 'flex-end', paddingBottom: 8, paddingHorizontal: 8,
   },
-  badge: {
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: RADIUS.full,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  badgeText: { fontSize: 10, ...FONT.semibold, color: COLORS.white },
+  badgeRow: { flexDirection: 'row', gap: 4 },
+  badge: { backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
+  badgeText: { fontSize: 10, fontWeight: '600', color: '#FFFFFF' },
   body: { padding: 12 },
-  title: { fontSize: 14, ...FONT.bold, color: COLORS.white },
+  title: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
-  author: { fontSize: 12, ...FONT.medium, color: COLORS.gray400 },
-  dot: { fontSize: 12, color: COLORS.gray600, marginHorizontal: 4 },
-  meta: { fontSize: 12, color: COLORS.gray500 },
+  author: { fontSize: 12, fontWeight: '500', color: '#A1A1AA' },
+  dot: { fontSize: 12, color: '#52525B', marginHorizontal: 4 },
+  meta: { fontSize: 12, color: '#71717A' },
   statsRow: { flexDirection: 'row', alignItems: 'center', marginTop: 6 },
-  statText: { fontSize: 12, ...FONT.medium, color: COLORS.gray400, marginLeft: 3 },
+  statText: { fontSize: 12, fontWeight: '500', color: '#A1A1AA', marginLeft: 3 },
 });

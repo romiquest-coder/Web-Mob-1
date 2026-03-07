@@ -183,6 +183,7 @@ export default function HomeScreen() {
         {/* ── DARK GLASS PANEL (outside hero for proper touch handling) ── */}
         <View style={styles.glassPanelWrap}>
           <View style={styles.glassPanel}>
+            {/* ROW 1: Mode & Location with VERTICAL SEPARATOR */}
             <View style={styles.gpRow}>
               <FilterDropdown
                 testID="filter-comfort"
@@ -191,12 +192,17 @@ export default function HomeScreen() {
                 value={comfort}
                 onSelect={setComfort}
               />
-              <Text style={styles.gpDot}>·</Text>
+              <View style={styles.verticalSeparator} />
               <TouchableOpacity style={styles.locationBtn}>
                 <Ionicons name="settings-outline" size={18} color="white" />
                 <Text style={styles.locationText}>Set location</Text>
               </TouchableOpacity>
             </View>
+
+            {/* HORIZONTAL DIVIDER */}
+            <View style={styles.horizontalDivider} />
+
+            {/* ROW 2: Refine Filters with VERTICAL SEPARATORS */}
             <Text style={styles.refineLabel}>Refine:</Text>
             <View style={styles.filtersRow}>
               <FilterDropdown
@@ -206,6 +212,7 @@ export default function HomeScreen() {
                 value={vibe}
                 onSelect={setVibe}
               />
+              <View style={styles.filterSeparator} />
               <FilterDropdown
                 testID="filter-cuisine"
                 label="Cuisine"
@@ -213,6 +220,7 @@ export default function HomeScreen() {
                 value={cuisine}
                 onSelect={setCuisine}
               />
+              <View style={styles.filterSeparator} />
               <FilterDropdown
                 testID="filter-diet"
                 label="Diet"
@@ -221,12 +229,17 @@ export default function HomeScreen() {
                 onSelect={setDiet}
               />
             </View>
+
+            {/* HORIZONTAL DIVIDER */}
+            <View style={styles.horizontalDivider} />
+
+            {/* ROW 3: Action Buttons */}
             <View style={styles.actionsRow}>
-              <TouchableOpacity testID="promote-btn" style={styles.promoteBtn} onPress={() => { console.log('PROMOTE pressed'); router.push('/subscription'); }}>
+              <TouchableOpacity testID="promote-btn" style={styles.promoteBtn} onPress={() => router.push('/subscription')}>
                 <Ionicons name="lock-closed-outline" size={16} color="#FF6B35" />
                 <Text style={styles.promoteBtnText}>Promote</Text>
               </TouchableOpacity>
-              <TouchableOpacity testID="discover-btn" style={styles.discoverBtn} onPress={() => { console.log('DISCOVER pressed', { comfort, vibe, cuisine, diet }); router.push({ pathname: '/recommendations', params: { comfort, vibe, cuisine, diet } }); }}>
+              <TouchableOpacity testID="discover-btn" style={styles.discoverBtn} onPress={() => router.push({ pathname: '/recommendations', params: { comfort, vibe, cuisine, diet } })}>
                 <Ionicons name="sparkles" size={16} color="white" />
                 <Text style={styles.discoverBtnText}>Discover</Text>
               </TouchableOpacity>
@@ -401,11 +414,19 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.75)', borderRadius: 16, padding: 16,
   },
   gpRow: { flexDirection: 'row', alignItems: 'center' },
-  gpDot: { color: 'rgba(255,255,255,0.5)', marginHorizontal: 12, fontSize: 16 },
-  locationBtn: { flexDirection: 'row', alignItems: 'center' },
-  locationText: { color: '#FFFFFF', fontSize: 16, fontWeight: '500', marginLeft: 6 },
-  refineLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 14, marginTop: 12, marginBottom: 8 },
-  filtersRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  verticalSeparator: {
+    width: 1, height: 24, backgroundColor: 'rgba(255,255,255,0.3)', marginHorizontal: 16,
+  },
+  locationBtn: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  locationText: { color: '#FFFFFF', fontSize: 16, fontWeight: '500', marginLeft: 8 },
+  horizontalDivider: {
+    height: 1, backgroundColor: 'rgba(255,255,255,0.15)', marginVertical: 12,
+  },
+  refineLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 14, marginBottom: 10 },
+  filtersRow: { flexDirection: 'row', alignItems: 'center' },
+  filterSeparator: {
+    width: 1, height: 18, backgroundColor: 'rgba(255,255,255,0.25)', marginHorizontal: 14,
+  },
   actionsRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 16 },
   promoteBtn: {
     flexDirection: 'row', alignItems: 'center',

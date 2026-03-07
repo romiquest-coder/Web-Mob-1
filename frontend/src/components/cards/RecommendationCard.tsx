@@ -1,33 +1,22 @@
-import React from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONT, RADIUS, SPACING, FALLBACK_IMG } from '../../constants/theme';
+import React, { useState } from 'react';
+import { View, Text, Image, TouchableOpacity, StyleSheet, Dimensions, Linking } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Heart, Star, MapPin, Clock, Camera, Share2, Layers, ExternalLink } from 'lucide-react-native';
+import { COLORS, FONT, RADIUS, FALLBACK_IMG } from '../../constants/theme';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 
 type RecommendationCardProps = {
   item: {
-    id?: string;
-    name?: string;
-    dish_name?: string;
-    title?: string;
-    restaurant?: string;
-    restaurantName?: string;
-    location?: string;
-    locationArea?: string;
-    cuisine?: string;
-    description?: string;
-    whyItFits?: string;
-    rating?: number;
-    priceRange?: string;
-    price?: string;
-    distance?: string;
-    isOpen?: boolean;
-    openNow?: boolean;
-    image?: string;
-    image_url?: string;
-    match_score?: number;
-    discount?: number;
+    id?: string; name?: string; dish_name?: string; title?: string;
+    restaurant?: string; restaurantName?: string;
+    location?: string; locationArea?: string;
+    cuisine?: string; description?: string; whyItFits?: string;
+    rating?: number; priceRange?: string; price?: string;
+    distance?: string; isOpen?: boolean; openNow?: boolean;
+    image?: string; image_url?: string;
+    match_score?: number; discount?: number;
+    foodlistCount?: number; foodcardCount?: number; reviewCount?: number;
     [key: string]: any;
   };
   onPress?: () => void;
@@ -37,6 +26,9 @@ type RecommendationCardProps = {
 };
 
 export default function RecommendationCard({ item, onPress, onSave, compact, showCTA }: RecommendationCardProps) {
+  const [isSaved, setIsSaved] = useState(false);
+  const [foodlistCount, setFoodlistCount] = useState(item.foodlistCount || 14);
+
   const imgUri = item.image || item.image_url || FALLBACK_IMG;
   const dishName = item.name || item.dish_name || item.title || 'Dish';
   const restaurant = item.restaurant || item.restaurantName || '';
@@ -45,13 +37,25 @@ export default function RecommendationCard({ item, onPress, onSave, compact, sho
   const isOpen = item.isOpen ?? item.openNow;
   const reason = item.whyItFits || item.description || '';
 
+  const handleSave = () => { setIsSaved(!isSaved); onSave?.(); };
+  const handleFoodlist = () => { setFoodlistCount(p => p + 1); };
+
+  const openGoogleMaps = () => {
+    const q = encodeURIComponent(`${restaurant} ${locationShort}`);
+    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${q}`);
+  };
+  const getDirections = () => {
+    const q = encodeURIComponent(`${restaurant} ${locationShort}`);
+    Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${q}`);
+  };
+
   if (compact) {
     return (
       <TouchableOpacity style={compactS.card} onPress={onPress} activeOpacity={0.85}>
         <Image source={{ uri: imgUri }} style={compactS.img} />
         {item.rating && (
           <View style={compactS.ratingPill}>
-            <Ionicons name="star" size={10} color={COLORS.accent} />
+            <Star size={10} color="#FBBF24" fill="#FBBF24" />
             <Text style={compactS.ratingText}>{item.rating}</Text>
             {item.priceRange && <><Text style={compactS.dot}>·</Text><Text style={compactS.ratingText}>{item.priceRange}</Text></>}
           </View>
@@ -66,7 +70,7 @@ export default function RecommendationCard({ item, onPress, onSave, compact, sho
           {restaurant ? <Text style={compactS.sub} numberOfLines={1}>{restaurant}</Text> : null}
           {locationShort ? (
             <View style={compactS.locRow}>
-              <Ionicons name="location-outline" size={10} color={COLORS.gray400} />
+              <MapPin size={10} color="#A1A1AA" />
               <Text style={compactS.locText} numberOfLines={1}>{locationShort}</Text>
             </View>
           ) : null}
@@ -76,157 +80,186 @@ export default function RecommendationCard({ item, onPress, onSave, compact, sho
   }
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.9}>
-      {/* Image */}
+    <View style={styles.card}>
+      {/* IMAGE */}
       <View style={styles.imgWrap}>
         <Image source={{ uri: imgUri }} style={styles.img} />
-        {/* Match badge */}
+        <LinearGradient colors={['transparent', 'rgba(0,0,0,0.8)']} style={styles.imgGradient} />
+
+        {/* Match badge top-left */}
         {item.match_score && (
           <View style={styles.matchBadge}>
-            <Text style={styles.matchText}>{item.match_score}%</Text>
+            <Text style={styles.matchPercent}>{item.match_score}%</Text>
             <Text style={styles.matchLabel}>Match</Text>
           </View>
         )}
-        {/* Save button */}
-        {onSave && (
-          <TouchableOpacity style={styles.saveBtn} onPress={onSave}>
-            <Ionicons name="heart-outline" size={18} color={COLORS.white} />
-          </TouchableOpacity>
-        )}
-        {/* Info bar on image */}
+
+        {/* Save heart top-right */}
+        <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
+          <Heart size={20} color={isSaved ? '#EF4444' : '#FFFFFF'} fill={isSaved ? '#EF4444' : 'transparent'} />
+        </TouchableOpacity>
+
+        {/* Info bar at bottom of image */}
         <View style={styles.infoBar}>
           {item.rating && (
-            <><Ionicons name="star" size={12} color={COLORS.accent} />
-            <Text style={styles.infoText}>{item.rating}</Text></>          )}
-          {item.priceRange && <><Text style={styles.infoDot}>·</Text><Text style={styles.infoText}>{item.priceRange}</Text></>}
-          {item.distance && item.distance !== 'nearby' && <><Text style={styles.infoDot}>·</Text><Text style={styles.infoText}>{item.distance}</Text></>}
+            <View style={styles.infoItem}>
+              <Star size={14} color="#FBBF24" fill="#FBBF24" />
+              <Text style={styles.infoText}>{item.rating}</Text>
+            </View>
+          )}
+          {item.priceRange && <Text style={styles.infoText}>{item.priceRange}</Text>}
+          {item.distance && item.distance !== 'nearby' && (
+            <View style={styles.infoItem}>
+              <MapPin size={12} color="#FFFFFF" />
+              <Text style={styles.infoText}>{item.distance}</Text>
+            </View>
+          )}
           {isOpen !== undefined && (
-            <><Text style={styles.infoDot}>·</Text>
-            <Text style={[styles.infoText, { color: isOpen ? COLORS.success : COLORS.error }]}>
-              {isOpen ? 'Open' : 'Closed'}
-            </Text></>
+            <View style={styles.infoItem}>
+              <View style={[styles.statusDot, { backgroundColor: isOpen ? '#22C55E' : '#EF4444' }]} />
+              <Text style={styles.infoText}>{isOpen ? 'Open' : 'Closed'}</Text>
+            </View>
           )}
         </View>
       </View>
 
-      {/* Body */}
-      <View style={styles.body}>
-        <Text style={styles.title} numberOfLines={1}>{dishName}</Text>
+      {/* CONTENT */}
+      <View style={styles.content}>
+        <Text style={styles.dishName}>{dishName}</Text>
         {(restaurant || locationShort) && (
-          <Text style={styles.sub} numberOfLines={1}>
+          <Text style={styles.restaurantName}>
             {restaurant}{restaurant && locationShort ? ' · ' : ''}{locationShort}
           </Text>
         )}
-        {reason ? <Text style={styles.reason} numberOfLines={2}>"{reason}"</Text> : null}
+        {reason ? <Text style={styles.aiReason} numberOfLines={2}>"{reason}"</Text> : null}
 
-        {/* Action icons */}
+        {/* ICON ROW - 4 Icons */}
         <View style={styles.iconRow}>
-          <TouchableOpacity style={styles.iconBtn}>
-            <Ionicons name="bookmark-outline" size={18} color={COLORS.white} />
-            <Text style={styles.iconLabel}>Save</Text>
+          <TouchableOpacity style={styles.iconBtn} onPress={handleFoodlist}>
+            <Layers size={20} color="#FFFFFF" />
+            <Text style={styles.iconCount}>{foodlistCount}</Text>
+            <Text style={styles.iconLabel}>FoodList</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconBtn}>
-            <Ionicons name="camera-outline" size={18} color={COLORS.white} />
+            <Camera size={20} color="#FFFFFF" />
+            <Text style={styles.iconCount}>{item.foodcardCount || 64}</Text>
             <Text style={styles.iconLabel}>FoodCard</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconBtn}>
-            <Ionicons name="star-outline" size={18} color={COLORS.white} />
-            <Text style={styles.iconLabel}>Review</Text>
+            <View style={styles.googleIcon}>
+              <Star size={14} color="#FBBF24" fill="#FBBF24" />
+              <Text style={styles.googleG}>G</Text>
+            </View>
+            <Text style={styles.iconCount}>{item.reviewCount || 128}</Text>
+            <Text style={styles.iconLabel}>Reviews</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconBtn}>
-            <Ionicons name="arrow-redo-outline" size={18} color={COLORS.white} />
+            <Share2 size={20} color="#FFFFFF" />
             <Text style={styles.iconLabel}>Share</Text>
           </TouchableOpacity>
         </View>
 
-        {/* CTA */}
+        {/* PRIMARY CTA */}
         {showCTA && (
-          <TouchableOpacity style={styles.cta} onPress={onPress}>
-            <Text style={styles.ctaText}>View Details</Text>
-          </TouchableOpacity>
+          <>
+            <TouchableOpacity style={styles.primaryCta} onPress={openGoogleMaps}>
+              <ExternalLink size={18} color="#FFFFFF" />
+              <Text style={styles.primaryCtaText}>View on Google Maps</Text>
+            </TouchableOpacity>
+            <View style={styles.secondaryLinks}>
+              <TouchableOpacity onPress={getDirections}>
+                <Text style={styles.secondaryLink}>Get Directions</Text>
+              </TouchableOpacity>
+              <Text style={styles.linkDot}>·</Text>
+              <TouchableOpacity onPress={handleSave}>
+                <Text style={styles.secondaryLink}>{isSaved ? 'Saved' : 'Save Venue'}</Text>
+              </TouchableOpacity>
+            </View>
+          </>
         )}
       </View>
-    </TouchableOpacity>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
-    backgroundColor: '#18181B',
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 8,
+    backgroundColor: '#18181B', borderRadius: 20, overflow: 'hidden',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3, shadowRadius: 8, elevation: 8,
   },
   imgWrap: { position: 'relative' },
-  img: { width: '100%', aspectRatio: 4 / 3, backgroundColor: COLORS.gray800 },
+  img: { width: '100%', aspectRatio: 4 / 3, backgroundColor: '#27272A' },
+  imgGradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '60%' },
   matchBadge: {
     position: 'absolute', top: 12, left: 12,
-    backgroundColor: COLORS.success, borderRadius: RADIUS.md,
-    paddingHorizontal: 10, paddingVertical: 6, alignItems: 'center',
+    backgroundColor: '#22C55E', borderRadius: 12,
+    paddingVertical: 8, paddingHorizontal: 12, alignItems: 'center',
   },
-  matchText: { fontSize: 16, ...FONT.bold, color: COLORS.white },
-  matchLabel: { fontSize: 9, ...FONT.medium, color: 'rgba(255,255,255,0.8)' },
+  matchPercent: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
+  matchLabel: { color: 'rgba(255,255,255,0.9)', fontSize: 11, fontWeight: '500' },
   saveBtn: {
     position: 'absolute', top: 12, right: 12,
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 20, padding: 10,
   },
   infoBar: {
-    position: 'absolute', bottom: 0, left: 0, right: 0,
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    paddingHorizontal: 12, paddingVertical: 8,
+    position: 'absolute', bottom: 12, left: 12, right: 12,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 12,
+    paddingVertical: 8, paddingHorizontal: 12, gap: 12,
   },
-  infoText: { fontSize: 12, ...FONT.semibold, color: COLORS.white },
-  infoDot: { fontSize: 12, color: 'rgba(255,255,255,0.4)' },
-  body: { padding: 16 },
-  title: { fontSize: 20, ...FONT.bold, color: COLORS.white },
-  sub: { fontSize: 14, color: COLORS.gray400, marginTop: 2 },
-  reason: { fontSize: 14, color: COLORS.gray300, fontStyle: 'italic', marginTop: 8, lineHeight: 20 },
-  iconRow: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)' },
-  iconBtn: { alignItems: 'center', gap: 4 },
-  iconLabel: { fontSize: 10, color: COLORS.gray500 },
-  cta: {
-    marginTop: 16, backgroundColor: COLORS.primary, borderRadius: RADIUS.full,
-    paddingVertical: 12, alignItems: 'center',
+  infoItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  infoText: { color: '#FFFFFF', fontSize: 13, fontWeight: '500' },
+  statusDot: { width: 8, height: 8, borderRadius: 4 },
+  content: { padding: 16 },
+  dishName: { color: '#FFFFFF', fontSize: 22, fontWeight: '700', marginBottom: 4 },
+  restaurantName: { color: '#A1A1AA', fontSize: 15, marginBottom: 8 },
+  aiReason: { color: '#D4D4D8', fontSize: 14, fontStyle: 'italic', lineHeight: 20, marginBottom: 16 },
+  iconRow: {
+    flexDirection: 'row', justifyContent: 'space-around',
+    paddingVertical: 12,
+    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)',
+    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)',
+    marginBottom: 16,
   },
-  ctaText: { fontSize: 16, ...FONT.bold, color: COLORS.white },
+  iconBtn: { alignItems: 'center', minWidth: 60 },
+  iconCount: { color: '#FFFFFF', fontSize: 14, fontWeight: '600', marginTop: 4 },
+  iconLabel: { color: '#71717A', fontSize: 11, marginTop: 2 },
+  googleIcon: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  googleG: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  primaryCta: {
+    backgroundColor: '#FF6B35', borderRadius: 12,
+    paddingVertical: 14, flexDirection: 'row',
+    alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 12,
+  },
+  primaryCtaText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
+  secondaryLinks: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
+  secondaryLink: { color: '#FF6B35', fontSize: 14, fontWeight: '500' },
+  linkDot: { color: '#71717A', marginHorizontal: 12 },
 });
 
 const compactS = StyleSheet.create({
   card: {
-    width: SCREEN_W * 0.7,
-    borderRadius: 20,
-    overflow: 'hidden',
+    width: SCREEN_W * 0.7, borderRadius: 20, overflow: 'hidden',
     backgroundColor: '#FFF',
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 4,
+    shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 4,
   },
   img: { width: '100%', height: 170, backgroundColor: '#E4E4E7' },
   ratingPill: {
     position: 'absolute', top: 10, left: 10,
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 999,
-    paddingHorizontal: 8, paddingVertical: 4,
+    backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4,
   },
-  ratingText: { fontSize: 11, ...FONT.semibold, color: '#FFF' },
+  ratingText: { fontSize: 11, fontWeight: '600', color: '#FFF' },
   dot: { fontSize: 11, color: 'rgba(255,255,255,0.5)' },
   discountBadge: {
     position: 'absolute', top: 10, right: 10,
-    backgroundColor: '#EF4444', borderRadius: 999,
-    paddingHorizontal: 10, paddingVertical: 4,
+    backgroundColor: '#EF4444', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4,
   },
-  discountText: { fontSize: 11, ...FONT.bold, color: '#FFF' },
+  discountText: { fontSize: 11, fontWeight: '700', color: '#FFF' },
   body: { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 12 },
-  title: { fontSize: 14, ...FONT.bold, color: '#18181B' },
-  sub: { fontSize: 12, ...FONT.medium, color: '#52525B', marginTop: 2 },
+  title: { fontSize: 14, fontWeight: '700', color: '#18181B' },
+  sub: { fontSize: 12, fontWeight: '500', color: '#52525B', marginTop: 2 },
   locRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 3 },
   locText: { fontSize: 11, color: '#A1A1AA' },
 });
