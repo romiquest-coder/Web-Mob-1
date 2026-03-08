@@ -208,10 +208,18 @@ async def create_indexes():
     """Create MongoDB indexes for 1K+ user scale."""
     db = app.state.db
     try:
+        # Drop legacy TTL index with null expireAfterSeconds if it exists
+        try:
+            post_indexes = await db.posts.index_information()
+            if "created_at_1" in post_indexes:
+                await db.posts.drop_index("created_at_1")
+        except Exception:
+            pass
+
         await db.users.create_index("email", unique=True)
         await db.users.create_index("user_id", unique=True)
         await db.posts.create_index([("user_id", 1), ("created_at", -1)])
-        await db.posts.create_index("created_at", expireAfterSeconds=None)
+        await db.posts.create_index([("created_at", -1)])
         await db.posts.create_index("post_id", unique=True)
         await db.foodlist.create_index("user_id")
         await db.user_sessions.create_index("session_token", unique=True)

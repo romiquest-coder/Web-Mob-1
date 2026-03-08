@@ -11,7 +11,7 @@ import time
 
 class QuickAITest:
     def __init__(self):
-        self.base_url = "https://fq-native-app.preview.emergentagent.com"
+        self.base_url = "https://foodquest-mobile.preview.emergentagent.com"
         self.session = requests.Session()
         self.session.headers.update({"Content-Type": "application/json"})
         self.auth_token = None

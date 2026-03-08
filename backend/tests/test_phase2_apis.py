@@ -165,7 +165,7 @@ class TestBusinessCheckoutAPI:
             f"{base_url}/api/business/checkout",
             headers=auth_headers,
             json={
-                "origin_url": "https://fq-native-app.preview.emergentagent.com",
+                "origin_url": "https://foodquest-mobile.preview.emergentagent.com",
                 "tier": "standard"
             }
         )

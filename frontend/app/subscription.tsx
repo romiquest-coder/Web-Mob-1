@@ -60,8 +60,8 @@ export default function SubscriptionScreen() {
         method: 'POST',
         body: JSON.stringify({
           plan: selectedPlan,
-          success_url: 'https://fq-native-app.preview.emergentagent.com/',
-          cancel_url: 'https://fq-native-app.preview.emergentagent.com/',
+          success_url: 'https://foodquest-mobile.preview.emergentagent.com/',
+          cancel_url: 'https://foodquest-mobile.preview.emergentagent.com/',
         }),
       });
       if (res.ok) {
