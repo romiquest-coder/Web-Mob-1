@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "FoodQuest",
-    "slug": "frontend",
+    "slug": "foodquest",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -10,6 +10,7 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
+      "bundleIdentifier": "com.foodquest.app",
       "infoPlist": {
         "NSCameraUsageDescription": "Snap food photos to create FoodCards",
         "NSPhotoLibraryUsageDescription": "Upload food photos from gallery",
@@ -17,6 +18,7 @@
       }
     },
     "android": {
+      "package": "com.foodquest.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#FF6B35"
