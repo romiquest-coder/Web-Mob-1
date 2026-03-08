@@ -80,18 +80,26 @@ export default function AuthScreen() {
 
     setLoading(true);
     try {
-      if (mode === 'login') {
-        await login(email.trim(), password);
-      } else {
-        await register(name.trim(), email.trim(), password);
-      }
+      // Add timeout to prevent infinite hanging
+      const loginPromise = mode === 'login'
+        ? login(email.trim(), password)
+        : register(name.trim(), email.trim(), password);
+
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Request timed out. Please try again.')), 15000)
+      );
+
+      await Promise.race([loginPromise, timeoutPromise]);
+
       // Show success state briefly before navigating
       setSuccess(true);
+      setLoading(false);
       setTimeout(() => {
         router.replace('/(tabs)');
       }, 400);
     } catch (e: any) {
       setLoading(false);
+      setSuccess(false);
       setError(e.message || 'Something went wrong. Please try again.');
       triggerShake();
     }
