@@ -84,4 +84,4 @@ export const FALLBACK_IMG = 'https://images.unsplash.com/photo-1504674900247-087
 
 // Production backend API - mobile app connects to existing FoodQuest backend
 // This ensures user data consistency with FoodQuest.world production database
-export const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || 'https://foodquest-mobile.preview.emergentagent.com';
+export const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || 'https://food-native.preview.emergentagent.com';
