@@ -28,6 +28,8 @@ function FoodCardV2({ item, colors, isDark, activeTab }: { item: any; colors: an
   const [notMyVibe, setNotMyVibe] = useState(false);
   const [vibeLoading, setVibeLoading] = useState(false);
   const [claimed, setClaimed] = useState(false);
+  const [claimLoading, setClaimLoading] = useState(false);
+  const [claimMsg, setClaimMsg] = useState('');
 
   const hasPhoto = !!(item.image && item.image !== FALLBACK_IMG && !item.image.includes('unsplash'));
   const imgUri = item.image || FALLBACK_IMG;
@@ -56,7 +58,33 @@ function FoodCardV2({ item, colors, isDark, activeTab }: { item: any; colors: an
     } catch {} finally { setVibeLoading(false); }
   };
 
-  const handleClaim = () => { setClaimed(true); };
+  const handleClaim = async () => {
+    if (claimed || claimLoading) return;
+    setClaimLoading(true);
+    try {
+      const mode = activeTab.replace('-', '_');
+      const res = await apiFetch('/api/claims', {
+        method: 'POST',
+        body: JSON.stringify({
+          dish_name: dishName,
+          venue_name: restaurant,
+          cuisine: item.cuisine || '',
+          mode,
+          has_photo: hasPhoto,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setClaimed(true);
+        setClaimMsg(data.message || `+${data.points_awarded} pts${data.is_first_claim ? ' — First Claim!' : ''}`);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        Alert.alert('Claim', err.detail || err.message || 'Could not claim right now');
+      }
+    } catch {
+      Alert.alert('Error', 'Network error. Please try again.');
+    } finally { setClaimLoading(false); }
+  };
 
   return (
     <View style={[cs.card, { width: CARD_W, backgroundColor: colors.card }]}>
@@ -139,9 +167,11 @@ function FoodCardV2({ item, colors, isDark, activeTab }: { item: any; colors: an
         {!hasPhoto && <Text style={[cs.uploadHint, { color: colors.textMuted }]}>Upload a photo to unlock the full card</Text>}
 
         {/* CTAs */}
-        <TouchableOpacity style={[cs.primaryCta, claimed && cs.claimedCta]} onPress={handleClaim}>
-          {claimed ? (
-            <><Award size={18} color="#FFF" /><Text style={cs.ctaText}>+10 pts — First Claim!</Text></>
+        <TouchableOpacity style={[cs.primaryCta, claimed && cs.claimedCta]} onPress={handleClaim} disabled={claimed || claimLoading}>
+          {claimLoading ? (
+            <ActivityIndicator size="small" color="#FFF" />
+          ) : claimed ? (
+            <><Award size={18} color="#FFF" /><Text style={cs.ctaText}>{claimMsg}</Text></>
           ) : (
             <Text style={cs.ctaText}>{hasPhoto ? 'Repost & Claim' : 'Upload & Claim'}</Text>
           )}
