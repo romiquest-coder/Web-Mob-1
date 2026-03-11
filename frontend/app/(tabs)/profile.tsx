@@ -4,48 +4,31 @@ import {
   Image, ActivityIndicator, Alert, Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Star, Bookmark, Flame, Edit3, Sparkles, Camera, Grid3X3, Users, Sun, Moon } from 'lucide-react-native';
+import { Star, Bookmark, Flame, Edit3, Sparkles, Camera, Grid3X3, Users, Sun, Moon, Globe, Lock, Trophy } from 'lucide-react-native';
 import Svg, { Rect, Circle, Path, Ellipse } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { apiFetch } from '../../src/utils/api';
 import { FALLBACK_IMG } from '../../src/constants/theme';
+import CollectionSets from '../../src/components/CollectionSets';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 const PRIMARY = '#FF6B35';
 const ACCENT = '#FFB347';
 const GOLD = '#D4A84B';
 
-/* ── FoodQuest Logo SVG ── */
 function FoodQuestLogo() {
   return (
-    <Svg width={40} height={40} viewBox="0 0 100 100">
-      <Rect x="5" y="5" width="90" height="90" rx="16" stroke={GOLD} strokeWidth="4" fill="none" />
-      <Path d="M22 20V45" stroke={GOLD} strokeWidth="3" strokeLinecap="round" />
-      <Path d="M18 20V30" stroke={GOLD} strokeWidth="2" strokeLinecap="round" />
-      <Path d="M22 20V30" stroke={GOLD} strokeWidth="2" strokeLinecap="round" />
-      <Path d="M26 20V30" stroke={GOLD} strokeWidth="2" strokeLinecap="round" />
-      <Ellipse cx="22" cy="30" rx="6" ry="3" stroke={GOLD} strokeWidth="1.5" fill="none" />
-      <Path d="M78 20V45" stroke={GOLD} strokeWidth="3" strokeLinecap="round" />
-      <Ellipse cx="78" cy="25" rx="5" ry="8" fill={GOLD} />
-      <Circle cx="50" cy="50" r="22" stroke={GOLD} strokeWidth="3" fill="none" />
-      <Circle cx="50" cy="50" r="18" fill="#1a1a3a" />
-      <Path d="M38 45C42 42 48 40 55 42C60 44 65 50 62 58C58 64 48 66 42 62C36 58 35 50 38 45Z" fill="#D4A84B" opacity="0.6" />
-      <Path d="M66 66L78 78" stroke={GOLD} strokeWidth="4" strokeLinecap="round" />
-      <Path d="M85 75V90" stroke={PRIMARY} strokeWidth="4" strokeLinecap="round" />
-      <Path d="M77.5 82.5H92.5" stroke={PRIMARY} strokeWidth="4" strokeLinecap="round" />
-    </Svg>
+    <Image source={require('../../assets/images/logo.png')} style={{ width: 40, height: 40 }} />
   );
 }
 
-// Profile tabs
 const PROFILE_TABS = [
   { key: 'Posts', label: 'Posts' },
-  { key: 'Following', label: 'Following' },
   { key: 'Foodlist', label: 'Foodlist' },
-  { key: 'Taste', label: 'Taste' },
+  { key: 'Sets', label: 'Sets' },
+  { key: 'Following', label: 'Following' },
 ];
 
 export default function ProfileScreen() {
@@ -59,10 +42,12 @@ export default function ProfileScreen() {
   const [foodlist, setFoodlist] = useState<any[]>([]);
   const [streakData, setStreakData] = useState<any>(null);
   const [followingList, setFollowingList] = useState<any[]>([]);
+  const [foodlistPublic, setFoodlistPublic] = useState(true);
+  const [privacyLoading, setPrivacyLoading] = useState(false);
 
   useEffect(() => {
     if (user) {
-      fetchMyPosts(); fetchSocialStats(); fetchFoodlist(); fetchStreak(); fetchFollowing();
+      fetchMyPosts(); fetchSocialStats(); fetchFoodlist(); fetchStreak(); fetchFollowing(); fetchPrivacy();
     }
   }, [user]);
 
@@ -71,6 +56,15 @@ export default function ProfileScreen() {
   const fetchFoodlist = async () => { try { const res = await apiFetch('/api/foodlist'); if (res.ok) setFoodlist((await res.json()).items || []); } catch {} };
   const fetchStreak = async () => { try { const res = await apiFetch('/api/quests/streak'); if (res.ok) setStreakData(await res.json()); } catch {} };
   const fetchFollowing = async () => { try { const res = await apiFetch('/api/social/following'); if (res.ok) setFollowingList((await res.json()).following || []); } catch {} };
+  const fetchPrivacy = async () => { try { const res = await apiFetch('/api/foodlist/privacy'); if (res.ok) { const data = await res.json(); setFoodlistPublic(data.foodlist_public); } } catch {} };
+
+  const togglePrivacy = async () => {
+    setPrivacyLoading(true);
+    try {
+      const res = await apiFetch('/api/foodlist/privacy', { method: 'PUT', body: JSON.stringify({ is_public: !foodlistPublic }) });
+      if (res.ok) setFoodlistPublic(!foodlistPublic);
+    } catch {} finally { setPrivacyLoading(false); }
+  };
 
   const handleLogout = () => { Alert.alert('Sign Out', 'Are you sure?', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign Out', style: 'destructive', onPress: logout }]); };
 
@@ -83,7 +77,7 @@ export default function ProfileScreen() {
           <View style={s.signInAvatar}><Camera size={40} color="#FFF" /></View>
           <Text style={[s.centeredTitle, { color: colors.text }]}>Sign in to view your profile</Text>
           <Text style={[s.centeredSub, { color: colors.textMuted }]}>Track your food discoveries, saved dishes, and personalized recommendations</Text>
-          <TouchableOpacity testID="profile-signin-btn" style={s.primaryBtn} onPress={() => router.push('/auth')}>
+          <TouchableOpacity style={s.primaryBtn} onPress={() => router.push('/auth')}>
             <Text style={s.primaryBtnText}>Sign In</Text>
           </TouchableOpacity>
         </View>
@@ -98,8 +92,8 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]} edges={['top']}>
-      <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 100 }}>
-        {/* ── TOP NAV BAR ── */}
+      <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 120 }}>
+        {/* TOP NAV */}
         <View style={[s.navBar, { backgroundColor: colors.background }]}>
           <View style={s.navLogoRow}>
             <FoodQuestLogo />
@@ -110,13 +104,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* ── HERO IMAGE ── */}
-        <View style={s.heroWrap}>
-          <Image source={{ uri: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=80' }} style={s.heroImage} />
-          <LinearGradient colors={['transparent', 'rgba(0,0,0,0.85)']} style={s.heroGradient} />
-        </View>
-
-        {/* ── PROFILE SECTION ── */}
+        {/* PROFILE SECTION */}
         <View style={s.profileSection}>
           <View style={s.avatarWrap}>
             {user.picture ? <Image source={{ uri: user.picture }} style={s.avatar} /> : <View style={s.avatarFallback}><Text style={s.avatarInitial}>{initial}</Text></View>}
@@ -131,10 +119,10 @@ export default function ProfileScreen() {
             </View>
             <Text style={[s.userBio, { color: colors.textSecondary }]}>{user.bio || 'Food enthusiast | Global foodie'}</Text>
           </View>
-          <TouchableOpacity style={s.editBtn}><Edit3 size={14} color="#FFFFFF" /><Text style={s.editBtnText}>Edit Profile</Text></TouchableOpacity>
+          <TouchableOpacity style={s.editBtn}><Edit3 size={14} color="#FFFFFF" /><Text style={s.editBtnText}>Edit</Text></TouchableOpacity>
         </View>
 
-        {/* ── STATS BAR ── */}
+        {/* STATS BAR */}
         <View style={[s.statsBar, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]}>
           <View style={s.statItem}><Grid3X3 size={18} color={PRIMARY} strokeWidth={2.5} /><Text style={s.statItemCount}>{myPosts.length}</Text><Text style={[s.statItemLabel, { color: colors.textMuted }]}>Posts</Text></View>
           <View style={[s.statDivider, { backgroundColor: colors.border }]} />
@@ -143,35 +131,54 @@ export default function ProfileScreen() {
           <View style={s.statItem}><Flame size={18} color={PRIMARY} strokeWidth={2.5} /><Text style={s.statItemCount}>{streak}</Text><Text style={[s.statItemLabel, { color: colors.textMuted }]}>Streak</Text></View>
         </View>
 
-        {/* ── TAB BAR ── */}
+        {/* TAB BAR */}
         <View style={[s.tabBar, { borderBottomColor: colors.border }]}>
           {PROFILE_TABS.map(tab => {
             const isActive = activeTab === tab.key;
             return (
-              <TouchableOpacity key={tab.key} testID={`tab-${tab.key.toLowerCase()}`} style={[s.tab, isActive && s.tabActive]} onPress={() => setActiveTab(tab.key)}>
+              <TouchableOpacity key={tab.key} style={[s.tab, isActive && s.tabActive]} onPress={() => setActiveTab(tab.key)}>
                 <Text style={[s.tabText, { color: colors.textMuted }, isActive && s.tabTextActive]}>{tab.label}</Text>
               </TouchableOpacity>
             );
           })}
         </View>
 
-        {/* ── TAB CONTENT ── */}
+        {/* TAB CONTENT */}
         <View style={s.tabContent}>
           {activeTab === 'Posts' && (postsLoading ? <View style={s.loadingWrap}><ActivityIndicator color={PRIMARY} /></View> : myPosts.length === 0 ? (
             <View style={s.emptyWrap}><Grid3X3 size={40} color={colors.textMuted} /><Text style={[s.emptyText, { color: colors.textSecondary }]}>Your food journey starts here!</Text><TouchableOpacity style={s.emptyBtn} onPress={() => router.push('/(tabs)/create')}><Camera size={16} color="#FFF" /><Text style={s.emptyBtnText}>Create FoodCard</Text></TouchableOpacity></View>
           ) : <View style={s.postsGrid}>{myPosts.map((post, i) => <TouchableOpacity key={post.post_id || i} style={s.postGridItem} onPress={() => router.push({ pathname: '/post-detail', params: { postId: post.post_id } })}><Image source={{ uri: post.image_url || FALLBACK_IMG }} style={s.postGridImg} /></TouchableOpacity>)}</View>)}
-          {activeTab === 'Following' && (followingList.length === 0 ? <View style={s.emptyWrap}><Users size={40} color={colors.textMuted} /><Text style={[s.emptyText, { color: colors.textSecondary }]}>You're not following anyone yet</Text></View> : <View style={s.followingList}>{followingList.map((item, i) => <View key={item.user_id || i} style={[s.followingCard, { backgroundColor: colors.card }]}><View style={s.followingAvatar}><Text style={s.followingAvatarText}>{(item.name || 'U')[0]}</Text></View><View style={s.followingInfo}><Text style={[s.followingName, { color: colors.text }]}>{item.name || 'User'}</Text><Text style={[s.followingHandle, { color: colors.textMuted }]}>@{item.username || 'user'}</Text></View></View>)}</View>)}
-          {activeTab === 'Foodlist' && (foodlist.length === 0 ? <View style={s.emptyWrap}><Bookmark size={40} color={colors.textMuted} /><Text style={[s.emptyText, { color: colors.textSecondary }]}>Your Foodlist is empty</Text><TouchableOpacity style={s.emptyBtn} onPress={() => router.push('/(tabs)/surprise')}><Sparkles size={16} color="#FFF" /><Text style={s.emptyBtnText}>Explore</Text></TouchableOpacity></View> : <View style={s.foodlistWrap}>{foodlist.map((item, i) => <View key={item.item_id || i} style={[s.foodlistCard, { backgroundColor: colors.card }]}><Image source={{ uri: item.image || FALLBACK_IMG }} style={s.foodlistImg} /><View style={s.foodlistBody}><Text style={[s.foodlistName, { color: colors.text }]} numberOfLines={1}>{item.name}</Text>{item.restaurant && <Text style={[s.foodlistSub, { color: colors.textMuted }]} numberOfLines={1}>{item.restaurant}</Text>}</View></View>)}</View>)}
-          {activeTab === 'Taste' && <View style={s.emptyWrap}><Star size={40} color={colors.textMuted} /><Text style={[s.emptyText, { color: colors.textSecondary }]}>Your taste preferences will appear here</Text><Text style={[s.emptySubText, { color: colors.textMuted }]}>Rate and save dishes to build your taste profile</Text></View>}
+
+          {activeTab === 'Foodlist' && (
+            <View>
+              {/* Privacy toggle */}
+              <View style={[s.privacyRow, { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : '#F9FAFB' }]}>
+                <View style={s.privacyInfo}>
+                  {foodlistPublic ? <Globe size={18} color="#22C55E" /> : <Lock size={18} color={colors.textMuted} />}
+                  <Text style={[s.privacyLabel, { color: colors.text }]}>{foodlistPublic ? 'Public' : 'Private'}</Text>
+                  <Text style={[s.privacyHint, { color: colors.textMuted }]}>· {foodlistPublic ? 'Others can see your list' : 'Only you can see'}</Text>
+                </View>
+                <TouchableOpacity style={[s.privacyToggle, { backgroundColor: foodlistPublic ? '#22C55E' : colors.border }]} onPress={togglePrivacy} disabled={privacyLoading}>
+                  <View style={[s.privacyDot, { transform: [{ translateX: foodlistPublic ? 18 : 2 }] }]} />
+                </TouchableOpacity>
+              </View>
+              {foodlist.length === 0 ? (
+                <View style={s.emptyWrap}><Bookmark size={40} color={colors.textMuted} /><Text style={[s.emptyText, { color: colors.textSecondary }]}>Your Foodlist is empty</Text><TouchableOpacity style={s.emptyBtn} onPress={() => router.push('/(tabs)/surprise')}><Sparkles size={16} color="#FFF" /><Text style={s.emptyBtnText}>Explore</Text></TouchableOpacity></View>
+              ) : (
+                <View style={s.foodlistWrap}>{foodlist.map((item, i) => <View key={item.item_id || i} style={[s.foodlistCard, { backgroundColor: colors.card }]}><Image source={{ uri: item.image || FALLBACK_IMG }} style={s.foodlistImg} /><View style={s.foodlistBody}><Text style={[s.foodlistName, { color: colors.text }]} numberOfLines={1}>{item.name}</Text>{item.restaurant && <Text style={[s.foodlistSub, { color: colors.textMuted }]} numberOfLines={1}>{item.restaurant}</Text>}</View></View>)}</View>
+              )}
+            </View>
+          )}
+
+          {activeTab === 'Sets' && <CollectionSets />}
+
+          {activeTab === 'Following' && (followingList.length === 0 ? <View style={s.emptyWrap}><Users size={40} color={colors.textMuted} /><Text style={[s.emptyText, { color: colors.textSecondary }]}>You're not following anyone yet</Text></View> : <View style={s.followingList}>{followingList.map((item, i) => <TouchableOpacity key={item.user_id || i} style={[s.followingCard, { backgroundColor: colors.card }]} onPress={() => router.push({ pathname: '/public-profile', params: { userId: item.user_id } })}><View style={s.followingAvatar}><Text style={s.followingAvatarText}>{(item.name || 'U')[0]}</Text></View><View style={s.followingInfo}><Text style={[s.followingName, { color: colors.text }]}>{item.name || 'User'}</Text><Text style={[s.followingHandle, { color: colors.textMuted }]}>@{item.username || 'user'}</Text></View></TouchableOpacity>)}</View>)}
         </View>
       </ScrollView>
 
-      {/* ── AI SPARKLE BUTTON ── */}
-      <TouchableOpacity style={s.aiSparkle} onPress={() => router.push('/(tabs)/surprise')}><Sparkles size={22} color="#8A2BE2" /></TouchableOpacity>
-
-      {/* ── SIGN OUT BUTTON ── */}
+      {/* SIGN OUT */}
       <View style={{ position: 'absolute', bottom: 80, left: 0, right: 0, alignItems: 'center' }}>
-        <TouchableOpacity testID="signout-btn" style={[s.signOutBtn, { borderColor: colors.border }]} onPress={handleLogout}>
+        <TouchableOpacity style={[s.signOutBtn, { borderColor: colors.border }]} onPress={handleLogout}>
           <Text style={[s.signOutText, { color: colors.textMuted }]}>Sign Out</Text>
         </TouchableOpacity>
       </View>
@@ -191,44 +198,49 @@ const s = StyleSheet.create({
   navLogoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   navLogoText: { fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
   themeBtn: { padding: 8, borderRadius: 20 },
-  heroWrap: { height: 220, position: 'relative' },
-  heroImage: { width: '100%', height: '100%' },
-  heroGradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '100%' },
-  profileSection: { marginTop: -100, paddingHorizontal: 20, paddingBottom: 16, flexDirection: 'row', alignItems: 'flex-start' },
+  profileSection: { paddingHorizontal: 20, paddingVertical: 16, flexDirection: 'row', alignItems: 'flex-start' },
   avatarWrap: { marginRight: 16 },
   avatar: { width: 80, height: 80, borderRadius: 40, borderWidth: 3, borderColor: PRIMARY },
   avatarFallback: { width: 80, height: 80, borderRadius: 40, backgroundColor: PRIMARY, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: PRIMARY },
   avatarInitial: { fontSize: 34, fontWeight: '800', color: '#FFFFFF' },
-  userInfo: { flex: 1, paddingTop: 10 },
-  userName: { fontSize: 24, fontWeight: '800' },
-  userHandle: { fontSize: 15, marginTop: 2 },
+  userInfo: { flex: 1, paddingTop: 4 },
+  userName: { fontSize: 22, fontWeight: '800' },
+  userHandle: { fontSize: 14, marginTop: 2 },
   statsRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  statText: { fontSize: 14 },
+  statText: { fontSize: 13 },
   statBold: { fontWeight: '700' },
   statDot: { fontSize: 10 },
-  userBio: { fontSize: 14, marginTop: 6, lineHeight: 20 },
-  editBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, marginTop: 10 },
-  editBtnText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
-  statsBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', marginHorizontal: 16, borderRadius: 16, paddingVertical: 16, marginTop: 8 },
+  userBio: { fontSize: 13, marginTop: 6, lineHeight: 19 },
+  editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7, marginTop: 4 },
+  editBtnText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
+  statsBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', marginHorizontal: 16, borderRadius: 16, paddingVertical: 16, marginTop: 4 },
   statItem: { alignItems: 'center', gap: 4 },
-  statItemCount: { fontSize: 24, fontWeight: '800', color: PRIMARY },
+  statItemCount: { fontSize: 22, fontWeight: '800', color: PRIMARY },
   statItemLabel: { fontSize: 13, fontWeight: '500' },
   statDivider: { width: 1, height: 40 },
   tabBar: { flexDirection: 'row', marginTop: 16, marginHorizontal: 16, borderBottomWidth: 1 },
   tab: { flex: 1, paddingVertical: 12, alignItems: 'center' },
   tabActive: { borderBottomWidth: 3, borderBottomColor: PRIMARY },
-  tabText: { fontSize: 15, fontWeight: '600' },
+  tabText: { fontSize: 14, fontWeight: '600' },
   tabTextActive: { color: PRIMARY, fontWeight: '700' },
   tabContent: { minHeight: 300 },
   loadingWrap: { paddingVertical: 60, alignItems: 'center' },
   emptyWrap: { alignItems: 'center', paddingVertical: 60, paddingHorizontal: 32, gap: 12 },
   emptyText: { fontSize: 16, textAlign: 'center', lineHeight: 24 },
-  emptySubText: { fontSize: 14, textAlign: 'center' },
   emptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: PRIMARY, borderRadius: 24, paddingHorizontal: 20, paddingVertical: 12, marginTop: 8 },
   emptyBtnText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  // Privacy toggle
+  privacyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 16, marginTop: 16, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12 },
+  privacyInfo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  privacyLabel: { fontSize: 14, fontWeight: '700' },
+  privacyHint: { fontSize: 13 },
+  privacyToggle: { width: 44, height: 26, borderRadius: 13, justifyContent: 'center' },
+  privacyDot: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFF' },
+  // Posts grid
   postsGrid: { flexDirection: 'row', flexWrap: 'wrap', padding: 2 },
   postGridItem: { width: (SCREEN_W - 8) / 3, aspectRatio: 1, margin: 1, borderRadius: 4, overflow: 'hidden' },
   postGridImg: { width: '100%', height: '100%' },
+  // Following
   followingList: { padding: 16, gap: 12 },
   followingCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12 },
   followingAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: PRIMARY, alignItems: 'center', justifyContent: 'center' },
@@ -236,13 +248,14 @@ const s = StyleSheet.create({
   followingInfo: { flex: 1 },
   followingName: { fontSize: 16, fontWeight: '600' },
   followingHandle: { fontSize: 13 },
+  // Foodlist
   foodlistWrap: { padding: 16, gap: 12 },
   foodlistCard: { flexDirection: 'row', borderRadius: 16, overflow: 'hidden' },
-  foodlistImg: { width: 100, height: 100 },
+  foodlistImg: { width: 80, height: 80 },
   foodlistBody: { flex: 1, padding: 12, justifyContent: 'center', gap: 4 },
-  foodlistName: { fontSize: 16, fontWeight: '700' },
+  foodlistName: { fontSize: 15, fontWeight: '700' },
   foodlistSub: { fontSize: 13 },
-  aiSparkle: { position: 'absolute', bottom: 100, right: 20, width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(138,43,226,0.2)', alignItems: 'center', justifyContent: 'center' },
+  // Sign out
   signOutBtn: { borderWidth: 1, borderRadius: 24, paddingHorizontal: 24, paddingVertical: 10 },
   signOutText: { fontSize: 14, fontWeight: '600' },
 });

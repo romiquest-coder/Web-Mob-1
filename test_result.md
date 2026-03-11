@@ -132,6 +132,78 @@ backend:
         - agent: "testing"
         - comment: "COMPREHENSIVE AI FEATURES AUDIT COMPLETED: ✅ Food Photo Analysis AI (Gemini) - Working with 0.0 confidence but returning structured response, ✅ Smart Search AI - 12 results with natural language understanding ('best pizza nearby' understood correctly), ✅ Daily Quest AI - Generating location-based quests with proper structure, ✅ AI Recommendations - 12 personalized recommendations based on cuisine/vibe/location, ⏱️ Surprise Me AI - Working but slow (30-45s response time due to complex AI generation), ⏱️ Foodie Feed AI Curation - Working but slow (4-5s response). SUCCESS RATE: 4/6 features working within acceptable timeouts (66.7%). All core AI integrations operational with Gemini/GPT-5.2 backend."
 
+  - task: "Social Follow APIs"
+    implemented: true
+    working: true
+    file: "/app/new_features_test.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+        - agent: "testing"
+        - comment: "✅ GET /api/social/stats/{user_id} - Returns user follower/following statistics correctly. ✅ POST /api/social/follow/{user_id} - Properly handles follow requests and blocks self-following attempts. Authentication working via Cookie session_token headers."
+
+  - task: "Foodlist Privacy APIs"
+    implemented: true
+    working: true
+    file: "/app/new_features_test.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+        - agent: "testing"
+        - comment: "✅ GET /api/foodlist/privacy - Successfully retrieves user privacy settings. ✅ PUT /api/foodlist/privacy - Successfully updates privacy settings with {\"is_public\": true} payload. Authentication working correctly."
+
+  - task: "Not My Vibe Preferences API"
+    implemented: true
+    working: true
+    file: "/app/new_features_test.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+        - agent: "testing"
+        - comment: "✅ POST /api/preferences/not-my-vibe - Successfully records user food preferences with payload {\"item_name\":\"Sushi\",\"cuisine\":\"Japanese\",\"category\":\"dine_out\",\"reason\":\"not_interested\",\"source\":\"surprise_me\"}. Returns confirmation message 'Noted! We'll tune your recommendations.'"
+
+  - task: "Collection Sets APIs"
+    implemented: true
+    working: true
+    file: "/app/new_features_test.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+        - agent: "testing"
+        - comment: "✅ GET /api/collection-sets/featured - Returns featured collection sets successfully. ✅ GET /api/collection-sets/my/progress - Returns user progress with detailed data showing 2 collected cards (Vada Pav, Pav Bhaji) in Mumbai Street set, 0 completed sets total."
+
+  - task: "AI Chat API"
+    implemented: true
+    working: true
+    file: "/app/new_features_test.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+        - agent: "testing"
+        - comment: "✅ POST /api/smart/chat - AI chat endpoint working correctly with natural language processing. Test query 'best pizza' with location 'New York' returns comprehensive food recommendations. LLM integration operational."
+
+  - task: "Public Profile API"
+    implemented: true
+    working: true
+    file: "/app/new_features_test.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+        - agent: "testing"
+        - comment: "✅ GET /api/auth/public-profile/{user_id} - Returns complete public user profile (16 data fields) without requiring authentication. Shows user name 'Test User' and public information correctly formatted."
+
 frontend:
   - task: "Home Feed Screen"
     implemented: true
@@ -269,3 +341,5 @@ agent_communication:
     message: "COMPLETED: Theme Toggle & UI Polish. (1) Changed default theme from dark to light as requested. (2) Light/dark theme toggle working via Sun/Moon icon in header across all 4 tabs. (3) Made ALL card components theme-aware (FoodPostCard, RecommendationCard, QuestCard, EventCard, SectionHeader). (4) Added sceneStyle to tab layout to eliminate white area below nav bar. (5) Applied borderRadius: 20 consistently, increased fontWeight for sharper text. (6) Auth persistence already working via AsyncStorage. (7) Added Sign Out button to Profile page."
   - agent: "testing"
     message: "BACKEND TESTING COMPLETED (March 8, 2026): All 5 critical backend endpoints verified working at https://foodquest-mobile.preview.emergentagent.com/api with test credentials test@test.com/test. ✅ Health Check - Backend healthy, database connected (Version 2.0.0). ✅ Auth Login - Successful authentication with proper session token generation. ✅ Auth Me - Session validation working correctly. ✅ Home Feed - Feed API returning proper data structure with restaurants, deals, events. ✅ MongoDB Indexes - CRITICAL FIX CONFIRMED: Backend now starts cleanly with 'MongoDB indexes created/verified' message, no TTL index errors (expireAfterSeconds=null issue resolved). The MongoDB index fix implemented by main agent is working perfectly."
+  - agent: "testing"
+    message: "NEW FEATURES API TESTING COMPLETED (March 11, 2026): All 10 new feature APIs tested and verified working at https://food-native.preview.emergentagent.com/api with test credentials test@test.com/test. ✅ Auth Login - Session token generation working correctly (session tokens stored as cookies). ✅ Social/Follow APIs - GET /api/social/stats/{user_id} returns user stats, POST /api/social/follow/{user_id} properly blocks self-following. ✅ Foodlist Privacy - GET/PUT /api/foodlist/privacy endpoints working correctly for privacy settings. ✅ Not My Vibe - POST /api/preferences/not-my-vibe successfully records user food preferences. ✅ Collection Sets - GET /api/collection-sets/featured and GET /api/collection-sets/my/progress both functional, showing user has 2 collected cards in Mumbai Street set. ✅ AI Chat - POST /api/smart/chat working with natural language processing for food recommendations. ✅ Public Profile - GET /api/auth/public-profile/{user_id} returns complete public user data (16 fields). Perfect 10/10 success rate on all new feature endpoints. Authentication mechanism uses both Cookie and Authorization headers for compatibility."
