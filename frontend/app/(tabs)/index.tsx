@@ -4,7 +4,7 @@ import {
   ActivityIndicator, Dimensions, FlatList, Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MapPin, ChevronDown, Sparkles, Lock, Dice5 } from 'lucide-react-native';
+import { MapPin, ChevronDown, Sparkles, Lock, Dice3 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../src/contexts/ThemeContext';
@@ -209,7 +209,7 @@ export default function FeedScreen() {
               >
                 <View style={st.aiBoxInner}>
                   <View style={st.aiIconWrap}>
-                    <Dice5 size={18} color={C.secondary} />
+                    <Dice3 size={18} color={C.secondary} />
                   </View>
                   <Text style={st.aiBoxText}>
                     Surprise Me — <Text style={st.aiBoxHighlight}>Let AI Suggest</Text>
@@ -225,7 +225,7 @@ export default function FeedScreen() {
             {/* Row 1: Mode + Location */}
             <View style={st.panelRow1}>
               <View style={st.modeLocationRow}>
-                <Dice5 size={15} color="rgba(180,160,220,0.8)" />
+                <Dice3 size={15} color="rgba(180,160,220,0.8)" />
                 <InlineDropdown
                   label="Mode"
                   options={MODE_OPTIONS}
@@ -371,16 +371,16 @@ const st = StyleSheet.create({
     letterSpacing: -0.5,
   },
   aiBox: {
-    borderRadius: 14, borderWidth: 1,
+    borderRadius: 999, borderWidth: 1,
     borderColor: 'rgba(255,107,53,0.35)',
     overflow: 'hidden',
   },
   aiBoxInner: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    paddingVertical: 12, paddingHorizontal: 16,
+    paddingVertical: 10, paddingHorizontal: 16,
   },
   aiIconWrap: {
-    width: 32, height: 32, borderRadius: 10,
+    width: 30, height: 30, borderRadius: 15,
     backgroundColor: 'rgba(255,107,53,0.2)',
     alignItems: 'center', justifyContent: 'center',
   },
