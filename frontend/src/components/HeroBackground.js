@@ -37,16 +37,11 @@ const HERO_IMAGES = {
   },
 };
 
-// Auto-cycle through these combos when idle
+// Auto-cycle through the 3 main modes when idle
 const AUTO_CYCLE = [
   { mode: 'dine-out', vibe: 'default' },
-  { mode: 'dine-out', vibe: 'romantic' },
   { mode: 'order-in', vibe: 'default' },
-  { mode: 'dine-out', vibe: 'trendy' },
   { mode: 'prepare-it', vibe: 'default' },
-  { mode: 'order-in', vibe: 'cozy' },
-  { mode: 'dine-out', vibe: 'casual' },
-  { mode: 'prepare-it', vibe: 'casual' },
 ];
 
 function getImageUrl(mode, vibe) {

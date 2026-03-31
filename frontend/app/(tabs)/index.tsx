@@ -198,8 +198,12 @@ export default function FeedScreen() {
             <View style={st.heroTextRow}>
               <View style={st.heroAccent} />
               <View style={st.heroTextBlock}>
-                <Text style={st.heroLine1}>Find Your Table</Text>
-                <Text style={st.heroLine2}>in Sydney</Text>
+                <Text style={st.heroLine1}>
+                  {mode === 'dine-out' ? 'Find Your Table' : mode === 'order-in' ? 'Order Delivered' : 'Cook Tonight'}
+                </Text>
+                <Text style={st.heroLine2}>
+                  {mode === 'dine-out' ? `in ${city.split(',')[0]}` : mode === 'order-in' ? 'to your door' : 'at home'}
+                </Text>
               </View>
             </View>
             <TouchableOpacity onPress={() => router.push('/surprise')} activeOpacity={0.8}>
