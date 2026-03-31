@@ -3,7 +3,7 @@ import {
   View, Text, TouchableOpacity, TextInput, StyleSheet,
   Dimensions,
 } from 'react-native';
-import { MapPin, ChevronDown, ChevronUp, ThumbsUp, MessageCircle, Send } from 'lucide-react-native';
+import { MapPin, ChevronDown, ChevronUp, Heart, MessageCircle, Send, HelpCircle, Flame, Zap } from 'lucide-react-native';
 import { CARD_COLORS as CC } from '../constants/colors';
 import ImageCarousel from './ImageCarousel';
 import EngagementBar from './EngagementBar';
@@ -98,6 +98,7 @@ export default function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
             onPress={() => setWhyExpanded(!whyExpanded)}
             activeOpacity={0.7}
           >
+            <HelpCircle size={14} color={CC.primary} />
             <Text style={s.whyLabel}>Why this?</Text>
             {whyExpanded
               ? <ChevronUp size={14} color={CC.primary} />
