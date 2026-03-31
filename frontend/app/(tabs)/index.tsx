@@ -4,7 +4,7 @@ import {
   ActivityIndicator, Dimensions, FlatList, Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MapPin, ChevronDown, Home, Sparkles, Lock, Dice5 } from 'lucide-react-native';
+import { MapPin, ChevronDown, Sparkles, Lock, Dice5 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../src/contexts/ThemeContext';
@@ -14,7 +14,7 @@ import { C, T, S, themeColors, FALLBACK_IMG, API_URL } from '../../src/constants
 
 const { width: W } = Dimensions.get('window');
 
-const HERO_IMG = 'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=1200&q=80';
+const HERO_IMG = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80';
 
 const VIBE_OPTIONS = [
   { value: '', label: 'Any Vibe' },
@@ -143,7 +143,7 @@ export default function FeedScreen() {
   const tc = themeColors(isDark);
 
   const [city, setCity] = useState('Sydney, Australia');
-  const [mode, setMode] = useState('order-in');
+  const [mode, setMode] = useState('dine-out');
   const [vibe, setVibe] = useState('');
   const [cuisine, setCuisine] = useState('');
   const [diet, setDiet] = useState('');
@@ -196,8 +196,8 @@ export default function FeedScreen() {
           <View style={st.heroContent}>
             <View style={st.heroAccent} />
             <View style={st.heroTextBlock}>
-              <Text style={st.heroLine1}>Order Delivered</Text>
-              <Text style={st.heroLine2}>to your door</Text>
+              <Text style={st.heroLine1}>Find Your Table</Text>
+              <Text style={st.heroLine2}>in Sydney</Text>
             </View>
             <TouchableOpacity style={st.surpriseRow} onPress={() => router.push('/surprise')} activeOpacity={0.7}>
               <Dice5 size={16} color="rgba(255,255,255,0.85)" />
@@ -212,41 +212,45 @@ export default function FeedScreen() {
             {/* Row 1: Mode + Location */}
             <View style={st.panelRow1}>
               <View style={st.modeLocationRow}>
-                <Home size={15} color="rgba(255,255,255,0.7)" />
+                <Dice5 size={15} color="rgba(180,160,220,0.8)" />
                 <InlineDropdown
                   label="Mode"
                   options={MODE_OPTIONS}
                   value={mode}
                   onSelect={setMode}
                 />
-                <View style={st.panelDivider} />
+                <Text style={st.dotSep}>·</Text>
                 <MapPin size={15} color={C.primary} />
                 <Text style={st.locationText} numberOfLines={1}>{city}</Text>
               </View>
             </View>
 
-            {/* Row 2: Refine filters */}
+            {/* Divider line */}
+            <View style={st.panelHLine} />
+
+            {/* Row 2: Refine + Vibe + Promote + Discover */}
             <View style={st.panelRow2}>
-              <View style={st.refineRow}>
-                <Text style={st.refineLabel}>Refine</Text>
-                <InlineDropdown label="Vibe" options={VIBE_OPTIONS} value={vibe} onSelect={setVibe} />
-                <InlineDropdown label="Cuisine" options={CUISINE_OPTIONS} value={cuisine} onSelect={setCuisine} />
-                <InlineDropdown label="Diet" options={DIET_OPTIONS} value={diet} onSelect={setDiet} />
+              <Text style={st.refineLabel}>Refine:</Text>
+              <InlineDropdown label="Vibe" options={VIBE_OPTIONS} value={vibe} onSelect={setVibe} />
+              <View style={st.row2Buttons}>
+                <TouchableOpacity style={st.promoteBtn} activeOpacity={0.7}>
+                  <Lock size={12} color={C.secondary} />
+                  <Text style={st.promoteBtnText}>Promote</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={st.discoverBtnWrap} onPress={() => router.push('/recommendations')} activeOpacity={0.8}>
+                  <LinearGradient colors={C.gradient} style={st.discoverBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
+                    <Sparkles size={12} color="#FFF" />
+                    <Text style={st.discoverBtnText}>Discover</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
               </View>
             </View>
 
-            {/* Row 3: Action buttons */}
+            {/* Row 3: Cuisine + Diet */}
             <View style={st.panelRow3}>
-              <TouchableOpacity style={st.promoteBtn} activeOpacity={0.7}>
-                <Lock size={13} color={C.secondary} />
-                <Text style={st.promoteBtnText}>Promote</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={st.discoverBtnWrap} onPress={() => router.push('/recommendations')} activeOpacity={0.8}>
-                <LinearGradient colors={C.gradient} style={st.discoverBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
-                  <Sparkles size={14} color="#FFF" />
-                  <Text style={st.discoverBtnText}>Discover</Text>
-                </LinearGradient>
-              </TouchableOpacity>
+              <InlineDropdown label="Cuisine" options={CUISINE_OPTIONS} value={cuisine} onSelect={setCuisine} />
+              <Text style={st.dotSep}>·</Text>
+              <InlineDropdown label="Diet" options={DIET_OPTIONS} value={diet} onSelect={setDiet} />
             </View>
           </View>
         </View>
@@ -363,15 +367,19 @@ const st = StyleSheet.create({
   searchPanel: {
     marginHorizontal: 12,
     marginTop: 24,
-    backgroundColor: 'rgba(18,18,18,0.92)',
+    backgroundColor: 'rgba(18,18,18,0.88)',
     borderRadius: 18,
     paddingVertical: 14,
     paddingHorizontal: 16,
-    gap: 10,
+    gap: 0,
   },
-  panelRow1: {},
+  panelRow1: { marginBottom: 0 },
   modeLocationRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+  },
+  dotSep: { fontSize: 16, color: 'rgba(255,255,255,0.3)', marginHorizontal: 2 },
+  panelHLine: {
+    height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginVertical: 10,
   },
   panelDivider: {
     width: 1, height: 18, backgroundColor: 'rgba(255,255,255,0.15)', marginHorizontal: 4,
@@ -379,32 +387,44 @@ const st = StyleSheet.create({
   locationText: {
     fontSize: 14, color: '#FFFFFF', fontWeight: '500', flex: 1,
   },
-  panelRow2: {},
+  panelRow2: {
+    flexDirection: 'row', alignItems: 'center',
+    position: 'relative', minHeight: 36,
+  },
+  row2Buttons: {
+    position: 'absolute', right: 0, top: 0, bottom: 0,
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+  },
+  refineLeftGroup: {
+    flexDirection: 'row', alignItems: 'center', gap: 2, flexShrink: 1,
+  },
   refineRow: {
     flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap',
   },
   refineLabel: {
-    fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.5)',
-    textTransform: 'uppercase', letterSpacing: 0.8, marginRight: 4,
+    fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.45)',
+    marginRight: 2,
+  },
+  btnGroup: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
   },
   panelRow3: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 10,
-    marginTop: 2,
+    flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 8,
   },
   promoteBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.2)',
-    borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10,
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    borderWidth: 1.5, borderColor: 'rgba(200,170,80,0.5)',
+    borderRadius: 20, paddingHorizontal: 10, paddingVertical: 7,
   },
   promoteBtnText: {
-    fontSize: 14, fontWeight: '700', color: C.secondary,
+    fontSize: 11, fontWeight: '700', color: C.secondary,
   },
-  discoverBtnWrap: { borderRadius: 12, overflow: 'hidden' },
+  discoverBtnWrap: { borderRadius: 20, overflow: 'hidden' },
   discoverBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingHorizontal: 20, paddingVertical: 10, borderRadius: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    paddingHorizontal: 12, paddingVertical: 7, borderRadius: 20,
   },
-  discoverBtnText: { fontSize: 14, fontWeight: '700', color: '#FFF' },
+  discoverBtnText: { fontSize: 11, fontWeight: '700', color: '#FFF' },
 
   /* ── Inline Dropdown ── */
   ddTrigger: {
