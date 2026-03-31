@@ -11,6 +11,8 @@ import { useTheme } from '../../src/contexts/ThemeContext';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { apiFetch } from '../../src/utils/api';
 import { C, T, S, themeColors, FALLBACK_IMG, API_URL } from '../../src/constants/theme';
+import LoadingScreen from '../../src/components/ui/LoadingScreen';
+import FadeInView from '../../src/components/ui/FadeInView';
 
 const { width: W } = Dimensions.get('window');
 
@@ -280,7 +282,7 @@ export default function FeedScreen() {
             </TouchableOpacity>
           </View>
           {loading ? (
-            <ActivityIndicator color={C.primary} style={{ paddingVertical: 40 }} />
+            <LoadingScreen message="Loading your feed..." dark={isDark} />
           ) : (
             <FlatList
               data={feed.slice(0, 10)}

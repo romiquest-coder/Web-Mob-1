@@ -6,7 +6,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import RecommendationCard from '../src/components/cards/RecommendationCard';
+import RecommendationCard from '../src/components/RecommendationCard';
+import LoadingScreen from '../src/components/ui/LoadingScreen';
+import { SkeletonList } from '../src/components/ui/SkeletonCard';
+import FadeInView from '../src/components/ui/FadeInView';
 import EmptyState from '../src/components/ui/EmptyState';
 import { useTheme } from '../src/contexts/ThemeContext';
 import { COLORS, API_URL } from '../src/constants/theme';
@@ -82,11 +85,9 @@ export default function RecommendationsScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
-          <Text style={[styles.loadingText, { color: colors.textMuted }]}>Finding dishes for you...</Text>
-        </View>
+        <LoadingScreen message="Finding dishes for you..." dark={isDark} />
       ) : (
+        <FadeInView>
         <FlatList
           data={items}
           keyExtractor={(item, i) => item.id || `rec-${i}`}
@@ -95,9 +96,7 @@ export default function RecommendationsScreen() {
             <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchData(); }} tintColor={COLORS.primary} />
           }
           renderItem={({ item }) => (
-            <View style={styles.cardWrap}>
-              <RecommendationCard item={item} showCTA />
-            </View>
+            <RecommendationCard dish={item} mode={params.comfort || 'dine-out'} />
           )}
           ListEmptyComponent={
             <EmptyState
@@ -109,6 +108,7 @@ export default function RecommendationsScreen() {
             />
           }
         />
+        </FadeInView>
       )}
     </SafeAreaView>
   );

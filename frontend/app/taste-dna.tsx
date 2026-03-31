@@ -7,6 +7,7 @@ import { useRouter } from 'expo-router';
 import { useTheme } from '../src/contexts/ThemeContext';
 import { apiFetch } from '../src/utils/api';
 import { C, themeColors } from '../src/constants/theme';
+import LoadingScreen from '../src/components/ui/LoadingScreen';
 
 const { width: W } = Dimensions.get('window');
 
@@ -42,7 +43,7 @@ export default function TasteDnaScreen() {
     try { const r = await apiFetch('/api/activity/taste-profile'); if (r.ok) setProfile(await r.json()); } catch {} finally { setRegenerating(false); }
   };
 
-  if (loading) return <SafeAreaView style={[s.safe, { backgroundColor: tc.bg }]}><View style={s.center}><ActivityIndicator size="large" color={C.primary} /></View></SafeAreaView>;
+  if (loading) return <SafeAreaView style={[s.safe, { backgroundColor: tc.bg }]}><LoadingScreen message="Analyzing your taste DNA..." dark={isDark} /></SafeAreaView>;
 
   const dna = profile?.taste_dna || profile || {};
   const scores = dna.foodie_scores || {};

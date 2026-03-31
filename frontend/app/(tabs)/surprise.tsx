@@ -6,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { C, T, S, themeColors, FALLBACK_IMG, API_URL } from '../../src/constants/theme';
+import LoadingScreen from '../../src/components/ui/LoadingScreen';
 import { apiFetch } from '../../src/utils/api';
 import AIChatPanel from '../../src/components/AIChatPanel';
 
@@ -181,12 +182,12 @@ export default function SurpriseMeScreen() {
         </View>
 
         {/* Content */}
-        {searchLoading ? <View style={ss.loadWrap}><ActivityIndicator size="large" color={C.primary} /><Text style={[ss.loadText, { color: tc.textMuted }]}>AI is searching...</Text></View>
+        {searchLoading ? <LoadingScreen message="AI is searching..." dark={isDark} />
          : searchResults ? (
           <View style={{ padding: 16, gap: 16 }}>
             {(searchResults.results || searchResults.restaurants || searchResults.dishes || []).map((item: any, i: number) => <FoodCardV2 key={i} item={item} tc={tc} isDark={isDark} activeTab={activeTab} />)}
           </View>
-        ) : loading ? <View style={ss.loadWrap}><ActivityIndicator size="large" color={C.primary} /><Text style={[ss.loadText, { color: tc.textMuted }]}>Cooking up surprises...</Text></View>
+        ) : loading ? <LoadingScreen message="Cooking up surprises..." dark={isDark} />
          : Object.entries(sections).map(([name, items]) => (
           <View key={name} style={ss.surpriseSection}>
             <Text style={[ss.surpriseSectionTitle, { color: tc.text }]}>{name}</Text>

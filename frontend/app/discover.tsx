@@ -7,6 +7,8 @@ import { useRouter } from 'expo-router';
 import { useTheme } from '../src/contexts/ThemeContext';
 import { apiFetch } from '../src/utils/api';
 import { C, themeColors, FALLBACK_IMG, API_URL } from '../src/constants/theme';
+import RecommendationCard from '../src/components/RecommendationCard';
+import LoadingScreen from '../src/components/ui/LoadingScreen';
 
 export default function DiscoverFeedScreen() {
   const router = useRouter();
@@ -50,17 +52,11 @@ export default function DiscoverFeedScreen() {
       </View>
 
       {/* Content */}
-      {loading ? <View style={s.loadWrap}><ActivityIndicator size="large" color={C.primary} /></View> : (
+      {loading ? <LoadingScreen message="Discovering new flavors..." dark={isDark} /> : (
         <FlatList data={items} keyExtractor={(item, i) => item.post_id || `disc-${i}`}
           contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 100 }}
           renderItem={({ item }) => (
-            <View style={[s.card, { backgroundColor: tc.card }]}>
-              <Image source={{ uri: item.image_url || item.image || FALLBACK_IMG }} style={s.cardImg} />
-              <View style={s.cardBody}>
-                <Text style={[s.cardTitle, { color: tc.text }]} numberOfLines={2}>{item.caption || item.dish_name || item.name || 'Discovery'}</Text>
-                <Text style={{ color: tc.textMuted, fontSize: 13 }} numberOfLines={1}>{item.location || item.restaurant || ''}</Text>
-              </View>
-            </View>
+            <RecommendationCard dish={item} mode="dine-out" />
           )}
           ListEmptyComponent={<View style={s.emptyWrap}><Text style={{ color: tc.textMuted, fontSize: 15 }}>No discoveries yet. Check back soon!</Text></View>}
         />

@@ -8,8 +8,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../src/contexts/AuthContext';
 import { useTheme } from '../src/contexts/ThemeContext';
-import FoodPostCard from '../src/components/cards/FoodPostCard';
+import RecommendationCard from '../src/components/RecommendationCard';
 import EmptyState from '../src/components/ui/EmptyState';
+import LoadingScreen from '../src/components/ui/LoadingScreen';
+import FadeInView from '../src/components/ui/FadeInView';
 import { COLORS, FONT, API_URL } from '../src/constants/theme';
 
 const TABS = [
@@ -80,7 +82,7 @@ export default function FoodieFeedScreen() {
       {/* Posts list */}
       {loading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <LoadingScreen message="Loading foodie feed..." />
         </View>
       ) : (
         <FlatList
@@ -91,14 +93,7 @@ export default function FoodieFeedScreen() {
             <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchPosts(); }} tintColor={COLORS.primary} />
           }
           renderItem={({ item }) => (
-            <View style={styles.cardWrap}>
-              <FoodPostCard
-                post={item}
-                onPress={() => item.post_id && router.push({ pathname: '/post-detail', params: { postId: item.post_id } })}
-                onLike={() => {}}
-                onComment={() => item.post_id && router.push({ pathname: '/post-detail', params: { postId: item.post_id } })}
-              />
-            </View>
+            <RecommendationCard dish={item} mode="dine-out" />
           )}
           ListEmptyComponent={
             <EmptyState
