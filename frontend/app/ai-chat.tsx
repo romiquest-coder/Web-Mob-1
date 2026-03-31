@@ -34,7 +34,7 @@ export default function AIChatScreen() {
   useEffect(() => { fetchSessions(); }, []);
 
   const fetchSessions = async () => {
-    try { const r = await apiFetch('/api/smart/chat/sessions'); if (r.ok) setSessions((await r.json()).sessions || []); } catch {}
+    try { const r = await apiFetch('/api/chat/sessions'); if (r.ok) setSessions((await r.json()).sessions || []); } catch {}
   };
 
   const send = async (text: string) => {
@@ -43,7 +43,7 @@ export default function AIChatScreen() {
     setInput('');
     setLoading(true);
     try {
-      const r = await apiFetch('/api/smart/chat', { method: 'POST', body: JSON.stringify({ message: text.trim(), session_id: sessionId, location: 'New York' }) });
+      const r = await apiFetch('/api/chat/chat', { method: 'POST', body: JSON.stringify({ message: text.trim(), session_id: sessionId, location: 'New York' }) });
       if (r.ok) {
         const d = await r.json();
         if (d.session_id) setSessionId(d.session_id);
@@ -80,7 +80,7 @@ export default function AIChatScreen() {
             <Text style={[s.emptySub, { color: tc.textMuted }]}>I'll find the best picks for you. Refine as we go — I remember everything.</Text>
             <View style={s.sugGrid}>
               {SUGGESTIONS.map(sug => (
-                <TouchableOpacity key={sug} style={[s.sugCard, { backgroundColor: tc.surface, borderColor: tc.borderSubtle }]} onPress={() => send(sug)}>
+                <TouchableOpacity key={sug} style={[s.sugCard, { backgroundColor: tc.surface, borderColor: isDark ? tc.borderSubtle : '#E5E7EB' }]} onPress={() => send(sug)}>
                   <Text style={[s.sugText, { color: tc.text }]}>{sug}</Text>
                 </TouchableOpacity>
               ))}
@@ -144,7 +144,7 @@ const s = StyleSheet.create({
   emptyTitle: { fontSize: 24, fontWeight: '800' },
   emptySub: { fontSize: 14, textAlign: 'center', lineHeight: 22, maxWidth: 300 },
   sugGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 16 },
-  sugCard: { width: (W - 56) / 2, padding: 14, borderRadius: 12, borderWidth: 1 },
+  sugCard: { width: (W - 56) / 2, padding: 14, borderRadius: 12, borderWidth: 1, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   sugText: { fontSize: 14, fontWeight: '500' },
   userWrap: { alignItems: 'flex-end' },
   aiWrap: { alignItems: 'flex-start' },

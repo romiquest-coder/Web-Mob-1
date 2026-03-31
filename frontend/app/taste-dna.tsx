@@ -34,12 +34,12 @@ export default function TasteDnaScreen() {
 
   const fetchProfile = async () => {
     setLoading(true);
-    try { const r = await apiFetch('/api/taste-dna/profile'); if (r.ok) setProfile(await r.json()); } catch {} finally { setLoading(false); }
+    try { const r = await apiFetch('/api/activity/taste-profile'); if (r.ok) setProfile(await r.json()); } catch {} finally { setLoading(false); }
   };
 
   const regenerate = async () => {
     setRegenerating(true);
-    try { const r = await apiFetch('/api/taste-dna/regenerate', { method: 'POST' }); if (r.ok) setProfile(await r.json()); } catch {} finally { setRegenerating(false); }
+    try { const r = await apiFetch('/api/activity/taste-profile'); if (r.ok) setProfile(await r.json()); } catch {} finally { setRegenerating(false); }
   };
 
   if (loading) return <SafeAreaView style={[s.safe, { backgroundColor: tc.bg }]}><View style={s.center}><ActivityIndicator size="large" color={C.primary} /></View></SafeAreaView>;

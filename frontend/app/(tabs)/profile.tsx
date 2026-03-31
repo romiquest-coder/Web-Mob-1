@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, ActivityIndicator, Dimensions, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Grid3X3, Star, Bookmark, Repeat2, ChefHat, Fingerprint, Camera, Edit3, Sun, Moon, Globe, Lock, Users } from 'lucide-react-native';
+import { Grid3X3, Star, Bookmark, Repeat2, ChefHat, Fingerprint, Camera, Edit3, Sun, Moon, Globe, Lock, Users, MessageCircle, Compass, Sparkles } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/contexts/AuthContext';
@@ -40,7 +40,7 @@ export default function ProfileScreen() {
   const fetchPosts = async () => { setPostsLoading(true); try { const r = await apiFetch('/api/posts/mine'); if (r.ok) setMyPosts((await r.json()).posts || []); } catch {} finally { setPostsLoading(false); } };
   const fetchFoodlist = async () => { try { const r = await apiFetch('/api/foodlist'); if (r.ok) setFoodlist((await r.json()).items || []); } catch {} };
   const fetchStats = async () => { if (!user?.user_id) return; try { const r = await apiFetch(`/api/social/stats/${user.user_id}`); if (r.ok) setSocialStats(await r.json()); } catch {} };
-  const fetchPrivacy = async () => { try { const r = await apiFetch('/api/foodlist/privacy'); if (r.ok) setFoodlistPublic((await r.json()).foodlist_public); } catch {} };
+  const fetchPrivacy = async () => { /* privacy endpoint not available yet */ };
 
   const togglePrivacy = async () => {
     try { const r = await apiFetch('/api/foodlist/privacy', { method: 'PUT', body: JSON.stringify({ is_public: !foodlistPublic }) }); if (r.ok) setFoodlistPublic(!foodlistPublic); } catch {}
@@ -90,6 +90,26 @@ export default function ProfileScreen() {
           </View>
           <TouchableOpacity style={s.themeBtn} onPress={toggleTheme}>
             {isDark ? <Sun size={20} color={C.secondary} /> : <Moon size={20} color="#FFF" />}
+          </TouchableOpacity>
+        </View>
+
+        {/* Quick Links */}
+        <View style={[s.quickLinks, { backgroundColor: tc.surface }]}>
+          <TouchableOpacity style={s.qlItem} onPress={() => router.push('/messages')}>
+            <View style={[s.qlIcon, { backgroundColor: isDark ? 'rgba(59,130,246,0.15)' : '#EFF6FF' }]}><MessageCircle size={18} color="#3B82F6" /></View>
+            <Text style={[s.qlLabel, { color: tc.text }]}>Messages</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={s.qlItem} onPress={() => router.push('/communities')}>
+            <View style={[s.qlIcon, { backgroundColor: isDark ? 'rgba(16,185,129,0.15)' : '#ECFDF5' }]}><Users size={18} color="#10B981" /></View>
+            <Text style={[s.qlLabel, { color: tc.text }]}>Communities</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={s.qlItem} onPress={() => router.push('/discover')}>
+            <View style={[s.qlIcon, { backgroundColor: isDark ? 'rgba(255,107,53,0.15)' : '#FFF7ED' }]}><Compass size={18} color={C.primary} /></View>
+            <Text style={[s.qlLabel, { color: tc.text }]}>Discover</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={s.qlItem} onPress={() => router.push('/ai-chat')}>
+            <View style={[s.qlIcon, { backgroundColor: isDark ? 'rgba(139,92,246,0.15)' : '#F5F3FF' }]}><Sparkles size={18} color="#8B5CF6" /></View>
+            <Text style={[s.qlLabel, { color: tc.text }]}>AI Chat</Text>
           </TouchableOpacity>
         </View>
 
@@ -193,7 +213,11 @@ const s = StyleSheet.create({
   editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7 },
   editBtnText: { fontSize: 13, fontWeight: '700', color: '#FFF' },
   themeBtn: { position: 'absolute', top: 12, right: 16, padding: 8 },
-  statsBar: { marginHorizontal: 16, marginTop: -20, borderRadius: 16, paddingVertical: 10 },
+  quickLinks: { flexDirection: 'row', justifyContent: 'space-around', marginHorizontal: 16, marginTop: -20, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 8 },
+  qlItem: { alignItems: 'center', gap: 6 },
+  qlIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  qlLabel: { fontSize: 11, fontWeight: '600' },
+  statsBar: { marginHorizontal: 16, marginTop: 12, borderRadius: 16, paddingVertical: 10 },
   statsTab: { alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
   statsTabActive: { backgroundColor: 'rgba(255,107,53,0.1)' },
   statsTabLabel: { fontSize: 11, fontWeight: '600' },

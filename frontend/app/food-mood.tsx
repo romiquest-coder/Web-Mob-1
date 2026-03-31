@@ -57,11 +57,15 @@ export default function FoodMoodScreen() {
             <Text style={[s.stepTitle, { color: tc.text }]}>How are you feeling?</Text>
             <Text style={[s.stepSub, { color: tc.textMuted }]}>Pick a vibe that matches your mood</Text>
             <View style={s.grid}>
-              {VIBES.map(v => (
-                <TouchableOpacity key={v.label} style={[s.gridItem, { backgroundColor: tc.card, borderColor: selectedVibe === v.label ? C.primary : tc.borderSubtle }, selectedVibe === v.label && s.gridItemActive]} onPress={() => setSelectedVibe(v.label)}>
-                  <Text style={s.gridEmoji}>{v.emoji}</Text>
-                  <Text style={[s.gridLabel, { color: tc.text }]}>{v.label}</Text>
-                </TouchableOpacity>
+              {[0, 1, 2, 3].map(row => (
+                <View key={row} style={s.gridRow}>
+                  {VIBES.slice(row * 2, row * 2 + 2).map(v => (
+                    <TouchableOpacity key={v.label} style={[s.gridItem, { backgroundColor: tc.card, borderColor: selectedVibe === v.label ? C.primary : (isDark ? tc.borderSubtle : '#D1D5DB') }, selectedVibe === v.label && s.gridItemActive]} onPress={() => setSelectedVibe(v.label)}>
+                      <Text style={s.gridEmoji}>{v.emoji}</Text>
+                      <Text style={[s.gridLabel, { color: tc.text }]}>{v.label}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
               ))}
             </View>
             <TouchableOpacity style={[s.nextBtn, !selectedVibe && { opacity: 0.4 }]} onPress={() => selectedVibe && setStep(2)} disabled={!selectedVibe}>
@@ -75,11 +79,15 @@ export default function FoodMoodScreen() {
             <Text style={[s.stepTitle, { color: tc.text }]}>What are you craving?</Text>
             <Text style={[s.stepSub, { color: tc.textMuted }]}>Pick a flavor profile</Text>
             <View style={s.grid}>
-              {CRAVINGS.map(c => (
-                <TouchableOpacity key={c.label} style={[s.gridItem, { backgroundColor: tc.card, borderColor: selectedCraving === c.label ? C.primary : tc.borderSubtle }, selectedCraving === c.label && s.gridItemActive]} onPress={() => setSelectedCraving(c.label)}>
-                  <Text style={s.gridEmoji}>{c.emoji}</Text>
-                  <Text style={[s.gridLabel, { color: tc.text }]}>{c.label}</Text>
-                </TouchableOpacity>
+              {[0, 1, 2, 3].map(row => (
+                <View key={row} style={s.gridRow}>
+                  {CRAVINGS.slice(row * 2, row * 2 + 2).map(c => (
+                    <TouchableOpacity key={c.label} style={[s.gridItem, { backgroundColor: tc.card, borderColor: selectedCraving === c.label ? C.primary : (isDark ? tc.borderSubtle : '#D1D5DB') }, selectedCraving === c.label && s.gridItemActive]} onPress={() => setSelectedCraving(c.label)}>
+                      <Text style={s.gridEmoji}>{c.emoji}</Text>
+                      <Text style={[s.gridLabel, { color: tc.text }]}>{c.label}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
               ))}
             </View>
             <TouchableOpacity style={[s.nextBtn, !selectedCraving && { opacity: 0.4 }]} onPress={() => { if (selectedCraving) generateMood(); }} disabled={!selectedCraving || loading}>
@@ -123,8 +131,9 @@ const s = StyleSheet.create({
   content: { padding: 24, gap: 16, paddingBottom: 100 },
   stepTitle: { fontSize: 28, fontWeight: '800', textAlign: 'center' },
   stepSub: { fontSize: 15, textAlign: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center', marginTop: 8 },
-  gridItem: { width: (W - 72) / 2, aspectRatio: 1.4, borderRadius: 16, borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  grid: { gap: 12, marginTop: 8 },
+  gridRow: { flexDirection: 'row', gap: 12, justifyContent: 'center', height: 100 },
+  gridItem: { flex: 1, maxWidth: 170, height: 100, borderRadius: 16, borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden' },
   gridItemActive: { borderColor: C.primary, transform: [{ scale: 1.02 }] },
   gridEmoji: { fontSize: 36 },
   gridLabel: { fontSize: 16, fontWeight: '600' },

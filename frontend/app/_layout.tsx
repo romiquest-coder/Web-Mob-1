@@ -18,6 +18,14 @@ function AppContent() {
         <Stack.Screen name="recommendations" options={{ presentation: 'card', animation: 'slide_from_right' }} />
         <Stack.Screen name="events" options={{ presentation: 'card', animation: 'slide_from_right' }} />
         <Stack.Screen name="quests" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="ai-chat" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="taste-dna" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="food-mood" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="discover" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="communities" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="messages" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="myfoodlist" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="public-profile" options={{ presentation: 'card', animation: 'slide_from_right' }} />
       </Stack>
     </>
   );
