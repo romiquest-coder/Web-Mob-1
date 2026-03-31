@@ -3,7 +3,7 @@ import {
   View, Text, TouchableOpacity, TextInput, StyleSheet,
   Dimensions,
 } from 'react-native';
-import { MapPin, ChevronDown, ChevronUp, Heart, MessageCircle, Send, HelpCircle, Flame, Zap } from 'lucide-react-native';
+import { MapPin, ChevronDown, ChevronUp, Heart, MessageCircle, Send, HelpCircle, Flame, Zap, ThumbsUp } from 'lucide-react-native';
 import { CARD_COLORS as CC } from '../constants/colors';
 import ImageCarousel from './ImageCarousel';
 import EngagementBar from './EngagementBar';
