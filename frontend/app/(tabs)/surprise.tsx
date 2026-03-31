@@ -1,201 +1,96 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import {
-  View, Text, StyleSheet, TextInput, TouchableOpacity,
-  ScrollView, FlatList, Image, ActivityIndicator, Dimensions, Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, FlatList, Image, ActivityIndicator, Dimensions, Alert, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, RefreshCw, Utensils, ShoppingBag, ChefHat, Sun, Moon, MessageCircle, ThumbsDown, Check, MapPin, Camera, ExternalLink, Bookmark, Share2, Star, Award } from 'lucide-react-native';
+import { Search, RefreshCw, Utensils, ShoppingBag, ChefHat, Mic, Camera, Plus, MessageCircle, ThumbsDown, Check, MapPin, ExternalLink, Bookmark, Share2, Star, Award } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../src/contexts/ThemeContext';
-import { FALLBACK_IMG, API_URL } from '../../src/constants/theme';
+import { C, T, S, themeColors, FALLBACK_IMG, API_URL } from '../../src/constants/theme';
 import { apiFetch } from '../../src/utils/api';
 import AIChatPanel from '../../src/components/AIChatPanel';
 
-const { width: SCREEN_W } = Dimensions.get('window');
-const CARD_W = SCREEN_W * 0.8;
-const PRIMARY = '#FF6B35';
-const ACCENT = '#FFB347';
+const { width: W } = Dimensions.get('window');
+const CARD_W = W * 0.8;
 
 const PROMPTS = ['best brunch near me', 'healthy dinner under $30', 'easy pasta tonight', 'romantic date night', 'comfort food', 'quick lunch', 'vegan street food', 'late-night ramen'];
-const FILTER_TABS = [
-  { key: 'dine-out', label: 'Dine Out', Icon: Utensils },
-  { key: 'order-in', label: 'Order In', Icon: ShoppingBag },
-  { key: 'prepare-it', label: 'Prepare It', Icon: ChefHat },
-];
 
-/* ── FoodCard V2 RecommendationCard ── */
-function FoodCardV2({ item, colors, isDark, activeTab }: { item: any; colors: any; isDark: boolean; activeTab: string }) {
-  const [notMyVibe, setNotMyVibe] = useState(false);
-  const [vibeLoading, setVibeLoading] = useState(false);
+/* ── FoodCard V2 ── */
+function FoodCardV2({ item, tc, isDark, activeTab }: any) {
+  const [notVibe, setNotVibe] = useState(false);
   const [claimed, setClaimed] = useState(false);
-  const [claimLoading, setClaimLoading] = useState(false);
   const [claimMsg, setClaimMsg] = useState('');
-
-  const hasPhoto = !!(item.image && item.image !== FALLBACK_IMG && !item.image.includes('unsplash'));
-  const imgUri = item.image || FALLBACK_IMG;
+  const [claimLoading, setClaimLoading] = useState(false);
+  const hasPhoto = !!(item.image && !item.image.includes('unsplash'));
   const dishName = item.name || item.dish_name || item.title || 'Dish';
   const restaurant = item.restaurant || item.venue_name || '';
   const location = (item.location || '').split(',')[0];
   const reason = item.whyItFits || item.description || item.why_this || '';
   const tags = item.tags || [];
-  const isCookMode = activeTab === 'prepare-it';
+  const isCook = activeTab === 'prepare-it';
 
-  const handleNotMyVibe = async () => {
-    if (notMyVibe) return;
-    setVibeLoading(true);
+  const handleNotVibe = async () => {
+    if (notVibe) return;
     try {
-      await apiFetch('/api/preferences/not-my-vibe', {
-        method: 'POST',
-        body: JSON.stringify({
-          item_name: dishName,
-          cuisine: item.cuisine || '',
-          category: activeTab.replace('-', '_'),
-          reason: 'not_interested',
-          source: 'surprise_me',
-        }),
-      });
-      setNotMyVibe(true);
-    } catch {} finally { setVibeLoading(false); }
+      await apiFetch('/api/preferences/not-my-vibe', { method: 'POST', body: JSON.stringify({ item_name: dishName, cuisine: item.cuisine || '', category: activeTab.replace('-', '_'), reason: 'not_interested', source: 'surprise_me' }) });
+      setNotVibe(true);
+    } catch {}
   };
 
   const handleClaim = async () => {
     if (claimed || claimLoading) return;
     setClaimLoading(true);
     try {
-      const mode = activeTab.replace('-', '_');
-      const res = await apiFetch('/api/claims', {
-        method: 'POST',
-        body: JSON.stringify({
-          dish_name: dishName,
-          venue_name: restaurant,
-          cuisine: item.cuisine || '',
-          mode,
-          has_photo: hasPhoto,
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setClaimed(true);
-        setClaimMsg(data.message || `+${data.points_awarded} pts${data.is_first_claim ? ' — First Claim!' : ''}`);
-      } else {
-        const err = await res.json().catch(() => ({}));
-        Alert.alert('Claim', err.detail || err.message || 'Could not claim right now');
-      }
-    } catch {
-      Alert.alert('Error', 'Network error. Please try again.');
-    } finally { setClaimLoading(false); }
+      const res = await apiFetch('/api/claims', { method: 'POST', body: JSON.stringify({ dish_name: dishName, venue_name: restaurant, cuisine: item.cuisine || '', mode: activeTab.replace('-', '_'), has_photo: hasPhoto }) });
+      if (res.ok) { const d = await res.json(); setClaimed(true); setClaimMsg(d.message || `+${d.points_awarded} pts`); }
+      else { const e = await res.json().catch(() => ({})); Alert.alert('Claim', e.detail || 'Could not claim'); }
+    } catch {} finally { setClaimLoading(false); }
   };
 
   return (
-    <View style={[cs.card, { width: CARD_W, backgroundColor: colors.card }]}>
-      {/* Image section */}
-      {hasPhoto ? (
-        <Image source={{ uri: imgUri }} style={cs.img} />
-      ) : (
-        <View style={[cs.noPhotoBox, { backgroundColor: isDark ? '#1E1E2E' : '#F4F4F5' }]}>
-          <MapPin size={28} color={colors.textMuted} />
-          <Text style={[cs.noPhotoVenue, { color: colors.text }]}>{restaurant || 'Unknown Venue'}</Text>
-          {location ? <Text style={[cs.noPhotoLoc, { color: colors.textMuted }]}>{location}</Text> : null}
-          <View style={cs.noPhotoNudge}>
-            <Camera size={14} color={PRIMARY} />
-            <Text style={cs.noPhotoNudgeText}>No pic yet — snap yours!</Text>
+    <View style={[cs.card, { width: CARD_W, backgroundColor: tc.card, borderColor: tc.borderSubtle }]}>
+      {hasPhoto ? <Image source={{ uri: item.image }} style={cs.img} /> : (
+        <View style={[cs.noPhoto, { backgroundColor: isDark ? '#1E1E2E' : '#F4F4F5' }]}>
+          <MapPin size={28} color={tc.textMuted} />
+          <Text style={[cs.noPhotoVenue, { color: tc.text }]}>{restaurant || 'Unknown'}</Text>
+          {location ? <Text style={{ color: tc.textMuted, fontSize: 13 }}>{location}</Text> : null}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
+            <Camera size={14} color={C.primary} /><Text style={{ color: C.primary, fontSize: 13, fontWeight: '600' }}>No pic yet — snap yours!</Text>
           </View>
         </View>
       )}
+      <View style={cs.body}>
+        <Text style={[cs.dish, { color: tc.text }]} numberOfLines={1}>{dishName}</Text>
+        {(restaurant || location) && <Text style={{ color: tc.textMuted, fontSize: 13 }} numberOfLines={1}>{restaurant}{restaurant && location ? ' · ' : ''}{location}</Text>}
+        {tags.length > 0 && <View style={cs.tagsRow}>{tags.slice(0, 3).map((t: string, i: number) => <View key={i} style={[cs.tag, { backgroundColor: isDark ? 'rgba(255,107,53,0.1)' : '#FFF7ED' }]}><Text style={cs.tagText}>{t}</Text></View>)}</View>}
+        {reason ? <Text style={{ color: tc.textSec, fontSize: 13, fontStyle: 'italic' }} numberOfLines={2}>"{reason}"</Text> : null}
+        {!hasPhoto && <View style={[cs.nudge, { backgroundColor: isDark ? 'rgba(255,107,53,0.08)' : '#FFF7ED' }]}><Award size={14} color={C.primary} /><Text style={{ color: C.primary, fontSize: 13, fontWeight: '600' }}>Be the first to claim this spot!</Text></View>}
 
-      {/* Content */}
-      <View style={cs.content}>
-        <Text style={[cs.dishName, { color: colors.text }]} numberOfLines={1}>{dishName}</Text>
-        {(restaurant || location) && (
-          <Text style={[cs.restaurantName, { color: colors.textMuted }]} numberOfLines={1}>
-            {restaurant}{restaurant && location ? ' · ' : ''}{location}
-          </Text>
-        )}
-
-        {/* Tags */}
-        {tags.length > 0 && (
-          <View style={cs.tagsRow}>
-            {tags.slice(0, 3).map((t: string, i: number) => (
-              <View key={i} style={[cs.tag, { backgroundColor: isDark ? 'rgba(255,107,53,0.1)' : '#FFF7ED' }]}>
-                <Text style={cs.tagText}>{t.replace(/_/g, ' ')}</Text>
-              </View>
-            ))}
-          </View>
-        )}
-
-        {reason ? <Text style={[cs.aiReason, { color: colors.textSecondary }]} numberOfLines={2}>"{reason}"</Text> : null}
-
-        {!hasPhoto && (
-          <View style={[cs.claimNudge, { backgroundColor: isDark ? 'rgba(255,107,53,0.08)' : '#FFF7ED' }]}>
-            <Award size={14} color={PRIMARY} />
-            <Text style={[cs.claimNudgeText, { color: PRIMARY }]}>Be the first to claim this spot!</Text>
-          </View>
-        )}
-
-        {/* Engagement bar */}
-        <View style={[cs.engagementBar, { borderTopColor: colors.border, borderBottomColor: colors.border }]}>
-          <TouchableOpacity style={cs.engBtn}>
-            <Bookmark size={18} color={colors.text} />
-            <Text style={[cs.engLabel, { color: colors.textMuted }]}>FoodList</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={cs.engBtn}>
-            <Camera size={18} color={colors.text} />
-            <Text style={[cs.engLabel, { color: colors.textMuted }]}>FoodCard</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={cs.engBtn}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-              <Star size={14} color="#FBBF24" fill="#FBBF24" />
-              <Text style={[cs.googleG, { color: colors.text }]}>G</Text>
-            </View>
-            <Text style={[cs.engLabel, { color: colors.textMuted }]}>Reviews</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={cs.engBtn}>
-            <Share2 size={18} color={colors.text} />
-            <Text style={[cs.engLabel, { color: colors.textMuted }]}>Share</Text>
-          </TouchableOpacity>
+        {/* Engagement */}
+        <View style={[cs.engBar, { borderTopColor: tc.border, borderBottomColor: tc.border }]}>
+          <TouchableOpacity style={cs.engBtn}><Bookmark size={18} color={tc.text} /><Text style={[cs.engLbl, { color: tc.textMuted }]}>FoodList</Text></TouchableOpacity>
+          <TouchableOpacity style={cs.engBtn}><Camera size={18} color={tc.text} /><Text style={[cs.engLbl, { color: tc.textMuted }]}>FoodCard</Text></TouchableOpacity>
+          <TouchableOpacity style={cs.engBtn}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}><Star size={14} color="#FBBF24" fill="#FBBF24" /><Text style={[{ fontSize: 12, fontWeight: '700' }, { color: tc.text }]}>G</Text></View><Text style={[cs.engLbl, { color: tc.textMuted }]}>Reviews</Text></TouchableOpacity>
+          <TouchableOpacity style={cs.engBtn}><Share2 size={18} color={tc.text} /><Text style={[cs.engLbl, { color: tc.textMuted }]}>Share</Text></TouchableOpacity>
         </View>
 
         {/* Not My Vibe */}
-        <TouchableOpacity style={cs.notVibeBtn} onPress={handleNotMyVibe} disabled={notMyVibe || vibeLoading}>
-          {vibeLoading ? <ActivityIndicator size="small" color={colors.textMuted} /> : notMyVibe ? (
-            <><Check size={14} color="#22C55E" /><Text style={cs.notVibeNoted}>Noted! We'll improve your picks</Text></>
-          ) : (
-            <><ThumbsDown size={14} color={colors.textMuted} /><Text style={[cs.notVibeText, { color: colors.textMuted }]}>Not My Vibe</Text></>
-          )}
+        <TouchableOpacity style={cs.vibeBtn} onPress={handleNotVibe} disabled={notVibe}>
+          {notVibe ? <><Check size={14} color={C.success} /><Text style={{ color: C.success, fontSize: 13, fontWeight: '600' }}>Noted! We'll improve your picks</Text></>
+            : <><ThumbsDown size={14} color={tc.textMuted} /><Text style={{ color: tc.textMuted, fontSize: 13 }}>Not My Vibe</Text></>}
         </TouchableOpacity>
-
-        {!hasPhoto && <Text style={[cs.uploadHint, { color: colors.textMuted }]}>Upload a photo to unlock the full card</Text>}
 
         {/* CTAs */}
-        <TouchableOpacity style={[cs.primaryCta, claimed && cs.claimedCta]} onPress={handleClaim} disabled={claimed || claimLoading}>
-          {claimLoading ? (
-            <ActivityIndicator size="small" color="#FFF" />
-          ) : claimed ? (
-            <><Award size={18} color="#FFF" /><Text style={cs.ctaText}>{claimMsg}</Text></>
-          ) : (
-            <Text style={cs.ctaText}>{hasPhoto ? 'Repost & Claim' : 'Upload & Claim'}</Text>
-          )}
+        <TouchableOpacity style={[cs.primaryCta, claimed && { backgroundColor: C.success }]} onPress={handleClaim} disabled={claimed || claimLoading}>
+          <LinearGradient colors={claimed ? [C.success, C.success] : C.gradient} style={cs.ctaGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
+            {claimLoading ? <ActivityIndicator size="small" color="#FFF" /> : claimed ? <><Award size={18} color="#FFF" /><Text style={cs.ctaText}>{claimMsg}</Text></> : <Text style={cs.ctaText}>{hasPhoto ? 'Repost & Claim' : 'Upload & Claim'}</Text>}
+          </LinearGradient>
         </TouchableOpacity>
-
-        <TouchableOpacity style={[cs.secondaryCta, { borderColor: colors.border }]}>
-          <ExternalLink size={16} color={PRIMARY} />
-          <Text style={cs.secondaryCtaText}>View on Google</Text>
+        <TouchableOpacity style={[cs.secCta, { borderColor: tc.border }]}>
+          <ExternalLink size={16} color={C.primary} /><Text style={{ color: C.primary, fontSize: 14, fontWeight: '600' }}>View on Google</Text>
         </TouchableOpacity>
-
-        {/* Pill bar */}
         <View style={cs.pillBar}>
-          {isCookMode ? (
-            <>
-              <TouchableOpacity style={[cs.pill, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]}><Text style={[cs.pillText, { color: colors.text }]}>Recipe</Text></TouchableOpacity>
-              <TouchableOpacity style={[cs.pill, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]}><Text style={[cs.pillText, { color: colors.text }]}>Video</Text></TouchableOpacity>
-              <TouchableOpacity style={[cs.pill, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]}><Text style={[cs.pillText, { color: colors.text }]}>Ingredients</Text></TouchableOpacity>
-            </>
-          ) : (
-            <>
-              <TouchableOpacity style={[cs.pill, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]}><Text style={[cs.pillText, { color: colors.text }]}>Directions</Text></TouchableOpacity>
-              <TouchableOpacity style={[cs.pill, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]}><Text style={[cs.pillText, { color: colors.text }]}>Save Venue</Text></TouchableOpacity>
-            </>
-          )}
+          {isCook ? ['Recipe', 'Video', 'Ingredients'].map(l => <TouchableOpacity key={l} style={[cs.pill, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]}><Text style={[cs.pillText, { color: tc.text }]}>{l}</Text></TouchableOpacity>)
+            : ['Directions', 'Save Venue'].map(l => <TouchableOpacity key={l} style={[cs.pill, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]}><Text style={[cs.pillText, { color: tc.text }]}>{l}</Text></TouchableOpacity>)}
         </View>
       </View>
     </View>
@@ -204,15 +99,15 @@ function FoodCardV2({ item, colors, isDark, activeTab }: { item: any; colors: an
 
 export default function SurpriseMeScreen() {
   const router = useRouter();
-  const { colors, isDark, toggleTheme } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
+  const tc = themeColors(isDark);
   const [query, setQuery] = useState('');
-  const [viewMode, setViewMode] = useState<'surprise' | 'search' | 'chat'>('surprise');
+  const [chatOpen, setChatOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('dine-out');
   const [sections, setSections] = useState<Record<string, any[]>>({});
   const [searchResults, setSearchResults] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
-  const [chatLocation, setChatLocation] = useState('New York');
 
   const fetchSurprise = useCallback(async () => {
     setLoading(true);
@@ -231,182 +126,144 @@ export default function SurpriseMeScreen() {
     setSearchLoading(true);
     try {
       const res = await apiFetch('/api/smart/search', { method: 'POST', body: JSON.stringify({ query: query.trim(), location: 'New York' }) });
-      if (res.ok) { setSearchResults(await res.json()); setViewMode('search'); }
+      if (res.ok) setSearchResults(await res.json());
     } catch {} finally { setSearchLoading(false); }
   };
 
-  // Chat mode
-  if (viewMode === 'chat') {
-    return (
-      <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
-        <AIChatPanel location={chatLocation} onClose={() => setViewMode('surprise')} />
-      </SafeAreaView>
-    );
-  }
+  // Chat modal
+  if (chatOpen) return (
+    <SafeAreaView style={[ss.safe, { backgroundColor: tc.bg }]} edges={['top']}>
+      <AIChatPanel location="New York" onClose={() => setChatOpen(false)} />
+    </SafeAreaView>
+  );
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
-      {/* TOP NAV */}
-      <View style={[styles.navBar, { backgroundColor: colors.background }]}>
-        <View style={styles.navLogoRow}>
-          <Image source={require('../../assets/images/logo.png')} style={{ width: 40, height: 40 }} />
-          <Text style={styles.navLogoText}><Text style={{ color: PRIMARY }}>Food</Text><Text style={{ color: ACCENT }}>Quest</Text></Text>
-        </View>
-        <View style={styles.navRightRow}>
-          <TouchableOpacity style={[styles.chatToggle, { backgroundColor: viewMode === 'chat' ? PRIMARY : (isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5') }]} onPress={() => setViewMode('chat')}>
-            <MessageCircle size={18} color={viewMode === 'chat' ? '#FFF' : PRIMARY} />
-            <Text style={[styles.chatToggleText, { color: viewMode === 'chat' ? '#FFF' : PRIMARY }]}>Chat with AI</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.themeBtn} onPress={toggleTheme}>
-            {isDark ? <Sun size={22} color={ACCENT} strokeWidth={2} /> : <Moon size={22} color="#18181B" strokeWidth={2} />}
-          </TouchableOpacity>
-        </View>
-      </View>
-
+    <SafeAreaView style={[ss.safe, { backgroundColor: tc.bg }]} edges={['top']}>
       {/* HERO */}
-      <View style={styles.heroSection}>
-        <Image source={{ uri: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80' }} style={styles.heroImage} resizeMode="cover" />
-        <View style={styles.heroOverlay} />
-        <View style={styles.heroContent}>
-          <Text style={styles.heroTitle}>Surprise Me <Text style={{ color: PRIMARY }}>!</Text></Text>
-          <Text style={styles.heroSubtitle}>Tell us what you're craving — AI finds the best picks</Text>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+        <View style={ss.hero}>
+          <Image source={{ uri: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80' }} style={ss.heroImg} />
+          <LinearGradient colors={['transparent', 'rgba(0,0,0,0.65)']} style={ss.heroOverlay} />
+          <View style={ss.heroContent}>
+            <Text style={ss.heroTitle}>Surprise Me<Text style={{ color: C.primary }}>.</Text></Text>
+            <Text style={ss.heroSub}>Tell us what you're craving — AI finds the perfect match</Text>
 
-          <View style={styles.searchBar}>
-            <Search size={18} color="#A1A1AA" strokeWidth={2.5} />
-            <TextInput style={styles.searchInput} placeholder="e.g., vegan brunch, late-night ramen..." placeholderTextColor="#71717A" value={query} onChangeText={setQuery} onSubmitEditing={doSearch} returnKeyType="search" />
-            <TouchableOpacity style={styles.searchGoBtn} onPress={doSearch}>
-              <Search size={16} color="white" strokeWidth={2.5} />
-              <Text style={styles.searchGoBtnText}>Search</Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.promptsSection}>
-            <Text style={styles.tryLabel}>Try:</Text>
-            <View style={styles.promptsWrap}>
-              {PROMPTS.slice(0, 6).map(p => <TouchableOpacity key={p} style={styles.promptPill} onPress={() => setQuery(p)}><Text style={styles.promptPillText}>{p}</Text></TouchableOpacity>)}
+            <View style={ss.searchBar}>
+              <Camera size={18} color="#9CA3AF" />
+              <TextInput style={ss.searchInput} placeholder="tacos, cheap dinner, ramen..." placeholderTextColor="#71717A" value={query} onChangeText={setQuery} onSubmitEditing={doSearch} returnKeyType="search" />
+              <TouchableOpacity style={ss.askBtn} onPress={doSearch}>
+                <LinearGradient colors={C.gradient} style={ss.askBtnGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
+                  <Text style={ss.askBtnText}>Ask AI</Text>
+                </LinearGradient>
+              </TouchableOpacity>
             </View>
+
+            <View style={ss.chips}>
+              {PROMPTS.map(p => <TouchableOpacity key={p} style={ss.chip} onPress={() => { setQuery(p); }}><Text style={ss.chipText}>{p}</Text></TouchableOpacity>)}
+            </View>
+
+            <TouchableOpacity style={ss.moodBtn} onPress={() => router.push('/food-mood')}>
+              <Text style={ss.moodBtnText}>✨ What's Your Food Mood?</Text>
+            </TouchableOpacity>
           </View>
         </View>
-      </View>
 
-      {/* FILTER TABS */}
-      <View style={[styles.filterTabsRow, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-        {FILTER_TABS.map(tab => {
-          const isActive = activeTab === tab.key;
-          return (
-            <TouchableOpacity key={tab.key} style={styles.filterTab} onPress={() => setActiveTab(tab.key)}>
-              <tab.Icon size={16} color={isActive ? colors.text : colors.textMuted} strokeWidth={isActive ? 2.5 : 2} />
-              <Text style={[styles.filterTabText, { color: isActive ? colors.text : colors.textMuted }, isActive && styles.filterTabTextActive]}>{tab.label}</Text>
+        {/* Sticky Tab Bar */}
+        <View style={[ss.tabBar, { backgroundColor: tc.navBg, borderBottomColor: tc.border }]}>
+          {[{ key: 'dine-out', icon: '🍽', label: 'Dine Out' }, { key: 'order-in', icon: '📦', label: 'Order In' }, { key: 'prepare-it', icon: '🍳', label: 'Prepare It' }].map(tab => (
+            <TouchableOpacity key={tab.key} style={[ss.tab, activeTab === tab.key && ss.tabActive]} onPress={() => setActiveTab(tab.key)}>
+              <Text style={[ss.tabText, activeTab === tab.key && ss.tabTextActive]}>{tab.icon} {tab.label}</Text>
             </TouchableOpacity>
-          );
-        })}
-        <TouchableOpacity style={styles.newSurprisesBtn} onPress={() => { setViewMode('surprise'); fetchSurprise(); }}>
-          <RefreshCw size={14} color="#FFFFFF" strokeWidth={2.5} />
-          <Text style={styles.newSurprisesBtnText}>Refresh</Text>
-        </TouchableOpacity>
-      </View>
+          ))}
+          <TouchableOpacity style={ss.refreshBtn} onPress={() => { setSearchResults(null); fetchSurprise(); }}>
+            <RefreshCw size={14} color="#FFF" /><Text style={ss.refreshBtnText}>Refresh</Text>
+          </TouchableOpacity>
+        </View>
 
-      {/* CONTENT */}
-      {searchLoading ? (
-        <View style={styles.loadingWrap}><ActivityIndicator size="large" color={PRIMARY} /><Text style={[styles.loadingText, { color: colors.textMuted }]}>AI is searching...</Text></View>
-      ) : viewMode === 'search' && searchResults ? (
-        <FlatList data={searchResults.results || searchResults.restaurants || searchResults.dishes || []} keyExtractor={(item, i) => item.id || `result-${i}`}
-          contentContainerStyle={[styles.resultsList, { paddingBottom: 100 }]}
-          renderItem={({ item }) => <FoodCardV2 item={item} colors={colors} isDark={isDark} activeTab={activeTab} />}
-          ListEmptyComponent={<View style={styles.emptyWrap}><Text style={[styles.emptyText, { color: colors.textMuted }]}>No results found. Try a different query!</Text></View>}
-        />
-      ) : (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.surpriseContent, { paddingBottom: 100 }]}>
-          {loading ? (
-            <View style={styles.loadingWrap}><ActivityIndicator size="large" color={PRIMARY} /><Text style={[styles.loadingText, { color: colors.textMuted }]}>Cooking up surprises...</Text></View>
-          ) : (
-            Object.entries(sections).map(([sectionName, items]) => (
-              <View key={sectionName} style={styles.surpriseSection}>
-                <Text style={[styles.sectionTitle, { color: colors.text }]}>{sectionName}</Text>
-                <FlatList data={Array.isArray(items) ? items : []} horizontal showsHorizontalScrollIndicator={false}
-                  keyExtractor={(item, i) => `${sectionName}-${i}`} contentContainerStyle={styles.carousel}
-                  renderItem={({ item }) => <FoodCardV2 item={item} colors={colors} isDark={isDark} activeTab={activeTab} />}
-                />
-              </View>
-            ))
-          )}
-        </ScrollView>
-      )}
+        {/* Content */}
+        {searchLoading ? <View style={ss.loadWrap}><ActivityIndicator size="large" color={C.primary} /><Text style={[ss.loadText, { color: tc.textMuted }]}>AI is searching...</Text></View>
+         : searchResults ? (
+          <View style={{ padding: 16, gap: 16 }}>
+            {(searchResults.results || searchResults.restaurants || searchResults.dishes || []).map((item: any, i: number) => <FoodCardV2 key={i} item={item} tc={tc} isDark={isDark} activeTab={activeTab} />)}
+          </View>
+        ) : loading ? <View style={ss.loadWrap}><ActivityIndicator size="large" color={C.primary} /><Text style={[ss.loadText, { color: tc.textMuted }]}>Cooking up surprises...</Text></View>
+         : Object.entries(sections).map(([name, items]) => (
+          <View key={name} style={ss.surpriseSection}>
+            <Text style={[ss.surpriseSectionTitle, { color: tc.text }]}>{name}</Text>
+            <FlatList data={Array.isArray(items) ? items : []} horizontal showsHorizontalScrollIndicator={false}
+              keyExtractor={(_, i) => `${name}-${i}`} contentContainerStyle={{ paddingLeft: 16, gap: 12 }}
+              renderItem={({ item }) => <FoodCardV2 item={item} tc={tc} isDark={isDark} activeTab={activeTab} />}
+            />
+          </View>
+        ))}
+      </ScrollView>
+
+      {/* Mini Chat Bubble */}
+      <TouchableOpacity style={ss.chatBubble} onPress={() => setChatOpen(true)}>
+        <MessageCircle size={24} color="#FFF" />
+      </TouchableOpacity>
+
+      {/* FAB */}
+      <TouchableOpacity style={ss.fab} onPress={() => router.push('/(tabs)/create')}>
+        <LinearGradient colors={C.gradient} style={ss.fabGrad}><Plus size={24} color="#FFF" /></LinearGradient>
+      </TouchableOpacity>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const ss = StyleSheet.create({
   safe: { flex: 1 },
-  navBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10 },
-  navLogoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  navLogoText: { fontSize: 22, fontWeight: '800', letterSpacing: -0.5 },
-  navRightRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  chatToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
-  chatToggleText: { fontSize: 13, fontWeight: '700' },
-  themeBtn: { padding: 8, borderRadius: 20 },
-  heroSection: { position: 'relative', minHeight: 320 },
-  heroImage: { width: '100%', height: '100%', position: 'absolute' },
-  heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.55)' },
-  heroContent: { padding: 16, paddingTop: 12 },
-  heroTitle: { fontSize: 30, fontWeight: '800', color: '#FFFFFF', marginBottom: 4 },
-  heroSubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.8)', marginBottom: 16 },
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(50,50,50,0.9)', borderRadius: 28, paddingLeft: 16, paddingRight: 4, height: 50 },
-  searchInput: { flex: 1, fontSize: 14, color: '#FFFFFF', fontWeight: '500' },
-  searchGoBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: PRIMARY, borderRadius: 24, paddingHorizontal: 14, paddingVertical: 9 },
-  searchGoBtnText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
-  promptsSection: { marginTop: 14 },
-  tryLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 13, fontWeight: '600', marginBottom: 8 },
-  promptsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  promptPill: { paddingHorizontal: 12, paddingVertical: 7, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
-  promptPillText: { fontSize: 12, color: '#FFFFFF', fontWeight: '500' },
-  filterTabsRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1 },
-  filterTab: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 7 },
-  filterTabText: { fontSize: 13, fontWeight: '500' },
-  filterTabTextActive: { fontWeight: '700' },
-  newSurprisesBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 'auto', backgroundColor: PRIMARY, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7 },
-  newSurprisesBtnText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF' },
-  loadingWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 80 },
-  loadingText: { marginTop: 12, fontSize: 15, fontWeight: '500' },
-  surpriseContent: {},
+  hero: { position: 'relative', minHeight: 420 },
+  heroImg: { width: '100%', height: 420, position: 'absolute' },
+  heroOverlay: { ...StyleSheet.absoluteFillObject },
+  heroContent: { padding: 16, paddingTop: 20 },
+  heroTitle: { fontSize: 40, fontWeight: '800', color: '#FFF' },
+  heroSub: { fontSize: 15, color: 'rgba(255,255,255,0.8)', marginTop: 4, marginBottom: 16 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFF', borderRadius: 28, paddingLeft: 16, paddingRight: 4, height: 52 },
+  searchInput: { flex: 1, fontSize: 14, color: '#1a1a1a', fontWeight: '500' },
+  askBtn: { borderRadius: 24, overflow: 'hidden' },
+  askBtnGrad: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 24 },
+  askBtnText: { fontSize: 14, fontWeight: '700', color: '#FFF' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 14 },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' },
+  chipText: { fontSize: 12, color: '#FFF', fontWeight: '500' },
+  moodBtn: { alignSelf: 'center', marginTop: 16, backgroundColor: '#333', borderRadius: 24, paddingHorizontal: 20, paddingVertical: 12 },
+  moodBtnText: { color: '#FFF', fontSize: 14, fontWeight: '700' },
+  tabBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, gap: 6 },
+  tab: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20 },
+  tabActive: { backgroundColor: '#333' },
+  tabText: { fontSize: 13, color: '#6b7280', fontWeight: '500' },
+  tabTextActive: { color: '#FFF', fontWeight: '600' },
+  refreshBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 'auto', backgroundColor: '#333', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7 },
+  refreshBtnText: { fontSize: 12, fontWeight: '700', color: '#FFF' },
+  loadWrap: { alignItems: 'center', paddingVertical: 60 },
+  loadText: { marginTop: 12, fontSize: 15 },
   surpriseSection: { marginTop: 20 },
-  sectionTitle: { fontSize: 20, fontWeight: '800', paddingHorizontal: 16, marginBottom: 12 },
-  carousel: { paddingLeft: 16, paddingRight: 8, gap: 12 },
-  resultsList: { padding: 16, gap: 16 },
-  emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 12 },
-  emptyText: { fontSize: 15, textAlign: 'center' },
+  surpriseSectionTitle: { fontSize: 20, fontWeight: '800', paddingHorizontal: 16, marginBottom: 12 },
+  chatBubble: { position: 'absolute', bottom: 80, left: 16, width: 48, height: 48, borderRadius: 24, backgroundColor: '#333', alignItems: 'center', justifyContent: 'center', elevation: 5 },
+  fab: { position: 'absolute', bottom: 80, right: 16, borderRadius: 28, overflow: 'hidden', elevation: 5 },
+  fabGrad: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
 });
 
 const cs = StyleSheet.create({
-  card: { borderRadius: 20, overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 4 },
-  img: { width: '100%', height: 180, backgroundColor: '#E4E4E7' },
-  noPhotoBox: { width: '100%', height: 160, alignItems: 'center', justifyContent: 'center', gap: 6, padding: 16 },
+  card: { borderRadius: 16, overflow: 'hidden', borderWidth: 1 },
+  img: { width: '100%', height: 200 },
+  noPhoto: { width: '100%', height: 160, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 16 },
   noPhotoVenue: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
-  noPhotoLoc: { fontSize: 13 },
-  noPhotoNudge: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
-  noPhotoNudgeText: { fontSize: 13, color: '#FF6B35', fontWeight: '600' },
-  content: { padding: 14, gap: 8 },
-  dishName: { fontSize: 18, fontWeight: '800' },
-  restaurantName: { fontSize: 13 },
+  body: { padding: 14, gap: 8 },
+  dish: { fontSize: 18, fontWeight: '700' },
   tagsRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  tag: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 },
-  tagText: { fontSize: 11, fontWeight: '600', color: '#FF6B35' },
-  aiReason: { fontSize: 13, fontStyle: 'italic', lineHeight: 18 },
-  claimNudge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10 },
-  claimNudgeText: { fontSize: 13, fontWeight: '600' },
-  engagementBar: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 10, borderTopWidth: 1, borderBottomWidth: 1 },
+  tag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
+  tagText: { fontSize: 11, fontWeight: '600', color: C.primary },
+  nudge: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 10, borderRadius: 10 },
+  engBar: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 10, borderTopWidth: 1, borderBottomWidth: 1 },
   engBtn: { alignItems: 'center', minWidth: 50, gap: 2 },
-  engLabel: { fontSize: 10 },
-  googleG: { fontSize: 12, fontWeight: '700' },
-  notVibeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 6 },
-  notVibeText: { fontSize: 13, fontWeight: '500' },
-  notVibeNoted: { fontSize: 13, fontWeight: '600', color: '#22C55E' },
-  uploadHint: { fontSize: 12, textAlign: 'center' },
-  primaryCta: { backgroundColor: '#FF6B35', borderRadius: 12, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  claimedCta: { backgroundColor: '#22C55E' },
+  engLbl: { fontSize: 10 },
+  vibeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 6 },
+  primaryCta: { borderRadius: 12, overflow: 'hidden' },
+  ctaGrad: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 12 },
   ctaText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
-  secondaryCta: { borderRadius: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1 },
-  secondaryCtaText: { color: '#FF6B35', fontSize: 14, fontWeight: '600' },
+  secCta: { borderRadius: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1 },
   pillBar: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
   pill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16 },
   pillText: { fontSize: 13, fontWeight: '600' },

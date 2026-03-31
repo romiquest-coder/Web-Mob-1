@@ -8,7 +8,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../src/contexts/AuthContext';
 import { useTheme } from '../src/contexts/ThemeContext';
-import { COLORS, SPACING, RADIUS, FONT } from '../src/constants/theme';
+import { C, COLORS, SPACING, RADIUS, FONT } from '../src/constants/theme';
 
 export default function AuthScreen() {
   const router = useRouter();

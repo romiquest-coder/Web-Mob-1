@@ -1,79 +1,88 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Platform } from 'react-native';
-import { Home, User } from 'lucide-react-native';
-import Svg, { Path } from 'react-native-svg';
+import { Platform, View } from 'react-native';
+import { Sparkles, User } from 'lucide-react-native';
+import Svg, { Path, Rect, Circle } from 'react-native-svg';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { C } from '../../src/constants/theme';
 
-const PRIMARY = '#FF6B35';
-
-function SurpriseTabIcon({ focused }: { focused: boolean }) {
-  const { isDark } = useTheme();
-  const inactive = isDark ? 'rgba(255,255,255,0.5)' : '#A1A1AA';
-  const c = focused ? PRIMARY : inactive;
+/* Custom SVG Icons matching web app */
+function ChefHatIcon({ color, size = 24 }: { color: string; size?: number }) {
   return (
-    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M12 2L13.09 8.26L19 9L14 13.14L15.18 20L12 16.77L8.82 20L10 13.14L5 9L10.91 8.26L12 2Z"
-        stroke={c} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
-      />
-      <Path d="M19 2L19.5 4L21 4.5L19.5 5L19 7L18.5 5L17 4.5L18.5 4L19 2Z" fill={c} />
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M6 19h12" />
+      <Path d="M6 16h12v3H6z" />
+      <Path d="M6 16c-2 0-3.5-1.5-3.5-3.5S4 9 6 9c0-2.5 2.5-4.5 6-4.5s6 2 6 4.5c2 0 3.5 1.5 3.5 3.5S20 16 18 16" />
+    </Svg>
+  );
+}
+
+function FoodCardIcon({ color, size = 24 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <Rect x="3" y="3" width="18" height="18" rx="3" />
+      <Circle cx="12" cy="10" r="3" />
+      <Path d="M8 17c0-2.2 1.8-4 4-4s4 1.8 4 4" />
+      <Path d="M15 6h2" />
     </Svg>
   );
 }
 
 export default function TabLayout() {
-  const { colors, isDark } = useTheme();
-  const inactiveColor = isDark ? 'rgba(255,255,255,0.5)' : '#A1A1AA';
+  const { isDark } = useTheme();
+  const inactive = isDark ? '#666666' : '#9CA3AF';
+  const navBg = isDark ? '#1a1a1a' : '#FFFFFF';
+  const borderColor = isDark ? '#2a2a2a' : '#F3F4F6';
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: PRIMARY,
-        tabBarInactiveTintColor: inactiveColor,
+        tabBarActiveTintColor: C.primary,
+        tabBarInactiveTintColor: inactive,
         tabBarStyle: {
-          backgroundColor: colors.tabBar,
+          backgroundColor: navBg,
           borderTopWidth: 1,
-          borderTopColor: colors.tabBarBorder,
+          borderTopColor: borderColor,
           height: Platform.OS === 'ios' ? 88 : 64,
           paddingBottom: Platform.OS === 'ios' ? 28 : 8,
-          paddingTop: 8,
+          paddingTop: 6,
           position: 'absolute',
           bottom: 0, left: 0, right: 0,
           elevation: 0,
         },
-        sceneStyle: { backgroundColor: colors.background },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600', marginTop: 2, letterSpacing: 0.3 },
+        sceneStyle: { backgroundColor: isDark ? '#0f0f0f' : '#FAFAFA' },
+        tabBarLabelStyle: { fontSize: 10, fontWeight: '600', marginTop: 2 },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: 'Feed',
-          tabBarIcon: ({ focused }) => (
-            <Home size={24} color={focused ? PRIMARY : inactiveColor} strokeWidth={2} />
-          ),
+          tabBarIcon: ({ focused }) => <ChefHatIcon color={focused ? C.primary : inactive} size={24} />,
+        }}
+      />
+      <Tabs.Screen
+        name="create"
+        options={{
+          title: 'FoodCard',
+          tabBarIcon: ({ focused }) => <FoodCardIcon color={focused ? C.primary : inactive} size={24} />,
         }}
       />
       <Tabs.Screen
         name="surprise"
         options={{
-          title: 'Surprise Me',
-          tabBarIcon: ({ focused }) => <SurpriseTabIcon focused={focused} />,
+          title: 'Surprise',
+          tabBarIcon: ({ focused }) => <Sparkles size={24} color={focused ? C.primary : inactive} strokeWidth={focused ? 2 : 1.5} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
-          tabBarIcon: ({ focused }) => (
-            <User size={24} color={focused ? PRIMARY : inactiveColor} strokeWidth={2} />
-          ),
+          tabBarIcon: ({ focused }) => <User size={24} color={focused ? C.primary : inactive} strokeWidth={focused ? 2 : 1.5} />,
         }}
       />
-      {/* Hide FoodCard from tab bar but keep route accessible */}
-      <Tabs.Screen name="create" options={{ href: null }} />
     </Tabs>
   );
 }
