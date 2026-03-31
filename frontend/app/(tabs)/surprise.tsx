@@ -8,96 +8,13 @@ import { useTheme } from '../../src/contexts/ThemeContext';
 import { C, T, S, themeColors, FALLBACK_IMG, API_URL } from '../../src/constants/theme';
 import { LOGO_IMAGE } from '../../src/components/CustomIcons';
 import LoadingScreen from '../../src/components/ui/LoadingScreen';
+import RecommendationCard from '../../src/components/RecommendationCard';
 import { apiFetch } from '../../src/utils/api';
 import AIChatPanel from '../../src/components/AIChatPanel';
 
 const { width: W } = Dimensions.get('window');
-const CARD_W = W * 0.8;
 
 const PROMPTS = ['best brunch near me', 'healthy dinner under $30', 'easy pasta tonight', 'romantic date night', 'comfort food', 'quick lunch', 'vegan street food', 'late-night ramen'];
-
-/* ── FoodCard V2 ── */
-function FoodCardV2({ item, tc, isDark, activeTab }: any) {
-  const [notVibe, setNotVibe] = useState(false);
-  const [claimed, setClaimed] = useState(false);
-  const [claimMsg, setClaimMsg] = useState('');
-  const [claimLoading, setClaimLoading] = useState(false);
-  const hasPhoto = !!(item.image && !item.image.includes('unsplash'));
-  const dishName = item.name || item.dish_name || item.title || 'Dish';
-  const restaurant = item.restaurant || item.venue_name || '';
-  const location = (item.location || '').split(',')[0];
-  const reason = item.whyItFits || item.description || item.why_this || '';
-  const tags = item.tags || [];
-  const isCook = activeTab === 'prepare-it';
-
-  const handleNotVibe = async () => {
-    if (notVibe) return;
-    try {
-      await apiFetch('/api/preferences/not-my-vibe', { method: 'POST', body: JSON.stringify({ item_name: dishName, cuisine: item.cuisine || '', category: activeTab.replace('-', '_'), reason: 'not_interested', source: 'surprise_me' }) });
-      setNotVibe(true);
-    } catch {}
-  };
-
-  const handleClaim = async () => {
-    if (claimed || claimLoading) return;
-    setClaimLoading(true);
-    try {
-      const res = await apiFetch('/api/claims', { method: 'POST', body: JSON.stringify({ dish_name: dishName, venue_name: restaurant, cuisine: item.cuisine || '', mode: activeTab.replace('-', '_'), has_photo: hasPhoto }) });
-      if (res.ok) { const d = await res.json(); setClaimed(true); setClaimMsg(d.message || `+${d.points_awarded} pts`); }
-      else { const e = await res.json().catch(() => ({})); Alert.alert('Claim', e.detail || 'Could not claim'); }
-    } catch {} finally { setClaimLoading(false); }
-  };
-
-  return (
-    <View style={[cs.card, { width: CARD_W, backgroundColor: tc.card, borderColor: tc.borderSubtle }]}>
-      {hasPhoto ? <Image source={{ uri: item.image }} style={cs.img} /> : (
-        <View style={[cs.noPhoto, { backgroundColor: isDark ? '#1E1E2E' : '#F4F4F5' }]}>
-          <MapPin size={28} color={tc.textMuted} />
-          <Text style={[cs.noPhotoVenue, { color: tc.text }]}>{restaurant || 'Unknown'}</Text>
-          {location ? <Text style={{ color: tc.textMuted, fontSize: 13 }}>{location}</Text> : null}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
-            <Camera size={14} color={C.primary} /><Text style={{ color: C.primary, fontSize: 13, fontWeight: '600' }}>No pic yet — snap yours!</Text>
-          </View>
-        </View>
-      )}
-      <View style={cs.body}>
-        <Text style={[cs.dish, { color: tc.text }]} numberOfLines={1}>{dishName}</Text>
-        {(restaurant || location) && <Text style={{ color: tc.textMuted, fontSize: 13 }} numberOfLines={1}>{restaurant}{restaurant && location ? ' · ' : ''}{location}</Text>}
-        {tags.length > 0 && <View style={cs.tagsRow}>{tags.slice(0, 3).map((t: string, i: number) => <View key={i} style={[cs.tag, { backgroundColor: isDark ? 'rgba(255,107,53,0.1)' : '#FFF7ED' }]}><Text style={cs.tagText}>{t}</Text></View>)}</View>}
-        {reason ? <Text style={{ color: tc.textSec, fontSize: 13, fontStyle: 'italic' }} numberOfLines={2}>"{reason}"</Text> : null}
-        {!hasPhoto && <View style={[cs.nudge, { backgroundColor: isDark ? 'rgba(255,107,53,0.08)' : '#FFF7ED' }]}><Award size={14} color={C.primary} /><Text style={{ color: C.primary, fontSize: 13, fontWeight: '600' }}>Be the first to claim this spot!</Text></View>}
-
-        {/* Engagement */}
-        <View style={[cs.engBar, { borderTopColor: tc.border, borderBottomColor: tc.border }]}>
-          <TouchableOpacity style={cs.engBtn}><Bookmark size={18} color={tc.text} /><Text style={[cs.engLbl, { color: tc.textMuted }]}>FoodList</Text></TouchableOpacity>
-          <TouchableOpacity style={cs.engBtn}><Image source={LOGO_IMAGE} style={{ width: 18, height: 18 }} resizeMode="contain" /><Text style={[cs.engLbl, { color: tc.textMuted }]}>FoodCard</Text></TouchableOpacity>
-          <TouchableOpacity style={cs.engBtn}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}><Star size={14} color="#FBBF24" fill="#FBBF24" /><Text style={[{ fontSize: 12, fontWeight: '700' }, { color: tc.text }]}>G</Text></View><Text style={[cs.engLbl, { color: tc.textMuted }]}>Reviews</Text></TouchableOpacity>
-          <TouchableOpacity style={cs.engBtn}><Share2 size={18} color={tc.text} /><Text style={[cs.engLbl, { color: tc.textMuted }]}>Share</Text></TouchableOpacity>
-        </View>
-
-        {/* Not My Vibe */}
-        <TouchableOpacity style={cs.vibeBtn} onPress={handleNotVibe} disabled={notVibe}>
-          {notVibe ? <><Check size={14} color={C.success} /><Text style={{ color: C.success, fontSize: 13, fontWeight: '600' }}>Noted! We'll improve your picks</Text></>
-            : <><ThumbsDown size={14} color={tc.textMuted} /><Text style={{ color: tc.textMuted, fontSize: 13 }}>Not My Vibe</Text></>}
-        </TouchableOpacity>
-
-        {/* CTAs */}
-        <TouchableOpacity style={[cs.primaryCta, claimed && { backgroundColor: C.success }]} onPress={handleClaim} disabled={claimed || claimLoading}>
-          <LinearGradient colors={claimed ? [C.success, C.success] : C.gradient} style={cs.ctaGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
-            {claimLoading ? <ActivityIndicator size="small" color="#FFF" /> : claimed ? <><Award size={18} color="#FFF" /><Text style={cs.ctaText}>{claimMsg}</Text></> : <Text style={cs.ctaText}>{hasPhoto ? 'Repost & Claim' : 'Upload & Claim'}</Text>}
-          </LinearGradient>
-        </TouchableOpacity>
-        <TouchableOpacity style={[cs.secCta, { borderColor: tc.border }]}>
-          <ExternalLink size={16} color={C.primary} /><Text style={{ color: C.primary, fontSize: 14, fontWeight: '600' }}>View on Google</Text>
-        </TouchableOpacity>
-        <View style={cs.pillBar}>
-          {isCook ? ['Recipe', 'Video', 'Ingredients'].map(l => <TouchableOpacity key={l} style={[cs.pill, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]}><Text style={[cs.pillText, { color: tc.text }]}>{l}</Text></TouchableOpacity>)
-            : ['Directions', 'Save Venue'].map(l => <TouchableOpacity key={l} style={[cs.pill, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]}><Text style={[cs.pillText, { color: tc.text }]}>{l}</Text></TouchableOpacity>)}
-        </View>
-      </View>
-    </View>
-  );
-}
 
 export default function SurpriseMeScreen() {
   const router = useRouter();
@@ -222,7 +139,9 @@ export default function SurpriseMeScreen() {
         {searchLoading ? <LoadingScreen message="AI is searching..." dark={isDark} />
          : searchResults ? (
           <View style={{ padding: 16, gap: 16 }}>
-            {(searchResults.results || searchResults.restaurants || searchResults.dishes || []).map((item: any, i: number) => <FoodCardV2 key={i} item={item} tc={tc} isDark={isDark} activeTab={activeTab} />)}
+            {(searchResults.results || searchResults.restaurants || searchResults.dishes || []).map((item: any, i: number) => (
+              <RecommendationCard key={i} dish={item} mode={activeTab} />
+            ))}
           </View>
         ) : loading ? <LoadingScreen message="Cooking up surprises..." dark={isDark} />
          : Object.entries(sections).map(([name, sectionData]) => {
@@ -231,10 +150,11 @@ export default function SurpriseMeScreen() {
           return (
           <View key={name} style={ss.surpriseSection}>
             <Text style={[ss.surpriseSectionTitle, { color: tc.text }]}>{name.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</Text>
-            <FlatList data={items} horizontal showsHorizontalScrollIndicator={false}
-              keyExtractor={(_, i) => `${name}-${i}`} contentContainerStyle={{ paddingLeft: 16, gap: 12 }}
-              renderItem={({ item }) => <FoodCardV2 item={item} tc={tc} isDark={isDark} activeTab={activeTab} />}
-            />
+            <View style={{ paddingHorizontal: 16, gap: 16 }}>
+              {items.map((item: any, i: number) => (
+                <RecommendationCard key={`${name}-${i}`} dish={item} mode={activeTab} />
+              ))}
+            </View>
           </View>
           );
         })}
@@ -285,28 +205,4 @@ const ss = StyleSheet.create({
   chatBubble: { position: 'absolute', bottom: 80, left: 16, width: 48, height: 48, borderRadius: 24, backgroundColor: '#333', alignItems: 'center', justifyContent: 'center', elevation: 5 },
   fab: { position: 'absolute', bottom: 80, right: 16, borderRadius: 28, overflow: 'hidden', elevation: 5 },
   fabGrad: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-});
-
-const cs = StyleSheet.create({
-  card: { borderRadius: 16, overflow: 'hidden', borderWidth: 1 },
-  img: { width: '100%', height: 200 },
-  noPhoto: { width: '100%', height: 160, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 16 },
-  noPhotoVenue: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
-  body: { padding: 14, gap: 8 },
-  dish: { fontSize: 18, fontWeight: '700' },
-  tagsRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  tag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
-  tagText: { fontSize: 11, fontWeight: '600', color: C.primary },
-  nudge: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 10, borderRadius: 10 },
-  engBar: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 10, borderTopWidth: 1, borderBottomWidth: 1 },
-  engBtn: { alignItems: 'center', minWidth: 50, gap: 2 },
-  engLbl: { fontSize: 10 },
-  vibeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 6 },
-  primaryCta: { borderRadius: 12, overflow: 'hidden' },
-  ctaGrad: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 12 },
-  ctaText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
-  secCta: { borderRadius: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1 },
-  pillBar: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
-  pill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16 },
-  pillText: { fontSize: 13, fontWeight: '600' },
 });
