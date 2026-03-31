@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet, Dimensions, Linking } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Heart, Star, MapPin, Clock, Camera, Share2, Layers, ExternalLink } from 'lucide-react-native';
+import { Heart, Star, MapPin, Clock, Share2, Layers, ExternalLink } from 'lucide-react-native';
 import { COLORS, FONT, RADIUS, FALLBACK_IMG } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { LOGO_IMAGE } from '../CustomIcons';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 
@@ -143,7 +144,7 @@ export default function RecommendationCard({ item, onPress, onSave, compact, sho
             <Text style={[styles.iconLabel, { color: colors.textMuted }]}>FoodList</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconBtn}>
-            <Camera size={20} color={colors.text} />
+            <Image source={LOGO_IMAGE} style={{ width: 22, height: 22 }} resizeMode="contain" />
             <Text style={[styles.iconCount, { color: colors.text }]}>{item.foodcardCount || 64}</Text>
             <Text style={[styles.iconLabel, { color: colors.textMuted }]}>FoodCard</Text>
           </TouchableOpacity>

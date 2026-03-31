@@ -125,7 +125,7 @@ export default function AuthScreen() {
 
           {/* Logo */}
           <View style={styles.logoBox}>
-            <Image source={require('../assets/images/logo.png')} style={styles.logoImage} />
+            <Image source={require('../assets/images/foodquest-logo.png')} style={styles.logoImage} />
             <Text style={styles.logoText}>
               <Text style={{ color: colors.text }}>Food</Text>
               <Text style={{ color: COLORS.primary }}>Quest</Text>

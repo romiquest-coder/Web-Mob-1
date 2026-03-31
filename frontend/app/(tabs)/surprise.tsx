@@ -6,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { C, T, S, themeColors, FALLBACK_IMG, API_URL } from '../../src/constants/theme';
+import { LOGO_IMAGE } from '../../src/components/CustomIcons';
 import LoadingScreen from '../../src/components/ui/LoadingScreen';
 import { apiFetch } from '../../src/utils/api';
 import AIChatPanel from '../../src/components/AIChatPanel';
@@ -69,7 +70,7 @@ function FoodCardV2({ item, tc, isDark, activeTab }: any) {
         {/* Engagement */}
         <View style={[cs.engBar, { borderTopColor: tc.border, borderBottomColor: tc.border }]}>
           <TouchableOpacity style={cs.engBtn}><Bookmark size={18} color={tc.text} /><Text style={[cs.engLbl, { color: tc.textMuted }]}>FoodList</Text></TouchableOpacity>
-          <TouchableOpacity style={cs.engBtn}><Camera size={18} color={tc.text} /><Text style={[cs.engLbl, { color: tc.textMuted }]}>FoodCard</Text></TouchableOpacity>
+          <TouchableOpacity style={cs.engBtn}><Image source={LOGO_IMAGE} style={{ width: 18, height: 18 }} resizeMode="contain" /><Text style={[cs.engLbl, { color: tc.textMuted }]}>FoodCard</Text></TouchableOpacity>
           <TouchableOpacity style={cs.engBtn}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}><Star size={14} color="#FBBF24" fill="#FBBF24" /><Text style={[{ fontSize: 12, fontWeight: '700' }, { color: tc.text }]}>G</Text></View><Text style={[cs.engLbl, { color: tc.textMuted }]}>Reviews</Text></TouchableOpacity>
           <TouchableOpacity style={cs.engBtn}><Share2 size={18} color={tc.text} /><Text style={[cs.engLbl, { color: tc.textMuted }]}>Share</Text></TouchableOpacity>
         </View>

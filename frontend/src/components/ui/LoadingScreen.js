@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  View, Text, StyleSheet, Animated, Easing, Dimensions,
+  View, Text, StyleSheet, Animated, Easing, Dimensions, Image,
 } from 'react-native';
-import { Sparkles } from 'lucide-react-native';
 import { CARD_COLORS as CC } from '../../constants/colors';
+import { LOGO_IMAGE } from '../CustomIcons';
 
 const { width: W } = Dimensions.get('window');
 
@@ -100,7 +100,7 @@ export default function LoadingScreen({ message, dark = false }) {
         {/* Inner pulsing icon */}
         <Animated.View style={[s.iconWrap, { transform: [{ scale: pulse }] }]}> 
           <View style={s.iconCircle}>
-            <Sparkles size={28} color="#FFF" />
+            <Image source={LOGO_IMAGE} style={s.logoImage} resizeMode="contain" />
           </View>
         </Animated.View>
       </View>
@@ -145,11 +145,15 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   iconCircle: {
-    width: 60, height: 60, borderRadius: 30,
-    backgroundColor: CC.primary,
+    width: 64, height: 64, borderRadius: 32,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center', justifyContent: 'center',
     shadowColor: CC.primary, shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.4, shadowRadius: 20, elevation: 8,
+    overflow: 'hidden',
+  },
+  logoImage: {
+    width: 56, height: 56,
   },
   brand: {
     fontSize: 22, fontWeight: '800', letterSpacing: -0.5,
