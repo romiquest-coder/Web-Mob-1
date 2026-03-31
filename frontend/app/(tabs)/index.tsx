@@ -194,16 +194,29 @@ export default function FeedScreen() {
 
           {/* Hero Text Content */}
           <View style={st.heroContent}>
-            <View style={st.heroAccent} />
-            <View style={st.heroTextBlock}>
-              <Text style={st.heroLine1}>Find Your Table</Text>
-              <Text style={st.heroLine2}>in Sydney</Text>
+            <View style={st.heroTextRow}>
+              <View style={st.heroAccent} />
+              <View style={st.heroTextBlock}>
+                <Text style={st.heroLine1}>Find Your Table</Text>
+                <Text style={st.heroLine2}>in Sydney</Text>
+              </View>
             </View>
-            <TouchableOpacity style={st.surpriseRow} onPress={() => router.push('/surprise')} activeOpacity={0.7}>
-              <Dice5 size={16} color="rgba(255,255,255,0.85)" />
-              <Text style={st.surpriseText}>
-                Surprise Me — <Text style={{ color: C.secondary }}>Let AI Suggest</Text>
-              </Text>
+            <TouchableOpacity onPress={() => router.push('/surprise')} activeOpacity={0.8}>
+              <LinearGradient
+                colors={['rgba(255,107,53,0.18)', 'rgba(139,92,246,0.18)']}
+                start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+                style={st.aiBox}
+              >
+                <View style={st.aiBoxInner}>
+                  <View style={st.aiIconWrap}>
+                    <Dice5 size={18} color={C.secondary} />
+                  </View>
+                  <Text style={st.aiBoxText}>
+                    Surprise Me — <Text style={st.aiBoxHighlight}>Let AI Suggest</Text>
+                  </Text>
+                  <Sparkles size={14} color={C.secondary} style={{ opacity: 0.7 }} />
+                </View>
+              </LinearGradient>
             </TouchableOpacity>
           </View>
 
@@ -346,8 +359,9 @@ const st = StyleSheet.create({
   hero: { position: 'relative', minHeight: 420 },
   heroImg: { width: '100%', height: 420, position: 'absolute', top: 0, left: 0 },
   heroContent: { paddingHorizontal: 22, paddingTop: 32, flexDirection: 'column' },
-  heroAccent: { width: 4, height: 56, backgroundColor: C.primary, borderRadius: 2, marginBottom: 14 },
-  heroTextBlock: { marginBottom: 16 },
+  heroTextRow: { flexDirection: 'row', alignItems: 'stretch', marginBottom: 18 },
+  heroAccent: { width: 5, backgroundColor: C.primary, borderRadius: 3, marginRight: 14 },
+  heroTextBlock: { flex: 1 },
   heroLine1: {
     fontSize: 34, fontWeight: '800', color: '#FFFFFF', lineHeight: 40,
     letterSpacing: -0.5,
@@ -356,11 +370,25 @@ const st = StyleSheet.create({
     fontSize: 34, fontWeight: '800', color: C.secondary, lineHeight: 40,
     letterSpacing: -0.5,
   },
-  surpriseRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
+  aiBox: {
+    borderRadius: 14, borderWidth: 1,
+    borderColor: 'rgba(255,107,53,0.35)',
+    overflow: 'hidden',
   },
-  surpriseText: {
-    fontSize: 15, fontWeight: '600', color: 'rgba(255,255,255,0.85)',
+  aiBoxInner: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    paddingVertical: 12, paddingHorizontal: 16,
+  },
+  aiIconWrap: {
+    width: 32, height: 32, borderRadius: 10,
+    backgroundColor: 'rgba(255,107,53,0.2)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  aiBoxText: {
+    flex: 1, fontSize: 15, fontWeight: '700', color: '#FFFFFF',
+  },
+  aiBoxHighlight: {
+    color: C.secondary, fontWeight: '700',
   },
 
   /* ── Search / Filter Panel ── */
