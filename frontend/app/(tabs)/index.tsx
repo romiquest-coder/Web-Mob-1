@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, ActivityIndicator, Dimensions, TextInput, FlatList } from 'react-native';
+import {
+  View, Text, StyleSheet, TouchableOpacity, ScrollView, Image,
+  ActivityIndicator, Dimensions, FlatList, Modal,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MapPin, Sparkles, ChevronDown, Sun, Moon, Bell } from 'lucide-react-native';
+import { MapPin, ChevronDown, Home, Sparkles, Lock, Dice5 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../src/contexts/ThemeContext';
@@ -11,55 +14,140 @@ import { C, T, S, themeColors, FALLBACK_IMG, API_URL } from '../../src/constants
 
 const { width: W } = Dimensions.get('window');
 
-const HERO_IMAGES = [
-  'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80',
-  'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=80',
-  'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=1200&q=80',
+const HERO_IMG = 'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=1200&q=80';
+
+const VIBE_OPTIONS = [
+  { value: '', label: 'Any Vibe' },
+  { value: 'romantic', label: 'Romantic' },
+  { value: 'casual', label: 'Casual' },
+  { value: 'family', label: 'Family' },
+  { value: 'trendy', label: 'Trendy' },
+  { value: 'cozy', label: 'Cozy' },
+];
+
+const CUISINE_OPTIONS = [
+  { value: '', label: 'Any Cuisine' },
+  { value: 'italian', label: 'Italian' },
+  { value: 'japanese', label: 'Japanese' },
+  { value: 'mexican', label: 'Mexican' },
+  { value: 'indian', label: 'Indian' },
+  { value: 'chinese', label: 'Chinese' },
+  { value: 'thai', label: 'Thai' },
+  { value: 'mediterranean', label: 'Mediterranean' },
+];
+
+const DIET_OPTIONS = [
+  { value: '', label: 'Any Diet' },
+  { value: 'vegetarian', label: 'Vegetarian' },
+  { value: 'vegan', label: 'Vegan' },
+  { value: 'gluten-free', label: 'Gluten Free' },
+  { value: 'keto', label: 'Keto' },
+  { value: 'halal', label: 'Halal' },
+];
+
+const MODE_OPTIONS = [
+  { value: 'order-in', label: 'Order In' },
+  { value: 'dine-out', label: 'Dine Out' },
+  { value: 'prepare-it', label: 'Prepare It' },
 ];
 
 const HIDDEN_GEMS = [
-  { name: 'Vegan Gems', gradient: ['#F472B6', '#FF6B35'] },
-  { name: 'Late-Night Spots', gradient: ['#8B5CF6', '#3B82F6'] },
-  { name: 'Hole-in-the-Wall', gradient: ['#10B981', '#06B6D4'] },
-  { name: 'Dessert Havens', gradient: ['#F59E0B', '#EF4444'] },
-  { name: 'Brunch Spots', gradient: ['#F4C430', '#FF6B35'] },
+  { name: 'Vegan Gems', gradient: ['#F472B6', '#FF6B35'] as [string, string] },
+  { name: 'Late-Night Spots', gradient: ['#8B5CF6', '#3B82F6'] as [string, string] },
+  { name: 'Hole-in-the-Wall', gradient: ['#10B981', '#06B6D4'] as [string, string] },
+  { name: 'Dessert Havens', gradient: ['#F59E0B', '#EF4444'] as [string, string] },
+  { name: 'Brunch Spots', gradient: ['#F4C430', '#FF6B35'] as [string, string] },
 ];
 
+/* ── Inline Dropdown ── */
+function InlineDropdown({ label, options, value, onSelect }: {
+  label: string; options: { value: string; label: string }[];
+  value: string; onSelect: (v: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const selected = options.find(o => o.value === value);
+  return (
+    <>
+      <TouchableOpacity style={st.ddTrigger} onPress={() => setOpen(true)} activeOpacity={0.7}>
+        <Text style={st.ddTriggerText}>{selected?.label || label}</Text>
+        <ChevronDown size={13} color="rgba(255,255,255,0.7)" />
+      </TouchableOpacity>
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent>
+        <TouchableOpacity style={st.ddOverlay} activeOpacity={1} onPress={() => setOpen(false)}>
+          <View style={st.ddMenu}>
+            <Text style={st.ddMenuTitle}>{label}</Text>
+            {options.map(opt => {
+              const active = value === opt.value;
+              return (
+                <TouchableOpacity key={opt.value} style={[st.ddItem, active && st.ddItemActive]}
+                  onPress={() => { onSelect(opt.value); setOpen(false); }}>
+                  <Text style={[st.ddItemText, active && st.ddItemTextActive]}>{opt.label}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    </>
+  );
+}
+
+/* ── Post Card ── */
 function PostCard({ item, tc }: { item: any; tc: any }) {
   const img = item.image_url || item.image || FALLBACK_IMG;
   return (
-    <View style={[s.postCard, { backgroundColor: tc.card }]}>
-      <Image source={{ uri: img }} style={s.postImg} />
-      <View style={s.postBody}>
-        <Text style={[s.postTitle, { color: tc.text }]} numberOfLines={1}>{item.caption || item.dish_name || 'Food Post'}</Text>
-        <Text style={[s.postSub, { color: tc.textMuted }]} numberOfLines={1}>{item.location || item.restaurant || ''}</Text>
+    <View style={[st.postCard, { backgroundColor: tc.card }]}>
+      <Image source={{ uri: img }} style={st.postImg} />
+      <View style={st.postBody}>
+        <Text style={[st.postTitle, { color: tc.text }]} numberOfLines={1}>
+          {item.caption || item.dish_name || 'Food Post'}
+        </Text>
+        <Text style={[st.postSub, { color: tc.textMuted }]} numberOfLines={1}>
+          {item.location || item.restaurant || ''}
+        </Text>
       </View>
     </View>
   );
 }
 
+/* ── Quest Card ── */
 function QuestCard({ quest, tc }: { quest: any; tc: any }) {
   return (
-    <View style={s.questCard}>
-      <View style={[s.questBadge, { backgroundColor: quest.type === 'quest' ? C.error : quest.type === 'ai_pick' ? C.primary : C.success }]}>
-        <Text style={s.questBadgeText}>{quest.type === 'quest' ? 'Quest' : quest.type === 'ai_pick' ? 'AI Pick' : 'Challenge'}</Text>
+    <View style={st.questCard}>
+      <View style={[st.questBadge, {
+        backgroundColor: quest.type === 'quest' ? C.error : quest.type === 'ai_pick' ? C.primary : C.success,
+      }]}>
+        <Text style={st.questBadgeText}>
+          {quest.type === 'quest' ? 'Quest' : quest.type === 'ai_pick' ? 'AI Pick' : 'Challenge'}
+        </Text>
       </View>
-      <Text style={s.questTitle} numberOfLines={2}>{quest.title || quest.question || 'Daily Quest'}</Text>
-      <Text style={s.questDesc} numberOfLines={2}>{quest.description || ''}</Text>
-      <View style={s.questActions}>
-        <TouchableOpacity style={s.questCta}><Sparkles size={14} color="#FFF" /><Text style={s.questCtaText}>Verify & Repost</Text></TouchableOpacity>
+      <Text style={st.questTitle} numberOfLines={2}>{quest.title || quest.question || 'Daily Quest'}</Text>
+      <Text style={st.questDesc} numberOfLines={2}>{quest.description || ''}</Text>
+      <View style={st.questActions}>
+        <TouchableOpacity style={st.questCta}>
+          <Sparkles size={14} color="#FFF" />
+          <Text style={st.questCtaText}>Verify & Repost</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
 }
 
+/* ════════════════════════════════════════ */
+/*           MAIN FEED SCREEN              */
+/* ════════════════════════════════════════ */
 export default function FeedScreen() {
   const router = useRouter();
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark } = useTheme();
   const { user } = useAuth();
   const tc = themeColors(isDark);
-  const [city, setCity] = useState('New York');
-  const [mode, setMode] = useState('dine-out');
+
+  const [city, setCity] = useState('Sydney, Australia');
+  const [mode, setMode] = useState('order-in');
+  const [vibe, setVibe] = useState('');
+  const [cuisine, setCuisine] = useState('');
+  const [diet, setDiet] = useState('');
+
   const [feed, setFeed] = useState<any[]>([]);
   const [quests, setQuests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,106 +156,172 @@ export default function FeedScreen() {
     setLoading(true);
     try {
       const [feedRes, questRes] = await Promise.all([
-        apiFetch('/api/home/foodie-feed', { method: 'POST', body: JSON.stringify({ location: city }) }),
+        apiFetch('/api/home/foodie-feed', {
+          method: 'POST',
+          body: JSON.stringify({ location: city }),
+        }),
         fetch(`${API_URL}/api/quests/daily?city=${encodeURIComponent(city)}`),
       ]);
-      if (feedRes.ok) { const d = await feedRes.json(); setFeed(d.posts || d.feed || []); }
-      if (questRes.ok) { const d = await questRes.json(); setQuests(d.quests || []); }
-    } catch {} finally { setLoading(false); }
+      if (feedRes.ok) {
+        const d = await feedRes.json();
+        setFeed(d.posts || d.feed || []);
+      }
+      if (questRes.ok) {
+        const d = await questRes.json();
+        setQuests(d.quests || []);
+      }
+    } catch {
+      /* silent */
+    } finally {
+      setLoading(false);
+    }
   }, [city]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
   return (
-    <SafeAreaView style={[s.safe, { backgroundColor: tc.bg }]} edges={['top']}>
+    <SafeAreaView style={[st.safe, { backgroundColor: tc.bg }]} edges={['top']}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
-        {/* HERO */}
-        <View style={s.hero}>
-          <Image source={{ uri: HERO_IMAGES[0] }} style={s.heroImg} />
-          <LinearGradient colors={['transparent', 'rgba(0,0,0,0.7)']} style={s.heroOverlay} />
-          <View style={s.heroContent}>
-            <View style={s.heroAccent} />
-            <Text style={s.heroTitle}>Find Your Table{' '}<Text style={{ color: C.secondary }}>in {city}</Text></Text>
-            <Text style={s.heroSub}>Discover great food people love. Build your food journey.</Text>
-            <TouchableOpacity onPress={() => router.push('/surprise')}>
-              <Text style={s.heroLink}><Text style={{ color: C.secondary }}>✨ Surprise Me — Let AI Suggest</Text></Text>
+
+        {/* ═══ HERO SECTION ═══ */}
+        <View style={st.hero}>
+          <Image source={{ uri: HERO_IMG }} style={st.heroImg} resizeMode="cover" />
+          <LinearGradient
+            colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.65)', 'rgba(0,0,0,0.85)']}
+            locations={[0, 0.55, 1]}
+            style={StyleSheet.absoluteFillObject}
+          />
+
+          {/* Hero Text Content */}
+          <View style={st.heroContent}>
+            <View style={st.heroAccent} />
+            <View style={st.heroTextBlock}>
+              <Text style={st.heroLine1}>Order Delivered</Text>
+              <Text style={st.heroLine2}>to your door</Text>
+            </View>
+            <TouchableOpacity style={st.surpriseRow} onPress={() => router.push('/surprise')} activeOpacity={0.7}>
+              <Dice5 size={16} color="rgba(255,255,255,0.85)" />
+              <Text style={st.surpriseText}>
+                Surprise Me — <Text style={{ color: C.secondary }}>Let AI Suggest</Text>
+              </Text>
             </TouchableOpacity>
           </View>
 
-          {/* Comfort Mode Picker */}
-          <View style={s.comfortCard}>
-            <View style={s.comfortRow}>
-              <TouchableOpacity style={[s.modeBtn, mode === 'dine-out' && s.modeBtnActive]}>
-                <Text style={[s.modeBtnText, mode === 'dine-out' && s.modeBtnTextActive]}>🍽 Dine Out</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[s.modeBtn, mode === 'order-in' && s.modeBtnActive]} onPress={() => setMode('order-in')}>
-                <Text style={[s.modeBtnText, mode === 'order-in' && s.modeBtnTextActive]}>📦 Order In</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[s.modeBtn, mode === 'prepare-it' && s.modeBtnActive]} onPress={() => setMode('prepare-it')}>
-                <Text style={[s.modeBtnText, mode === 'prepare-it' && s.modeBtnTextActive]}>🍳 Prepare It</Text>
-              </TouchableOpacity>
+          {/* ═══ SEARCH / FILTER PANEL ═══ */}
+          <View style={st.searchPanel}>
+            {/* Row 1: Mode + Location */}
+            <View style={st.panelRow1}>
+              <View style={st.modeLocationRow}>
+                <Home size={15} color="rgba(255,255,255,0.7)" />
+                <InlineDropdown
+                  label="Mode"
+                  options={MODE_OPTIONS}
+                  value={mode}
+                  onSelect={setMode}
+                />
+                <View style={st.panelDivider} />
+                <MapPin size={15} color={C.primary} />
+                <Text style={st.locationText} numberOfLines={1}>{city}</Text>
+              </View>
             </View>
-            <View style={s.comfortRow2}>
-              <TouchableOpacity style={s.locationBtn}><MapPin size={14} color={C.primary} /><Text style={s.locationBtnText}>📍 {city}</Text></TouchableOpacity>
-              <View style={{ flex: 1 }} />
-              <TouchableOpacity style={s.discoverBtn} onPress={() => router.push('/recommendations')}>
-                <LinearGradient colors={C.gradient} style={s.gradientBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
-                  <Text style={s.gradientBtnText}>Discover</Text>
+
+            {/* Row 2: Refine filters */}
+            <View style={st.panelRow2}>
+              <View style={st.refineRow}>
+                <Text style={st.refineLabel}>Refine</Text>
+                <InlineDropdown label="Vibe" options={VIBE_OPTIONS} value={vibe} onSelect={setVibe} />
+                <InlineDropdown label="Cuisine" options={CUISINE_OPTIONS} value={cuisine} onSelect={setCuisine} />
+                <InlineDropdown label="Diet" options={DIET_OPTIONS} value={diet} onSelect={setDiet} />
+              </View>
+            </View>
+
+            {/* Row 3: Action buttons */}
+            <View style={st.panelRow3}>
+              <TouchableOpacity style={st.promoteBtn} activeOpacity={0.7}>
+                <Lock size={13} color={C.secondary} />
+                <Text style={st.promoteBtnText}>Promote</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={st.discoverBtnWrap} onPress={() => router.push('/recommendations')} activeOpacity={0.8}>
+                <LinearGradient colors={C.gradient} style={st.discoverBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
+                  <Sparkles size={14} color="#FFF" />
+                  <Text style={st.discoverBtnText}>Discover</Text>
                 </LinearGradient>
               </TouchableOpacity>
             </View>
           </View>
         </View>
 
-        {/* Location Banner */}
-        <View style={[s.locBanner, { backgroundColor: tc.warm }]}>
-          <MapPin size={18} color={C.primary} />
-          <Text style={[s.locBannerText, { color: tc.text }]}>Set your location for personalized discoveries</Text>
-        </View>
-
-        {/* Foodie Feed */}
-        <View style={s.section}>
-          <View style={s.sectionHeader}>
-            <View><Text style={[s.sectionTitle, { color: tc.text }]}>Foodie Feed</Text><Text style={[s.sectionSub, { color: tc.textMuted }]}>What foodies are eating now</Text></View>
-            <TouchableOpacity><Text style={s.seeAll}>See All &gt;</Text></TouchableOpacity>
+        {/* ═══ FOODIE FEED ═══ */}
+        <View style={st.section}>
+          <View style={st.sectionHeader}>
+            <View>
+              <Text style={[st.sectionTitle, { color: tc.text }]}>Foodie Feed</Text>
+              <Text style={[st.sectionSub, { color: tc.textMuted }]}>What foodies are eating now</Text>
+            </View>
+            <TouchableOpacity onPress={() => router.push('/foodie-feed')}>
+              <Text style={st.seeAll}>See All &gt;</Text>
+            </TouchableOpacity>
           </View>
-          {loading ? <ActivityIndicator color={C.primary} style={{ paddingVertical: 40 }} /> : (
-            <FlatList data={feed.slice(0, 10)} horizontal showsHorizontalScrollIndicator={false}
+          {loading ? (
+            <ActivityIndicator color={C.primary} style={{ paddingVertical: 40 }} />
+          ) : (
+            <FlatList
+              data={feed.slice(0, 10)}
+              horizontal
+              showsHorizontalScrollIndicator={false}
               keyExtractor={(item, i) => item.post_id || `feed-${i}`}
               contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
               renderItem={({ item }) => <PostCard item={item} tc={tc} />}
-              ListEmptyComponent={<Text style={[s.emptyText, { color: tc.textMuted }]}>No posts yet</Text>}
+              ListEmptyComponent={
+                <Text style={[st.emptyText, { color: tc.textMuted }]}>No posts yet — be the first!</Text>
+              }
             />
           )}
         </View>
 
-        {/* AI Daily Quests */}
-        <View style={s.section}>
-          <View style={s.sectionHeader}>
-            <View><Text style={[s.sectionTitle, { color: tc.text }]}>AI Daily Quests</Text><Text style={[s.sectionSub, { color: tc.textMuted }]}>Daily food challenges & AI picks</Text></View>
-            <TouchableOpacity><Text style={s.seeAll}>See All &gt;</Text></TouchableOpacity>
+        {/* ═══ AI DAILY QUESTS ═══ */}
+        <View style={st.section}>
+          <View style={st.sectionHeader}>
+            <View>
+              <Text style={[st.sectionTitle, { color: tc.text }]}>AI Daily Quests</Text>
+              <Text style={[st.sectionSub, { color: tc.textMuted }]}>Daily food challenges & AI picks</Text>
+            </View>
+            <TouchableOpacity onPress={() => router.push('/quests')}>
+              <Text style={st.seeAll}>See All &gt;</Text>
+            </TouchableOpacity>
           </View>
-          <FlatList data={quests.slice(0, 5)} horizontal showsHorizontalScrollIndicator={false}
+          <FlatList
+            data={quests.slice(0, 5)}
+            horizontal
+            showsHorizontalScrollIndicator={false}
             keyExtractor={(item, i) => item.quest_id || `quest-${i}`}
             contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
             renderItem={({ item }) => <QuestCard quest={item} tc={tc} />}
-            ListEmptyComponent={<Text style={[s.emptyText, { color: tc.textMuted }]}>No quests today</Text>}
+            ListEmptyComponent={
+              <Text style={[st.emptyText, { color: tc.textMuted }]}>No quests today</Text>
+            }
           />
         </View>
 
-        {/* Hidden Gems */}
-        <View style={s.section}>
-          <View style={s.sectionHeader}>
-            <View><Text style={[s.sectionTitle, { color: tc.text }]}>Hidden Gems</Text><Text style={[s.sectionSub, { color: tc.textMuted }]}>AI-curated niche picks you might love</Text></View>
+        {/* ═══ HIDDEN GEMS ═══ */}
+        <View style={st.section}>
+          <View style={st.sectionHeader}>
+            <View>
+              <Text style={[st.sectionTitle, { color: tc.text }]}>Hidden Gems</Text>
+              <Text style={[st.sectionSub, { color: tc.textMuted }]}>AI-curated niche picks you might love</Text>
+            </View>
           </View>
-          <FlatList data={HIDDEN_GEMS} horizontal showsHorizontalScrollIndicator={false}
+          <FlatList
+            data={HIDDEN_GEMS}
+            horizontal
+            showsHorizontalScrollIndicator={false}
             keyExtractor={(item) => item.name}
             contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
             renderItem={({ item }) => (
-              <TouchableOpacity style={s.gemCard}>
-                <LinearGradient colors={item.gradient as any} style={s.gemGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
-                  <Text style={s.gemName}>{item.name}</Text>
-                  <Text style={s.gemExplore}>Explore</Text>
+              <TouchableOpacity style={st.gemCard} activeOpacity={0.8}>
+                <LinearGradient colors={item.gradient} style={st.gemGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+                  <Text style={st.gemName}>{item.name}</Text>
+                  <Text style={st.gemExplore}>Explore →</Text>
                 </LinearGradient>
               </TouchableOpacity>
             )}
@@ -178,51 +332,147 @@ export default function FeedScreen() {
   );
 }
 
-const s = StyleSheet.create({
+/* ════════════════════════════════════════ */
+/*                 STYLES                  */
+/* ════════════════════════════════════════ */
+const st = StyleSheet.create({
   safe: { flex: 1 },
-  hero: { position: 'relative', minHeight: 360 },
-  heroImg: { width: '100%', height: 360, position: 'absolute' },
-  heroOverlay: { ...StyleSheet.absoluteFillObject },
-  heroContent: { padding: 20, paddingTop: 40 },
-  heroAccent: { width: 4, height: 64, backgroundColor: C.primary, borderRadius: 2, marginBottom: 12 },
-  heroTitle: { fontSize: 32, fontWeight: '800', color: '#FFF', lineHeight: 38 },
-  heroSub: { fontSize: 15, color: 'rgba(255,255,255,0.8)', marginTop: 8, lineHeight: 22 },
-  heroLink: { marginTop: 12, fontSize: 15, fontWeight: '600' },
-  comfortCard: { margin: 16, marginTop: -20, backgroundColor: 'rgba(26,26,26,0.9)', borderRadius: 16, padding: 16, gap: 12 },
-  comfortRow: { flexDirection: 'row', gap: 8 },
-  modeBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.08)' },
-  modeBtnActive: { backgroundColor: '#333' },
-  modeBtnText: { fontSize: 13, color: 'rgba(255,255,255,0.6)', fontWeight: '600' },
-  modeBtnTextActive: { color: '#FFF' },
-  comfortRow2: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  locationBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.08)' },
-  locationBtnText: { fontSize: 13, color: '#FFF', fontWeight: '500' },
-  discoverBtn: { borderRadius: 12, overflow: 'hidden' },
-  gradientBtn: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: 12 },
-  gradientBtnText: { color: '#FFF', fontSize: 14, fontWeight: '700' },
-  locBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 12, padding: 14, borderRadius: 16 },
-  locBannerText: { fontSize: 14, flex: 1 },
+
+  /* ── Hero ── */
+  hero: { position: 'relative', minHeight: 420 },
+  heroImg: { width: '100%', height: 420, position: 'absolute', top: 0, left: 0 },
+  heroContent: { paddingHorizontal: 22, paddingTop: 32, flexDirection: 'column' },
+  heroAccent: { width: 4, height: 56, backgroundColor: C.primary, borderRadius: 2, marginBottom: 14 },
+  heroTextBlock: { marginBottom: 16 },
+  heroLine1: {
+    fontSize: 34, fontWeight: '800', color: '#FFFFFF', lineHeight: 40,
+    letterSpacing: -0.5,
+  },
+  heroLine2: {
+    fontSize: 34, fontWeight: '800', color: C.secondary, lineHeight: 40,
+    letterSpacing: -0.5,
+  },
+  surpriseRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+  },
+  surpriseText: {
+    fontSize: 15, fontWeight: '600', color: 'rgba(255,255,255,0.85)',
+  },
+
+  /* ── Search / Filter Panel ── */
+  searchPanel: {
+    marginHorizontal: 12,
+    marginTop: 24,
+    backgroundColor: 'rgba(18,18,18,0.92)',
+    borderRadius: 18,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    gap: 10,
+  },
+  panelRow1: {},
+  modeLocationRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+  },
+  panelDivider: {
+    width: 1, height: 18, backgroundColor: 'rgba(255,255,255,0.15)', marginHorizontal: 4,
+  },
+  locationText: {
+    fontSize: 14, color: '#FFFFFF', fontWeight: '500', flex: 1,
+  },
+  panelRow2: {},
+  refineRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap',
+  },
+  refineLabel: {
+    fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.5)',
+    textTransform: 'uppercase', letterSpacing: 0.8, marginRight: 4,
+  },
+  panelRow3: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 10,
+    marginTop: 2,
+  },
+  promoteBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10,
+  },
+  promoteBtnText: {
+    fontSize: 14, fontWeight: '700', color: C.secondary,
+  },
+  discoverBtnWrap: { borderRadius: 12, overflow: 'hidden' },
+  discoverBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 20, paddingVertical: 10, borderRadius: 12,
+  },
+  discoverBtnText: { fontSize: 14, fontWeight: '700', color: '#FFF' },
+
+  /* ── Inline Dropdown ── */
+  ddTrigger: {
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    paddingVertical: 6, paddingHorizontal: 6,
+  },
+  ddTriggerText: {
+    fontSize: 14, color: 'rgba(255,255,255,0.85)', fontWeight: '500',
+  },
+  ddOverlay: {
+    flex: 1, backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center', alignItems: 'center', padding: 32,
+  },
+  ddMenu: {
+    backgroundColor: '#1a1a1a', borderRadius: 20, width: '100%',
+    paddingVertical: 12, maxHeight: 400,
+  },
+  ddMenuTitle: {
+    fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.4)',
+    textTransform: 'uppercase', letterSpacing: 1,
+    paddingHorizontal: 20, paddingBottom: 8, marginBottom: 4,
+    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)',
+  },
+  ddItem: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingVertical: 14, paddingHorizontal: 20,
+  },
+  ddItemActive: { backgroundColor: 'rgba(255,107,53,0.12)' },
+  ddItemText: { color: '#FFF', fontSize: 16 },
+  ddItemTextActive: { color: C.primary, fontWeight: '600' },
+
+  /* ── Sections ── */
   section: { marginTop: 24 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingHorizontal: 16, marginBottom: 14 },
+  sectionHeader: {
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start',
+    paddingHorizontal: 16, marginBottom: 14,
+  },
   sectionTitle: { fontSize: 20, fontWeight: '800' },
   sectionSub: { fontSize: 14, marginTop: 2 },
   seeAll: { fontSize: 14, color: C.primary, fontWeight: '600' },
   emptyText: { fontSize: 14, paddingHorizontal: 16, paddingVertical: 20 },
+
+  /* ── Post Card ── */
   postCard: { width: 200, borderRadius: 16, overflow: 'hidden' },
   postImg: { width: 200, height: 140 },
   postBody: { padding: 10, gap: 2 },
   postTitle: { fontSize: 14, fontWeight: '700' },
   postSub: { fontSize: 12 },
+
+  /* ── Quest Card ── */
   questCard: { width: 280, backgroundColor: '#2D3748', borderRadius: 16, padding: 16, gap: 8 },
   questBadge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
   questBadgeText: { fontSize: 11, fontWeight: '700', color: '#FFF' },
   questTitle: { fontSize: 17, fontWeight: '700', color: '#FFF' },
   questDesc: { fontSize: 13, color: 'rgba(255,255,255,0.7)', lineHeight: 18 },
   questActions: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  questCta: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.success, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 },
+  questCta: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: C.success, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8,
+  },
   questCtaText: { fontSize: 13, fontWeight: '700', color: '#FFF' },
+
+  /* ── Gem Cards ── */
   gemCard: { borderRadius: 16, overflow: 'hidden' },
-  gemGradient: { width: 180, height: 100, justifyContent: 'center', alignItems: 'center', borderRadius: 16, gap: 4 },
+  gemGradient: {
+    width: 180, height: 100, justifyContent: 'center', alignItems: 'center',
+    borderRadius: 16, gap: 4,
+  },
   gemName: { fontSize: 16, fontWeight: '700', color: '#FFF' },
   gemExplore: { fontSize: 12, color: 'rgba(255,255,255,0.8)' },
 });
