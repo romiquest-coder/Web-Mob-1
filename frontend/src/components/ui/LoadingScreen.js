@@ -129,13 +129,13 @@ const s = StyleSheet.create({
     paddingBottom: 60,
   },
   center: {
-    width: 100, height: 100,
+    width: 110, height: 110,
     alignItems: 'center', justifyContent: 'center',
     marginBottom: 28,
   },
   ring: {
-    position: 'absolute', width: 100, height: 100,
-    borderRadius: 50, borderWidth: 3,
+    position: 'absolute', width: 110, height: 110,
+    borderRadius: 55, borderWidth: 3,
     borderColor: 'transparent',
     borderTopColor: CC.primary,
     borderRightColor: CC.secondary,
@@ -146,14 +146,11 @@ const s = StyleSheet.create({
   },
   iconCircle: {
     width: 64, height: 64, borderRadius: 32,
-    backgroundColor: '#FFFFFF',
     alignItems: 'center', justifyContent: 'center',
-    shadowColor: CC.primary, shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.4, shadowRadius: 20, elevation: 8,
     overflow: 'hidden',
   },
   logoImage: {
-    width: 56, height: 56,
+    width: 64, height: 64,
   },
   brand: {
     fontSize: 22, fontWeight: '800', letterSpacing: -0.5,

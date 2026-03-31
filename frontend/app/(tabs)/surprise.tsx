@@ -114,11 +114,47 @@ export default function SurpriseMeScreen() {
   const fetchSurprise = useCallback(async () => {
     setLoading(true);
     try {
+      const fastRes = await fetch(`${API_URL}/api/recommendations`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ location: 'New York', comfort: 'any', mode: 'dine-out' }),
+      });
+      
+      if (fastRes.ok) {
+        const fastData = await fastRes.json();
+        const cards = fastData.recommendations || fastData.results || [];
+        if (cards.length > 0) {
+          const newSections: any = {
+            'Dine Out': { cards: cards.slice(0, 4), theme: 'Top picks near you' },
+            'Order In': { cards: cards.slice(4, 8), theme: 'Order from home' },
+            'Prepare It': { cards: cards.slice(8, 12), theme: 'Cook something new' },
+          };
+          setSections(newSections);
+          setLoading(false);
+          return;
+        }
+      }
+    } catch (e: any) {
+      // Fast fetch failed, try slow endpoint
+    }
+    
+    // Fallback: try surprise-me endpoint with 90s timeout
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 90000);
       const hour = new Date().getHours();
-      const vibe = hour < 11 ? 'morning' : hour < 15 ? 'lunch' : hour < 18 ? 'afternoon' : hour < 22 ? 'evening' : 'late-night';
-      const res = await fetch(`${API_URL}/api/surprise-me?location=New%20York&vibe=${vibe}`);
-      if (res.ok) setSections((await res.json()).sections || {});
-    } catch {} finally { setLoading(false); }
+      const vibe = hour < 11 ? 'morning' : hour < 15 ? 'lunch' : hour < 22 ? 'evening' : 'late-night';
+      const res = await fetch(`${API_URL}/api/surprise-me?location=New%20York&vibe=${vibe}`, {
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.sections) setSections(data.sections);
+      }
+    } catch (e: any) {
+      console.log('[SurpriseMe-v2] Surprise fetch error:', e?.message || e);
+    } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { fetchSurprise(); }, [fetchSurprise]);
@@ -189,15 +225,19 @@ export default function SurpriseMeScreen() {
             {(searchResults.results || searchResults.restaurants || searchResults.dishes || []).map((item: any, i: number) => <FoodCardV2 key={i} item={item} tc={tc} isDark={isDark} activeTab={activeTab} />)}
           </View>
         ) : loading ? <LoadingScreen message="Cooking up surprises..." dark={isDark} />
-         : Object.entries(sections).map(([name, items]) => (
+         : Object.entries(sections).map(([name, sectionData]) => {
+          const items = Array.isArray(sectionData) ? sectionData : (sectionData as any)?.cards || [];
+          if (items.length === 0) return null;
+          return (
           <View key={name} style={ss.surpriseSection}>
-            <Text style={[ss.surpriseSectionTitle, { color: tc.text }]}>{name}</Text>
-            <FlatList data={Array.isArray(items) ? items : []} horizontal showsHorizontalScrollIndicator={false}
+            <Text style={[ss.surpriseSectionTitle, { color: tc.text }]}>{name.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</Text>
+            <FlatList data={items} horizontal showsHorizontalScrollIndicator={false}
               keyExtractor={(_, i) => `${name}-${i}`} contentContainerStyle={{ paddingLeft: 16, gap: 12 }}
               renderItem={({ item }) => <FoodCardV2 item={item} tc={tc} isDark={isDark} activeTab={activeTab} />}
             />
           </View>
-        ))}
+          );
+        })}
       </ScrollView>
 
       {/* Mini Chat Bubble */}
