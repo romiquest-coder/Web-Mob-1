@@ -3,12 +3,14 @@ import {
   View, Text, Image, ScrollView, Dimensions, StyleSheet,
   TouchableOpacity,
 } from 'react-native';
-import { Star, MapPin } from 'lucide-react-native';
+import { Star, MapPin, ImageOff } from 'lucide-react-native';
 import { CARD_COLORS as CC } from '../constants/colors';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 const IMG_W = SCREEN_W - 32; // 16px padding each side
-const IMG_H = IMG_W * 0.72;
+const IMG_H = 220; // Fixed height for card images
+
+const FALLBACK = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80';
 
 export default function ImageCarousel({
   images = [],
@@ -18,15 +20,20 @@ export default function ImageCarousel({
   isOpen,
   cuisineTag,
   vibeTag,
-  fallback = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80',
+  fallback = FALLBACK,
 }) {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [imgErrors, setImgErrors] = useState({});
   const scrollRef = useRef(null);
   const imgs = images.length > 0 ? images : [fallback];
 
   const onScroll = (e) => {
     const idx = Math.round(e.nativeEvent.contentOffset.x / IMG_W);
     setActiveIdx(idx);
+  };
+
+  const handleImageError = (idx) => {
+    setImgErrors(prev => ({ ...prev, [idx]: true }));
   };
 
   return (
@@ -41,7 +48,20 @@ export default function ImageCarousel({
         style={{ width: IMG_W, height: IMG_H, borderRadius: 16, overflow: 'hidden' }}
       >
         {imgs.map((uri, i) => (
-          <Image key={i} source={{ uri }} style={{ width: IMG_W, height: IMG_H }} resizeMode="cover" />
+          imgErrors[i] ? (
+            <View key={i} style={[{ width: IMG_W, height: IMG_H, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }]}>
+              <ImageOff size={40} color="#9CA3AF" />
+              <Text style={{ color: '#9CA3AF', fontSize: 12, marginTop: 8 }}>Image unavailable</Text>
+            </View>
+          ) : (
+            <Image 
+              key={i} 
+              source={{ uri: imgErrors[i] ? fallback : uri }} 
+              style={{ width: IMG_W, height: IMG_H }} 
+              resizeMode="cover"
+              onError={() => handleImageError(i)}
+            />
+          )
         ))}
       </ScrollView>
 

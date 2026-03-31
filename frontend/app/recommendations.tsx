@@ -87,7 +87,6 @@ export default function RecommendationsScreen() {
       {loading ? (
         <LoadingScreen message="Finding dishes for you..." dark={isDark} />
       ) : (
-        <FadeInView>
         <FlatList
           data={items}
           keyExtractor={(item, i) => item.id || `rec-${i}`}
@@ -108,7 +107,6 @@ export default function RecommendationsScreen() {
             />
           }
         />
-        </FadeInView>
       )}
     </SafeAreaView>
   );

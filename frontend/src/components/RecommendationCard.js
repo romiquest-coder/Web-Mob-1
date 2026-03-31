@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { MapPin, ChevronDown, ChevronUp, Heart, MessageCircle, Send, HelpCircle, Flame, Zap, ThumbsUp } from 'lucide-react-native';
 import { CARD_COLORS as CC } from '../constants/colors';
+import { useTheme } from '../contexts/ThemeContext';
 import ImageCarousel from './ImageCarousel';
 import EngagementBar from './EngagementBar';
 import ShareSection from './ShareSection';
@@ -20,6 +21,7 @@ const TAG_COLORS = {
 };
 
 export default function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
+  const { colors: tc, isDark } = useTheme();
   const [whyExpanded, setWhyExpanded] = useState(false);
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(dish.likes || 0);
@@ -64,7 +66,7 @@ export default function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
       : [];
 
   return (
-    <View style={s.card}>
+    <View style={[s.card, { backgroundColor: tc.card || CC.white }]}>
       {/* 1. IMAGE CAROUSEL */}
       <ImageCarousel
         images={images}
@@ -78,16 +80,16 @@ export default function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
 
       <View style={s.body}>
         {/* 2. TITLE */}
-        <Text style={s.title}>{name}</Text>
+        <Text style={[s.title, { color: tc.text }]}>{name}</Text>
 
         {/* 3. RESTAURANT NAME */}
-        {restaurant ? <Text style={s.restaurant}>{restaurant}</Text> : null}
+        {restaurant ? <Text style={[s.restaurant, { color: tc.textMuted }]}>{restaurant}</Text> : null}
 
         {/* 4. LOCATION */}
         {location ? (
           <View style={s.locRow}>
-            <MapPin size={12} color={CC.textLight} />
-            <Text style={s.locText}>{location}</Text>
+            <MapPin size={12} color={tc.textMuted} />
+            <Text style={[s.locText, { color: tc.textMuted }]}>{location}</Text>
           </View>
         ) : null}
 
@@ -106,8 +108,8 @@ export default function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
           </TouchableOpacity>
         ) : null}
         {whyExpanded && whyText ? (
-          <View style={s.whyBox}>
-            <Text style={s.whyText}>{whyText}</Text>
+          <View style={[s.whyBox, isDark && { backgroundColor: 'rgba(255,107,53,0.1)' }]}>
+            <Text style={[s.whyText, { color: tc.textMuted }]}>{whyText}</Text>
           </View>
         ) : null}
 
@@ -127,16 +129,16 @@ export default function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
 
         {/* 7. AI DESCRIPTION BLURB */}
         {aiBlurb ? (
-          <View style={s.aiBlurbBox}>
-            <Text style={s.aiBlurbText}>{aiBlurb}</Text>
+          <View style={[s.aiBlurbBox, isDark && { backgroundColor: 'rgba(255,255,255,0.05)' }]}>
+            <Text style={[s.aiBlurbText, { color: tc.textMuted }]}>{aiBlurb}</Text>
             <View style={s.aiBlurbActions}>
               <TouchableOpacity style={s.likeBtn} onPress={handleLike} activeOpacity={0.7}>
-                <ThumbsUp size={14} color={liked ? CC.primary : CC.textLight} fill={liked ? CC.primary : 'transparent'} />
-                <Text style={[s.likeBtnText, liked && { color: CC.primary }]}>{likeCount}</Text>
+                <ThumbsUp size={14} color={liked ? CC.primary : tc.textMuted} fill={liked ? CC.primary : 'transparent'} />
+                <Text style={[s.likeBtnText, liked && { color: CC.primary }, { color: tc.textMuted }]}>{likeCount}</Text>
               </TouchableOpacity>
               <View style={s.commentBubble}>
-                <MessageCircle size={14} color={CC.textLight} />
-                <Text style={s.commentCount}>{comments.length}</Text>
+                <MessageCircle size={14} color={tc.textMuted} />
+                <Text style={[s.commentCount, { color: tc.textMuted }]}>{comments.length}</Text>
               </View>
             </View>
             {/* Comments */}
@@ -144,24 +146,24 @@ export default function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
               <View style={s.commentsList}>
                 {comments.slice(-2).map((c, i) => (
                   <View key={i} style={s.commentItem}>
-                    <Text style={s.commentUser}>{c.user || 'User'}</Text>
-                    <Text style={s.commentContent}>{c.text}</Text>
+                    <Text style={[s.commentUser, { color: tc.text }]}>{c.user || 'User'}</Text>
+                    <Text style={[s.commentContent, { color: tc.textMuted }]}>{c.text}</Text>
                   </View>
                 ))}
               </View>
             )}
             {/* Comment input */}
-            <View style={s.commentInput}>
+            <View style={[s.commentInput, { borderColor: tc.border }]}>
               <TextInput
-                style={s.commentField}
+                style={[s.commentField, { color: tc.text }]}
                 placeholder="Add a comment..."
-                placeholderTextColor={CC.textMuted}
+                placeholderTextColor={tc.textMuted}
                 value={commentText}
                 onChangeText={setCommentText}
                 onSubmitEditing={handleComment}
               />
               <TouchableOpacity onPress={handleComment} activeOpacity={0.7}>
-                <Send size={16} color={commentText.trim() ? CC.primary : CC.textMuted} />
+                <Send size={16} color={commentText.trim() ? CC.primary : tc.textMuted} />
               </TouchableOpacity>
             </View>
           </View>
