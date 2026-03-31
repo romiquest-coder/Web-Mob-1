@@ -72,7 +72,7 @@ export default function ProfileScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         {/* Hero header */}
         <View style={s.heroWrap}>
-          <Image source={{ uri: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80' }} style={s.heroImg} />
+          <Image source={{ uri: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&q=75' }} style={s.heroImg} />
           <LinearGradient colors={['transparent', 'rgba(0,0,0,0.8)']} style={s.heroGrad} />
           <View style={s.heroContent}>
             <View style={s.avatarRow}>

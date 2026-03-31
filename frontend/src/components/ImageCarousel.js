@@ -1,8 +1,9 @@
 import React, { useState, useRef } from 'react';
 import {
-  View, Text, Image, ScrollView, Dimensions, StyleSheet,
+  View, Text, ScrollView, Dimensions, StyleSheet,
   TouchableOpacity,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { Star, MapPin, ImageOff } from 'lucide-react-native';
 import { CARD_COLORS as CC } from '../constants/colors';
 
@@ -10,7 +11,20 @@ const { width: SCREEN_W } = Dimensions.get('window');
 const IMG_W = SCREEN_W - 32; // 16px padding each side
 const IMG_H = 220; // Fixed height for card images
 
-const FALLBACK = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80';
+const FALLBACK = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=75';
+const BLURHASH = 'L6PZfSi_.AyE_3t7t7R**0o#DgR4';
+
+// Optimize image URLs - downsize Unsplash images for faster loading
+function optimizeImageUrl(url) {
+  if (!url) return FALLBACK;
+  // Unsplash URLs: replace large sizes with mobile-optimized
+  if (url.includes('unsplash.com')) {
+    // Remove existing size params and add optimized ones
+    const base = url.split('?')[0];
+    return `${base}?w=400&q=75&auto=format`;
+  }
+  return url;
+}
 
 export default function ImageCarousel({
   images = [],
@@ -56,9 +70,12 @@ export default function ImageCarousel({
           ) : (
             <Image 
               key={i} 
-              source={{ uri: imgErrors[i] ? fallback : uri }} 
+              source={{ uri: optimizeImageUrl(uri) }} 
               style={{ width: IMG_W, height: IMG_H }} 
-              resizeMode="cover"
+              contentFit="cover"
+              placeholder={{ blurhash: BLURHASH }}
+              transition={300}
+              cachePolicy="memory-disk"
               onError={() => handleImageError(i)}
             />
           )

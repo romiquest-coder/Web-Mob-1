@@ -9,6 +9,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { useAuth } from '../../src/contexts/AuthContext';
+import { usePrefetch } from '../../src/contexts/PrefetchContext';
 import { apiFetch } from '../../src/utils/api';
 import { C, T, S, themeColors, FALLBACK_IMG, API_URL } from '../../src/constants/theme';
 import LoadingScreen from '../../src/components/ui/LoadingScreen';
@@ -141,6 +142,7 @@ export default function FeedScreen() {
   const router = useRouter();
   const { isDark } = useTheme();
   const { user } = useAuth();
+  const { prefetchAll, setCached } = usePrefetch();
   const tc = themeColors(isDark);
 
   const [city, setCity] = useState('Sydney, Australia');
@@ -165,18 +167,23 @@ export default function FeedScreen() {
       ]);
       if (feedRes.ok) {
         const d = await feedRes.json();
-        setFeed(d.posts || d.feed || []);
+        const posts = d.posts || d.feed || [];
+        setFeed(posts);
+        setCached('home-feed', d);
       }
       if (questRes.ok) {
         const d = await questRes.json();
         setQuests(d.quests || []);
+        setCached('quests', d);
       }
     } catch {
       /* silent */
     } finally {
       setLoading(false);
+      // Prefetch other tab data in the background
+      prefetchAll();
     }
-  }, [city]);
+  }, [city, prefetchAll, setCached]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 

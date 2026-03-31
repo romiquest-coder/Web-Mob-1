@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider } from '../src/contexts/AuthContext';
 import { ThemeProvider, useTheme } from '../src/contexts/ThemeContext';
+import { PrefetchProvider } from '../src/contexts/PrefetchContext';
 
 function AppContent() {
   const { isDark } = useTheme();
@@ -35,7 +36,9 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <AppContent />
+        <PrefetchProvider>
+          <AppContent />
+        </PrefetchProvider>
       </AuthProvider>
     </ThemeProvider>
   );

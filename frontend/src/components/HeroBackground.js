@@ -10,30 +10,30 @@ const HERO_H = 420;
 const HERO_IMAGES = {
   // Dine Out
   'dine-out': {
-    default: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80',
-    romantic: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=80',
-    casual:   'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&q=80',
-    family:   'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&q=80',
-    trendy:   'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1200&q=80',
-    cozy:     'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=1200&q=80',
+    default: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=75',
+    romantic: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&q=75',
+    casual:   'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&q=75',
+    family:   'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&q=75',
+    trendy:   'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=400&q=75',
+    cozy:     'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=400&q=75',
   },
   // Order In
   'order-in': {
-    default:  'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=1200&q=80',
-    romantic: 'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=1200&q=80',
-    casual:   'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&q=80',
-    family:   'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=1200&q=80',
-    trendy:   'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=1200&q=80',
-    cozy:     'https://images.unsplash.com/photo-1490818387583-1baba5e638af?w=1200&q=80',
+    default:  'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=400&q=75',
+    romantic: 'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=400&q=75',
+    casual:   'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&q=75',
+    family:   'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=400&q=75',
+    trendy:   'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=400&q=75',
+    cozy:     'https://images.unsplash.com/photo-1490818387583-1baba5e638af?w=400&q=75',
   },
   // Cook at Home / Prepare It
   'prepare-it': {
-    default:  'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1200&q=80',
-    romantic: 'https://images.unsplash.com/photo-1507048331197-7d4ac70811cf?w=1200&q=80',
-    casual:   'https://images.unsplash.com/photo-1543353071-873f17a7a088?w=1200&q=80',
-    family:   'https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&q=80',
-    trendy:   'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=1200&q=80',
-    cozy:     'https://images.unsplash.com/photo-1547592180-85f173990554?w=1200&q=80',
+    default:  'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&q=75',
+    romantic: 'https://images.unsplash.com/photo-1507048331197-7d4ac70811cf?w=400&q=75',
+    casual:   'https://images.unsplash.com/photo-1543353071-873f17a7a088?w=400&q=75',
+    family:   'https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=400&q=75',
+    trendy:   'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=400&q=75',
+    cozy:     'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=75',
   },
 };
 

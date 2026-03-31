@@ -10,6 +10,7 @@ import { LOGO_IMAGE } from '../../src/components/CustomIcons';
 import LoadingScreen from '../../src/components/ui/LoadingScreen';
 import RecommendationCard from '../../src/components/RecommendationCard';
 import { apiFetch } from '../../src/utils/api';
+import { usePrefetch } from '../../src/contexts/PrefetchContext';
 import AIChatPanel from '../../src/components/AIChatPanel';
 
 const { width: W } = Dimensions.get('window');
@@ -20,6 +21,7 @@ export default function SurpriseMeScreen() {
   const router = useRouter();
   const { isDark, toggleTheme } = useTheme();
   const tc = themeColors(isDark);
+  const { getCached, setCached } = usePrefetch();
   const [query, setQuery] = useState('');
   const [chatOpen, setChatOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('dine-out');
@@ -29,6 +31,22 @@ export default function SurpriseMeScreen() {
   const [searchLoading, setSearchLoading] = useState(false);
 
   const fetchSurprise = useCallback(async () => {
+    // Check prefetch cache first — instant load!
+    const cached = getCached('recommendations:dine-out');
+    if (cached) {
+      const cards = cached.recommendations || cached.results || [];
+      if (cards.length > 0) {
+        setSections({
+          'Dine Out': { cards: cards.slice(0, 4), theme: 'Top picks near you' },
+          'Order In': { cards: cards.slice(4, 8), theme: 'Order from home' },
+          'Prepare It': { cards: cards.slice(8, 12), theme: 'Cook something new' },
+        });
+        setLoading(false);
+        return;
+      }
+    }
+
+    // No cache — fetch fresh
     setLoading(true);
     try {
       const fastRes = await fetch(`${API_URL}/api/recommendations`, {
@@ -39,40 +57,23 @@ export default function SurpriseMeScreen() {
       
       if (fastRes.ok) {
         const fastData = await fastRes.json();
+        setCached('recommendations:dine-out', fastData);
         const cards = fastData.recommendations || fastData.results || [];
         if (cards.length > 0) {
-          const newSections: any = {
+          setSections({
             'Dine Out': { cards: cards.slice(0, 4), theme: 'Top picks near you' },
             'Order In': { cards: cards.slice(4, 8), theme: 'Order from home' },
             'Prepare It': { cards: cards.slice(8, 12), theme: 'Cook something new' },
-          };
-          setSections(newSections);
+          });
           setLoading(false);
           return;
         }
       }
-    } catch (e: any) {
-      // Fast fetch failed, try slow endpoint
+    } catch {
+      // silent
     }
-    
-    // Fallback: try surprise-me endpoint with 90s timeout
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 90000);
-      const hour = new Date().getHours();
-      const vibe = hour < 11 ? 'morning' : hour < 15 ? 'lunch' : hour < 22 ? 'evening' : 'late-night';
-      const res = await fetch(`${API_URL}/api/surprise-me?location=New%20York&vibe=${vibe}`, {
-        signal: controller.signal,
-      });
-      clearTimeout(timeoutId);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.sections) setSections(data.sections);
-      }
-    } catch (e: any) {
-      console.log('[SurpriseMe-v2] Surprise fetch error:', e?.message || e);
-    } finally { setLoading(false); }
-  }, []);
+    setLoading(false);
+  }, [getCached, setCached]);
 
   useEffect(() => { fetchSurprise(); }, [fetchSurprise]);
 
@@ -97,7 +98,7 @@ export default function SurpriseMeScreen() {
       {/* HERO */}
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
         <View style={ss.hero}>
-          <Image source={{ uri: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80' }} style={ss.heroImg} />
+          <Image source={{ uri: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=75&auto=format' }} style={ss.heroImg} />
           <LinearGradient colors={['transparent', 'rgba(0,0,0,0.65)']} style={ss.heroOverlay} />
           <View style={ss.heroContent}>
             <Text style={ss.heroTitle}>Surprise Me<Text style={{ color: C.primary }}>.</Text></Text>

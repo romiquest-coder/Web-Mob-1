@@ -124,7 +124,7 @@ export default function CreateFoodCardScreen() {
       <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 }]} showsVerticalScrollIndicator={false}>
         {/* HERO BANNER */}
         <View style={styles.heroBanner}>
-          <Image source={{ uri: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&q=80' }} style={styles.heroImage} resizeMode="cover" />
+          <Image source={{ uri: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&q=75' }} style={styles.heroImage} resizeMode="cover" />
           <View style={styles.heroOverlay} />
         </View>
 
