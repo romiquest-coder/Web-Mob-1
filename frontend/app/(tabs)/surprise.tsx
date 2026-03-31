@@ -148,12 +148,16 @@ export default function SurpriseMeScreen() {
          : Object.entries(sections).map(([name, sectionData]) => {
           const items = Array.isArray(sectionData) ? sectionData : (sectionData as any)?.cards || [];
           if (items.length === 0) return null;
+          // Map section name to correct mode for ServicePills
+          const sectionMode = name.toLowerCase().includes('order') ? 'order-in'
+            : name.toLowerCase().includes('prepare') || name.toLowerCase().includes('cook') ? 'cook-at-home'
+            : 'dine-out';
           return (
           <View key={name} style={ss.surpriseSection}>
             <Text style={[ss.surpriseSectionTitle, { color: tc.text }]}>{name.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</Text>
             <View style={{ paddingHorizontal: 16, gap: 16 }}>
               {items.map((item: any, i: number) => (
-                <RecommendationCard key={`${name}-${i}`} dish={item} mode={activeTab} />
+                <RecommendationCard key={`${name}-${i}`} dish={item} mode={sectionMode} />
               ))}
             </View>
           </View>
