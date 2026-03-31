@@ -4,7 +4,7 @@ import {
   ActivityIndicator, Alert, Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { ArrowLeft, Gem, CheckCircle2, Check, Zap } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../src/contexts/AuthContext';
 import { useTheme } from '../src/contexts/ThemeContext';
@@ -90,14 +90,14 @@ export default function SubscriptionScreen() {
         {/* Header */}
         <View style={s.headerRow}>
           <TouchableOpacity testID="sub-back-btn" onPress={() => router.back()} style={[s.closeBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : '#F4F4F5' }]}>
-            <Ionicons name="arrow-back" size={22} color={colors.text} />
+            <ArrowLeft size={22} color={colors.text} />
           </TouchableOpacity>
         </View>
 
         {/* Title */}
         <View style={s.titleSection}>
           <View style={[s.crownCircle, { backgroundColor: isDark ? 'rgba(244,196,48,0.15)' : '#FFFBEB' }]}>
-            <Ionicons name="diamond" size={32} color={COLORS.accent} />
+            <Gem size={32} color={COLORS.accent} />
           </View>
           <Text style={[s.title, { color: colors.text }]}>FoodQuest Premium</Text>
           <Text style={[s.subtitle, { color: colors.textMuted }]}>Unlock the full food discovery experience</Text>
@@ -132,14 +132,14 @@ export default function SubscriptionScreen() {
               <View style={s.featuresCol}>
                 {plan.features.map((f, i) => (
                   <View key={i} style={s.featureRow}>
-                    <Ionicons name="checkmark-circle" size={16} color={COLORS.success} />
+                    <CheckCircle2 size={16} color={COLORS.success} />
                     <Text style={[s.featureText, { color: colors.textSecondary }]}>{f}</Text>
                   </View>
                 ))}
               </View>
               {/* Select indicator */}
               <View style={[s.selectCircle, { borderColor: colors.border }, selectedPlan === plan.id && s.selectCircleActive]}>
-                {selectedPlan === plan.id && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+                {selectedPlan === plan.id && <Check size={14} color="#FFFFFF" />}
               </View>
             </TouchableOpacity>
           ))}
@@ -155,7 +155,7 @@ export default function SubscriptionScreen() {
         >
           {loading ? <ActivityIndicator color="#FFFFFF" /> : (
             <>
-              <Ionicons name="flash" size={18} color="#FFFFFF" />
+              <Zap size={18} color="#FFFFFF" />
               <Text style={s.subscribeBtnText}>
                 Subscribe to {selectedPlan === 'pro' ? 'Pro' : 'Basic'}
               </Text>

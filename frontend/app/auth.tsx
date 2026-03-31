@@ -5,7 +5,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { X, AlertCircle, User, Mail, Lock, Eye, EyeOff, CheckCircle2 } from 'lucide-react-native';
+import { GoogleGBadge } from '../src/components/CustomIcons';
 import { useAuth } from '../src/contexts/AuthContext';
 import { useTheme } from '../src/contexts/ThemeContext';
 import { C, COLORS, SPACING, RADIUS, FONT } from '../src/constants/theme';
@@ -119,7 +120,7 @@ export default function AuthScreen() {
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           {/* Close */}
           <TouchableOpacity testID="auth-close-btn" onPress={() => router.back()} style={styles.closeBtn}>
-            <Ionicons name="close" size={24} color={colors.textMuted} />
+            <X size={24} color={colors.textMuted} />
           </TouchableOpacity>
 
           {/* Logo */}
@@ -153,7 +154,7 @@ export default function AuthScreen() {
           {/* Error Message */}
           {error ? (
             <Animated.View style={[styles.errorBox, { transform: [{ translateX: shakeAnim }] }]}>
-              <Ionicons name="alert-circle" size={16} color="#EF4444" />
+              <AlertCircle size={16} color="#EF4444" />
               <Text style={styles.errorText}>{error}</Text>
             </Animated.View>
           ) : null}
@@ -162,7 +163,7 @@ export default function AuthScreen() {
           <View style={styles.form}>
             {mode === 'register' && (
               <View style={[styles.inputBox, { backgroundColor: inputBg, borderColor: inputBorder }]}>
-                <Ionicons name="person-outline" size={20} color={iconColor} style={styles.inputIcon} />
+                <User size={20} color={iconColor} style={styles.inputIcon} />
                 <TextInput
                   testID="input-name"
                   style={[styles.input, { color: colors.text }]}
@@ -178,7 +179,7 @@ export default function AuthScreen() {
               </View>
             )}
             <View style={[styles.inputBox, { backgroundColor: inputBg, borderColor: inputBorder }]}>
-              <Ionicons name="mail-outline" size={20} color={iconColor} style={styles.inputIcon} />
+              <Mail size={20} color={iconColor} style={styles.inputIcon} />
               <TextInput
                 ref={emailRef}
                 testID="input-email"
@@ -196,7 +197,7 @@ export default function AuthScreen() {
               />
             </View>
             <View style={[styles.inputBox, { backgroundColor: inputBg, borderColor: inputBorder }]}>
-              <Ionicons name="lock-closed-outline" size={20} color={iconColor} style={styles.inputIcon} />
+              <Lock size={20} color={iconColor} style={styles.inputIcon} />
               <TextInput
                 ref={passwordRef}
                 testID="input-password"
@@ -211,7 +212,7 @@ export default function AuthScreen() {
                 editable={!loading}
               />
               <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
-                <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={iconColor} />
+                {showPassword ? <EyeOff size={20} color={iconColor} /> : <Eye size={20} color={iconColor} />}
               </TouchableOpacity>
             </View>
 
@@ -227,7 +228,7 @@ export default function AuthScreen() {
                 <View style={styles.loadingRow}>
                   {success ? (
                     <>
-                      <Ionicons name="checkmark-circle" size={20} color="#FFFFFF" />
+                      <CheckCircle2 size={20} color="#FFFFFF" />
                       <Text style={styles.submitText}>Success!</Text>
                     </>
                   ) : (
@@ -263,7 +264,7 @@ export default function AuthScreen() {
             onPress={loginWithGoogle}
             disabled={loading}
           >
-            <Ionicons name="logo-google" size={20} color={isDark ? '#FFFFFF' : COLORS.gray700} />
+            <GoogleGBadge size={20} />
             <Text style={[styles.googleText, { color: isDark ? '#FFFFFF' : COLORS.gray700 }]}>Sign in with Google</Text>
           </TouchableOpacity>
 

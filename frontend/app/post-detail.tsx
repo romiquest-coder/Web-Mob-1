@@ -5,7 +5,7 @@ import {
   KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { ArrowLeft, Heart, MessageCircle, Send } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../src/contexts/AuthContext';
 import { useTheme } from '../src/contexts/ThemeContext';
@@ -87,7 +87,7 @@ export default function PostDetailScreen() {
       {/* Header */}
       <View style={[s.header, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={s.backBtn}>
-          <Ionicons name="arrow-back" size={22} color={colors.text} />
+          <ArrowLeft size={22} color={colors.text} />
         </TouchableOpacity>
         <Text style={[s.headerTitle, { color: colors.text }]}>Post</Text>
         <View style={{ width: 32 }} />
@@ -154,11 +154,11 @@ export default function PostDetailScreen() {
                         }
                       }}
                     >
-                      <Ionicons name="heart-outline" size={14} color={colors.textMuted} />
+                      <Heart size={14} color={colors.textMuted} />
                       <Text style={[s.commentActionText, { color: colors.textMuted }]}>{item.likes || 0}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={s.commentAction}>
-                      <Ionicons name="chatbubble-outline" size={14} color={colors.textMuted} />
+                      <MessageCircle size={14} color={colors.textMuted} />
                       <Text style={[s.commentActionText, { color: colors.textMuted }]}>Reply</Text>
                     </TouchableOpacity>
                   </View>
@@ -167,7 +167,7 @@ export default function PostDetailScreen() {
             )}
             ListEmptyComponent={
               <View style={s.emptyComments}>
-                <Ionicons name="chatbubble-outline" size={32} color={colors.textMuted} />
+                <MessageCircle size={32} color={colors.textMuted} />
                 <Text style={[s.emptyText, { color: colors.textMuted }]}>No comments yet. Be the first!</Text>
               </View>
             }
@@ -191,7 +191,7 @@ export default function PostDetailScreen() {
             disabled={!newComment.trim() || submitting}
           >
             {submitting ? <ActivityIndicator size="small" color="#FFFFFF" /> : (
-              <Ionicons name="send" size={16} color="#FFFFFF" />
+              <Send size={16} color="#FFFFFF" />
             )}
           </TouchableOpacity>
         </View>

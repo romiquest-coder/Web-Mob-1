@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Star, Calendar, MapPin, Users } from 'lucide-react-native';
 import { COLORS, FONT, RADIUS, FALLBACK_IMG } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
 
@@ -35,7 +35,7 @@ export default function EventCard({ event, onPress, width }: EventCardProps) {
       <Image source={{ uri: imgUri }} style={styles.img} />
       {event.featured && (
         <View style={styles.featuredBadge}>
-          <Ionicons name="star" size={10} color="#FFF" />
+          <Star size={10} color="#FFF" />
           <Text style={styles.featuredText}>Featured</Text>
         </View>
       )}
@@ -48,13 +48,13 @@ export default function EventCard({ event, onPress, width }: EventCardProps) {
         <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>{event.title || 'Event'}</Text>
         {event.date && (
           <View style={styles.metaRow}>
-            <Ionicons name="calendar-outline" size={13} color={COLORS.primary} />
+            <Calendar size={13} color={COLORS.primary} />
             <Text style={[styles.metaText, { color: colors.textSecondary }]}>{event.date}{event.time ? ` · ${event.time}` : ''}</Text>
           </View>
         )}
         {event.location && (
           <View style={styles.metaRow}>
-            <Ionicons name="location-outline" size={13} color={COLORS.primary} />
+            <MapPin size={13} color={COLORS.primary} />
             <Text style={[styles.metaText, { color: colors.textSecondary }]} numberOfLines={1}>{event.location}</Text>
           </View>
         )}
@@ -62,7 +62,7 @@ export default function EventCard({ event, onPress, width }: EventCardProps) {
           {event.price ? <Text style={styles.price}>{event.price}</Text> : null}
           {event.attendees !== undefined ? (
             <View style={styles.attendeesRow}>
-              <Ionicons name="people-outline" size={13} color={colors.textMuted} />
+              <Users size={13} color={colors.textMuted} />
               <Text style={[styles.attendeesText, { color: colors.textMuted }]}>{event.attendees}</Text>
             </View>
           ) : null}

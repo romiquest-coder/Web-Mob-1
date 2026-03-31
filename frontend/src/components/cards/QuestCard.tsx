@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Zap, Flame, CheckCircle2 } from 'lucide-react-native';
 import { COLORS, FONT, RADIUS } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
 
@@ -50,12 +50,12 @@ export default function QuestCard({ quest, isAiPick, onVerify, onSkip, width }: 
       {/* Points & streak */}
       <View style={styles.pointsRow}>
         <View style={[styles.pointsBadge, { backgroundColor: isDark ? 'rgba(34,197,94,0.15)' : '#F0FDF4' }]}>
-          <Ionicons name="flash" size={14} color={COLORS.success} />
+          <Zap size={14} color={COLORS.success} />
           <Text style={styles.pointsText}>+{points} pts</Text>
         </View>
         {streak > 0 && (
           <View style={[styles.streakBadge, { backgroundColor: isDark ? 'rgba(255,107,53,0.15)' : '#FFF7ED' }]}>
-            <Ionicons name="flame" size={14} color={COLORS.primary} />
+            <Flame size={14} color={COLORS.primary} />
             <Text style={styles.streakText}>Day {streak} Streak</Text>
           </View>
         )}
@@ -69,7 +69,7 @@ export default function QuestCard({ quest, isAiPick, onVerify, onSkip, width }: 
       {/* Action row */}
       <View style={styles.actionRow}>
         <TouchableOpacity testID="quest-verify-btn" style={styles.verifyBtn} onPress={onVerify}>
-          <Ionicons name="checkmark-circle-outline" size={16} color="#FFF" />
+          <CheckCircle2 size={16} color="#FFF" />
           <Text style={styles.verifyText}>Verify & Post</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.skipBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5' }]} onPress={onSkip}>

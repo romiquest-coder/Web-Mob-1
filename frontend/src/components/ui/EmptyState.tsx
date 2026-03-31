@@ -1,9 +1,16 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Search, UtensilsCrossed, Flag, Calendar } from 'lucide-react-native';
 import { COLORS, FONT, SPACING } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
 import Button from './Button';
+
+const ICON_MAP: Record<string, any> = {
+  'search-outline': Search,
+  'restaurant-outline': UtensilsCrossed,
+  'flag-outline': Flag,
+  'calendar-outline': Calendar,
+};
 
 type EmptyStateProps = {
   icon?: string;
@@ -15,9 +22,10 @@ type EmptyStateProps = {
 
 export default function EmptyState({ icon = 'search-outline', title, subtitle, actionLabel, onAction }: EmptyStateProps) {
   const { colors } = useTheme();
+  const IconComponent = ICON_MAP[icon] || Search;
   return (
     <View style={styles.wrap}>
-      <Ionicons name={icon as any} size={48} color={colors.textMuted} />
+      <IconComponent size={48} color={colors.textMuted} />
       <Text style={[styles.title, { color: colors.textMuted }]}>{title}</Text>
       {subtitle && <Text style={[styles.sub, { color: colors.textMuted }]}>{subtitle}</Text>}
       {actionLabel && onAction && (

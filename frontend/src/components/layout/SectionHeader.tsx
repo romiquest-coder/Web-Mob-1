@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { ChevronRight } from 'lucide-react-native';
 import { COLORS, FONT } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
 
@@ -23,7 +23,7 @@ export default function SectionHeader({ title, subtitle, onSeeAll }: SectionHead
       {onSeeAll && (
         <TouchableOpacity onPress={onSeeAll} style={styles.seeAll}>
           <Text style={styles.seeAllText}>See All</Text>
-          <Ionicons name="chevron-forward" size={16} color={COLORS.primary} />
+          <ChevronRight size={16} color={COLORS.primary} />
         </TouchableOpacity>
       )}
     </View>

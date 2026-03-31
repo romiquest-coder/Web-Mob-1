@@ -4,7 +4,7 @@ import {
   ActivityIndicator, KeyboardAvoidingView, Platform, Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { ArrowLeft, MessageSquare, MessageCircle, Send } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../src/contexts/AuthContext';
 import { useTheme } from '../src/contexts/ThemeContext';
@@ -83,7 +83,7 @@ export default function DMScreen() {
     return (
       <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]}>
         <View style={s.centered}>
-          <Ionicons name="chatbubbles-outline" size={48} color={colors.textMuted} />
+          <MessageSquare size={48} color={colors.textMuted} />
           <Text style={[s.emptyTitle, { color: colors.textMuted }]}>Sign in to use DMs</Text>
           <TouchableOpacity style={s.primaryBtn} onPress={() => router.push('/auth')}>
             <Text style={s.primaryBtnText}>Sign In</Text>
@@ -99,7 +99,7 @@ export default function DMScreen() {
       <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]} edges={['top']}>
         <View style={[s.chatHeader, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
           <TouchableOpacity onPress={() => setView('list')} style={s.backBtn}>
-            <Ionicons name="arrow-back" size={22} color={colors.text} />
+            <ArrowLeft size={22} color={colors.text} />
           </TouchableOpacity>
           <Text style={[s.chatHeaderName, { color: colors.text }]} numberOfLines={1}>{chatUser.name}</Text>
           <View style={{ width: 32 }} />
@@ -134,7 +134,7 @@ export default function DMScreen() {
               }}
               ListEmptyComponent={
                 <View style={s.centered}>
-                  <Ionicons name="chatbubble-outline" size={40} color={colors.textMuted} />
+                  <MessageCircle size={40} color={colors.textMuted} />
                   <Text style={[s.emptyTitle, { color: colors.textMuted }]}>Start a conversation</Text>
                 </View>
               }
@@ -158,7 +158,7 @@ export default function DMScreen() {
               disabled={!text.trim() || sending}
             >
               {sending ? <ActivityIndicator size="small" color="#FFFFFF" /> : (
-                <Ionicons name="send" size={18} color="#FFFFFF" />
+              <Send size={18} color="#FFFFFF" />
               )}
             </TouchableOpacity>
           </View>
@@ -172,7 +172,7 @@ export default function DMScreen() {
     <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={[s.header, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={s.backBtn}>
-          <Ionicons name="arrow-back" size={22} color={colors.text} />
+          <ArrowLeft size={22} color={colors.text} />
         </TouchableOpacity>
         <Text style={[s.headerTitle, { color: colors.text }]}>Messages</Text>
         <View style={{ width: 32 }} />
@@ -212,7 +212,7 @@ export default function DMScreen() {
           )}
           ListEmptyComponent={
             <View style={s.centered}>
-              <Ionicons name="chatbubbles-outline" size={48} color={colors.textMuted} />
+              <MessageSquare size={48} color={colors.textMuted} />
               <Text style={[s.emptyTitle, { color: colors.textMuted }]}>No conversations yet</Text>
               <Text style={[s.emptySub, { color: colors.textMuted }]}>Start a conversation by visiting a user's profile</Text>
             </View>

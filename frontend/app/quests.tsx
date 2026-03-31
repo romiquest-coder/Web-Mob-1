@@ -4,7 +4,7 @@ import {
   ActivityIndicator, RefreshControl, Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { ArrowLeft, Flame, Lightbulb, Flag } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../src/contexts/ThemeContext';
 import QuestCard from '../src/components/cards/QuestCard';
@@ -38,7 +38,7 @@ export default function QuestsScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
+          <ArrowLeft size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>AI Daily Quests</Text>
         <View style={{ width: 40 }} />
@@ -57,7 +57,7 @@ export default function QuestsScreen() {
         >
           {/* Streak info */}
           <View style={[styles.streakCard, { backgroundColor: isDark ? 'rgba(255,107,53,0.1)' : '#FFF7ED', borderColor: isDark ? 'rgba(255,107,53,0.2)' : 'rgba(255,107,53,0.15)' }]}>
-            <Ionicons name="flame" size={32} color={COLORS.primary} />
+            <Flame size={32} color={COLORS.primary} />
             <View style={{ marginLeft: 12, flex: 1 }}>
               <Text style={[styles.streakTitle, { color: colors.text }]}>Your Quest Streak</Text>
               <Text style={[styles.streakSub, { color: colors.textMuted }]}>Complete daily quests to build your streak!</Text>
@@ -106,7 +106,7 @@ export default function QuestsScreen() {
 
           {/* Tips */}
           <View style={[styles.tipsCard, { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : '#F4F4F5' }]}>
-            <Ionicons name="bulb-outline" size={20} color={COLORS.primary} />
+            <Lightbulb size={20} color={COLORS.primary} />
             <Text style={[styles.tipsText, { color: colors.textSecondary }]}>
               Complete quests to earn points, unlock badges, and climb the leaderboard!
             </Text>

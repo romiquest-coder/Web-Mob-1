@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   View, Text, TouchableOpacity, Modal, FlatList, StyleSheet, Dimensions,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { ChevronDown, Check } from 'lucide-react-native';
 import { COLORS, FONT, RADIUS } from '../../constants/theme';
 
 const { height: SCREEN_H } = Dimensions.get('window');
@@ -31,7 +31,7 @@ export default function FilterDropdown({ label, options, value, onSelect, testID
         activeOpacity={0.7}
       >
         <Text style={styles.triggerText}>{displayLabel}</Text>
-        <Ionicons name="chevron-down" size={14} color="#FFFFFF" />
+        <ChevronDown size={14} color="#FFFFFF" />
       </TouchableOpacity>
 
       <Modal
@@ -66,7 +66,7 @@ export default function FilterDropdown({ label, options, value, onSelect, testID
                     <Text style={[styles.itemText, isActive && styles.itemTextActive]}>
                       {item.label}
                     </Text>
-                    {isActive && <Ionicons name="checkmark" size={18} color={COLORS.primary} />}
+                    {isActive && <Check size={18} color={COLORS.primary} />}
                   </TouchableOpacity>
                 );
               }}
