@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView, Image,
-  ActivityIndicator, Dimensions, FlatList, Modal,
+  ActivityIndicator, Dimensions, FlatList, Modal, Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MapPin, ChevronDown, Sparkles, Lock, Dice3 } from 'lucide-react-native';
@@ -13,10 +13,9 @@ import { apiFetch } from '../../src/utils/api';
 import { C, T, S, themeColors, FALLBACK_IMG, API_URL } from '../../src/constants/theme';
 import LoadingScreen from '../../src/components/ui/LoadingScreen';
 import FadeInView from '../../src/components/ui/FadeInView';
+import HeroBackground from '../../src/components/HeroBackground';
 
 const { width: W } = Dimensions.get('window');
-
-const HERO_IMG = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80';
 
 const VIBE_OPTIONS = [
   { value: '', label: 'Any Vibe' },
@@ -187,7 +186,7 @@ export default function FeedScreen() {
 
         {/* ═══ HERO SECTION ═══ */}
         <View style={st.hero}>
-          <Image source={{ uri: HERO_IMG }} style={st.heroImg} resizeMode="cover" />
+          <HeroBackground mode={mode} vibe={vibe} />
           <LinearGradient
             colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.65)', 'rgba(0,0,0,0.85)']}
             locations={[0, 0.55, 1]}
