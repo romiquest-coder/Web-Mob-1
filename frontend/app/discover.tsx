@@ -8,7 +8,7 @@ import { useTheme } from '../src/contexts/ThemeContext';
 import { apiFetch } from '../src/utils/api';
 import { C, themeColors, FALLBACK_IMG, API_URL } from '../src/constants/theme';
 import RecommendationCard from '../src/components/RecommendationCard';
-import LoadingScreen from '../src/components/ui/LoadingScreen';
+import { SkeletonList } from '../src/components/ui/SkeletonCard';
 
 export default function DiscoverFeedScreen() {
   const router = useRouter();
@@ -52,7 +52,7 @@ export default function DiscoverFeedScreen() {
       </View>
 
       {/* Content */}
-      {loading ? <LoadingScreen message="Discovering new flavors..." dark={isDark} /> : (
+      {loading ? <SkeletonList count={3} dark={isDark} /> : (
         <FlatList data={items} keyExtractor={(item, i) => item.post_id || `disc-${i}`}
           contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 100 }}
           renderItem={({ item }) => (

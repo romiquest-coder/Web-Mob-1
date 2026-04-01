@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import RecommendationCard from '../src/components/RecommendationCard';
-import LoadingScreen from '../src/components/ui/LoadingScreen';
+import { SkeletonList } from '../src/components/ui/SkeletonCard';
 import EmptyState from '../src/components/ui/EmptyState';
 import { useTheme } from '../src/contexts/ThemeContext';
 import { usePrefetch } from '../src/contexts/PrefetchContext';
@@ -150,7 +150,7 @@ export default function RecommendationsScreen() {
       </View>
 
       {loading ? (
-        <LoadingScreen message="Finding dishes for you..." dark={isDark} />
+        <SkeletonList count={3} dark={isDark} />
       ) : (
         <FlatList
           data={items}

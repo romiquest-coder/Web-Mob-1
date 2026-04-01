@@ -10,7 +10,7 @@ import { useAuth } from '../src/contexts/AuthContext';
 import { useTheme } from '../src/contexts/ThemeContext';
 import RecommendationCard from '../src/components/RecommendationCard';
 import EmptyState from '../src/components/ui/EmptyState';
-import LoadingScreen from '../src/components/ui/LoadingScreen';
+import { SkeletonList } from '../src/components/ui/SkeletonCard';
 import FadeInView from '../src/components/ui/FadeInView';
 import { COLORS, FONT, API_URL } from '../src/constants/theme';
 
@@ -123,9 +123,7 @@ export default function FoodieFeedScreen() {
 
       {/* Posts list */}
       {loading ? (
-        <View style={styles.loadingContainer}>
-          <LoadingScreen message="Loading foodie feed..." />
-        </View>
+        <SkeletonList count={3} dark={isDark} />
       ) : (
         <FlatList
           data={posts}

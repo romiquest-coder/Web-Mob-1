@@ -8,6 +8,7 @@ import { useTheme } from '../../src/contexts/ThemeContext';
 import { C, T, S, themeColors, FALLBACK_IMG, API_URL } from '../../src/constants/theme';
 import { LOGO_IMAGE } from '../../src/components/CustomIcons';
 import LoadingScreen from '../../src/components/ui/LoadingScreen';
+import { SkeletonList } from '../../src/components/ui/SkeletonCard';
 import RecommendationCard from '../../src/components/RecommendationCard';
 import { apiFetch } from '../../src/utils/api';
 import { usePrefetch } from '../../src/contexts/PrefetchContext';
@@ -137,14 +138,14 @@ export default function SurpriseMeScreen() {
         </View>
 
         {/* Content */}
-        {searchLoading ? <LoadingScreen message="AI is searching..." dark={isDark} />
+        {searchLoading ? <SkeletonList count={3} dark={isDark} />
          : searchResults ? (
           <View style={{ padding: 16, gap: 16 }}>
             {(searchResults.results || searchResults.restaurants || searchResults.dishes || []).map((item: any, i: number) => (
               <RecommendationCard key={i} dish={item} mode={activeTab} />
             ))}
           </View>
-        ) : loading ? <LoadingScreen message="Cooking up surprises..." dark={isDark} />
+        ) : loading ? <SkeletonList count={3} dark={isDark} />
          : Object.entries(sections).map(([name, sectionData]) => {
           const items = Array.isArray(sectionData) ? sectionData : (sectionData as any)?.cards || [];
           if (items.length === 0) return null;

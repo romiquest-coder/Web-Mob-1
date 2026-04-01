@@ -13,6 +13,7 @@ import { usePrefetch } from '../../src/contexts/PrefetchContext';
 import { apiFetch } from '../../src/utils/api';
 import { C, T, S, themeColors, FALLBACK_IMG, API_URL } from '../../src/constants/theme';
 import LoadingScreen from '../../src/components/ui/LoadingScreen';
+import { SkeletonList } from '../../src/components/ui/SkeletonCard';
 import FadeInView from '../../src/components/ui/FadeInView';
 import HeroBackground from '../../src/components/HeroBackground';
 
@@ -290,7 +291,7 @@ export default function FeedScreen() {
             </TouchableOpacity>
           </View>
           {loading ? (
-            <LoadingScreen message="Loading your feed..." dark={isDark} />
+            <SkeletonList count={2} dark={isDark} />
           ) : (
             <FlatList
               data={feed.slice(0, 10)}

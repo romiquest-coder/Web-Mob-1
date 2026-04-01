@@ -3,7 +3,7 @@ import {
   View, Text, TouchableOpacity, TextInput, StyleSheet,
   Dimensions,
 } from 'react-native';
-import { MapPin, ChevronDown, ChevronUp, Heart, MessageCircle, Send, HelpCircle, Flame, Zap, ThumbsUp } from 'lucide-react-native';
+import { MapPin, ChevronDown, ChevronUp, Heart, MessageCircle, Send, Flame, Zap, ThumbsUp } from 'lucide-react-native';
 import { CARD_COLORS as CC } from '../constants/colors';
 import { useTheme } from '../contexts/ThemeContext';
 import ImageCarousel from './ImageCarousel';
@@ -22,7 +22,6 @@ const TAG_COLORS = {
 
 export default function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
   const { colors: tc, isDark } = useTheme();
-  const [whyExpanded, setWhyExpanded] = useState(false);
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(dish.likes || 0);
   const [commentText, setCommentText] = useState('');
@@ -94,27 +93,7 @@ export default function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
           </View>
         ) : null}
 
-        {/* 5. "WHY THIS?" EXPANDABLE */}
-        {whyText ? (
-          <TouchableOpacity
-            style={s.whyToggle}
-            onPress={() => setWhyExpanded(!whyExpanded)}
-            activeOpacity={0.7}
-          >
-            <HelpCircle size={14} color={CC.primary} />
-            <Text style={s.whyLabel}>Why this?</Text>
-            {whyExpanded
-              ? <ChevronUp size={14} color={CC.primary} />
-              : <ChevronDown size={14} color={CC.primary} />}
-          </TouchableOpacity>
-        ) : null}
-        {whyExpanded && whyText ? (
-          <View style={[s.whyBox, isDark && { backgroundColor: 'rgba(255,107,53,0.1)' }]}>
-            <Text style={[s.whyText, { color: tc.textMuted }]}>{whyText}</Text>
-          </View>
-        ) : null}
-
-        {/* 6. NUTRITION TAGS */}
+        {/* 5. NUTRITION TAGS */}
         {parsedTags.length > 0 && (
           <View style={s.tagRow}>
             {parsedTags.filter(Boolean).map((tag, i) => {
@@ -210,18 +189,7 @@ const s = StyleSheet.create({
   locRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 12 },
   locText: { fontSize: 12, color: CC.textLight, letterSpacing: 0.1 },
 
-  // 5. Why this?
-  whyToggle: {
-    flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4,
-  },
-  whyLabel: { fontSize: 14, fontWeight: '700', color: CC.primary },
-  whyBox: {
-    backgroundColor: CC.primaryLight, borderRadius: 10,
-    padding: 12, marginBottom: 10,
-  },
-  whyText: { fontSize: 13, color: CC.textMedium, lineHeight: 19 },
-
-  // 6. Nutrition tags
+  // 5. Nutrition tags
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 },
   nutTag: {
     borderWidth: 1, borderRadius: 999,
