@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Layers, Camera } from 'lucide-react-native';
+import { Layers, ThumbsDown } from 'lucide-react-native';
 import { CARD_COLORS as CC } from '../constants/colors';
-import { RepostIcon, GoogleGBadge, FoodCardIcon } from './CustomIcons';
+import { RepostIcon, FoodCardIcon } from './CustomIcons';
 
 export default function EngagementBar({
   reposts = 0,
@@ -11,8 +11,9 @@ export default function EngagementBar({
   foodcardCount = 0,
   reposted = false,
   foodlisted = false,
+  disliked = false,
   onRepost,
-  onReview,
+  onDislike,
   onFoodlist,
   onFoodcard,
   textColor = CC.textDark,
@@ -27,11 +28,10 @@ export default function EngagementBar({
         <Text style={[s.label, { color: mutedColor }]}>Reposts</Text>
       </TouchableOpacity>
 
-      {/* Reviews with Google G badge */}
-      <TouchableOpacity style={s.item} onPress={onReview} activeOpacity={0.7}>
-        <GoogleGBadge size={22} />
-        {reviews > 0 && <Text style={[s.count, { color: textColor }]}>{reviews}</Text>}
-        <Text style={[s.label, { color: mutedColor }]}>Reviews</Text>
+      {/* Dislike */}
+      <TouchableOpacity style={s.item} onPress={onDislike} activeOpacity={0.7}>
+        <ThumbsDown size={22} color={disliked ? '#EF4444' : '#9CA3AF'} fill={disliked ? '#EF4444' : 'transparent'} />
+        <Text style={[s.label, { color: disliked ? '#EF4444' : mutedColor }]}>Not for me</Text>
       </TouchableOpacity>
 
       {/* Foodlist */}

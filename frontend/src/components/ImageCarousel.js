@@ -34,6 +34,7 @@ export default function ImageCarousel({
   isOpen,
   cuisineTag,
   vibeTag,
+  reviews,
   fallback = FALLBACK,
 }) {
   const [activeIdx, setActiveIdx] = useState(0);
@@ -113,6 +114,15 @@ export default function ImageCarousel({
         </View>
       )}
 
+      {/* Google Reviews badge - below Open badge */}
+      {reviews > 0 && (
+        <View style={s.googleBadge}>
+          <Text style={s.googleG}>G</Text>
+          <Star size={10} color="#FBBF24" fill="#FBBF24" />
+          <Text style={s.googleText}>{reviews >= 1000 ? `${(reviews / 1000).toFixed(1)}k` : reviews}</Text>
+        </View>
+      )}
+
       {/* Top-right: Slide counter (if multiple) */}
       {imgs.length > 1 && (
         <View style={s.slideCounter}>
@@ -163,6 +173,14 @@ const s = StyleSheet.create({
   },
   openDot: { width: 6, height: 6, borderRadius: 3 },
   openText: { fontSize: 11, fontWeight: '700', color: '#FFF' },
+  googleBadge: {
+    position: 'absolute', top: 38, right: 10,
+    flexDirection: 'row', alignItems: 'center', gap: 3,
+    backgroundColor: CC.bgOverlay, borderRadius: 999,
+    paddingHorizontal: 8, paddingVertical: 4,
+  },
+  googleG: { fontSize: 12, fontWeight: '800', color: '#FFFFFF' },
+  googleText: { fontSize: 11, fontWeight: '600', color: '#FFF' },
   slideCounter: {
     position: 'absolute', top: 10, right: 10,
     backgroundColor: CC.bgOverlay, borderRadius: 999,

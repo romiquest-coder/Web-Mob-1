@@ -76,6 +76,7 @@ export default function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
         isOpen={isOpen}
         cuisineTag={cuisineTag}
         vibeTag={vibeTag}
+        reviews={reviews}
       />
 
       <View style={s.body}>
