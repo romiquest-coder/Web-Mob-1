@@ -1,25 +1,22 @@
 import React, { useState, useRef } from 'react';
 import {
   View, Text, ScrollView, Dimensions, StyleSheet,
-  TouchableOpacity,
 } from 'react-native';
 import { Image } from 'expo-image';
-import { Star, MapPin, ImageOff } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Star, ImageOff } from 'lucide-react-native';
 import { CARD_COLORS as CC } from '../constants/colors';
 
 const { width: SCREEN_W } = Dimensions.get('window');
-const IMG_W = SCREEN_W - 32; // 16px padding each side
-const IMG_H = 220; // Fixed height for card images
+const IMG_W = SCREEN_W - 32;
+const IMG_H = 240;
 
 const FALLBACK = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=75';
 const BLURHASH = 'L6PZfSi_.AyE_3t7t7R**0o#DgR4';
 
-// Optimize image URLs - downsize Unsplash images for faster loading
 function optimizeImageUrl(url) {
   if (!url) return FALLBACK;
-  // Unsplash URLs: replace large sizes with mobile-optimized
   if (url.includes('unsplash.com')) {
-    // Remove existing size params and add optimized ones
     const base = url.split('?')[0];
     return `${base}?w=400&q=75&auto=format`;
   }
@@ -51,8 +48,12 @@ export default function ImageCarousel({
     setImgErrors(prev => ({ ...prev, [idx]: true }));
   };
 
+  // Build the info string for top-left pill
+  const hasTopInfo = rating != null || priceRange || (distance && distance !== 'nearby');
+
   return (
     <View style={s.wrap}>
+      {/* ── Image Scroll ── */}
       <ScrollView
         ref={scrollRef}
         horizontal
@@ -60,95 +61,85 @@ export default function ImageCarousel({
         showsHorizontalScrollIndicator={false}
         onScroll={onScroll}
         scrollEventThrottle={16}
-        style={{ width: IMG_W, height: IMG_H, borderRadius: 16, overflow: 'hidden' }}
+        style={s.scrollView}
       >
-        {imgs.map((uri, i) => (
+        {imgs.map((uri, i) =>
           imgErrors[i] ? (
-            <View key={i} style={[{ width: IMG_W, height: IMG_H, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }]}>
-              <ImageOff size={40} color="#9CA3AF" />
-              <Text style={{ color: '#9CA3AF', fontSize: 12, marginTop: 8 }}>Image unavailable</Text>
+            <View key={i} style={s.errorFrame}>
+              <ImageOff size={36} color="#9CA3AF" />
+              <Text style={s.errorText}>Image unavailable</Text>
             </View>
           ) : (
-            <Image 
-              key={i} 
-              source={{ uri: optimizeImageUrl(uri) }} 
-              style={{ width: IMG_W, height: IMG_H }} 
+            <Image
+              key={i}
+              source={{ uri: optimizeImageUrl(uri) }}
+              style={s.img}
               contentFit="cover"
               placeholder={{ blurhash: BLURHASH }}
-              transition={300}
+              transition={250}
               cachePolicy="memory-disk"
               onError={() => handleImageError(i)}
             />
           )
-        ))}
+        )}
       </ScrollView>
 
-      {/* Top-left: Rating · Price · Distance pill */}
-      <View style={s.topLeftPill}>
-        {rating != null && (
-          <>
-            <Star size={11} color="#FBBF24" fill="#FBBF24" />
-            <Text style={s.pillText}>{rating}</Text>
-          </>
-        )}
-        {priceRange && (
-          <>
-            <Text style={s.pillDot}>·</Text>
-            <Text style={s.pillText}>{priceRange}</Text>
-          </>
-        )}
-        {distance && distance !== 'nearby' && (
-          <>
-            <Text style={s.pillDot}>·</Text>
-            <MapPin size={10} color="#FFF" />
-            <Text style={s.pillText}>{distance}</Text>
-          </>
-        )}
-      </View>
+      {/* ── Bottom Gradient (subtle fade) ── */}
+      <LinearGradient
+        colors={['transparent', 'rgba(0,0,0,0.50)']}
+        style={s.gradient}
+      />
 
-      {/* Top-right: Open/Closed badge */}
+      {/* ── Top-Left: Glass Info Pill ── */}
+      {hasTopInfo && (
+        <View style={s.glassPillTopLeft}>
+          {rating != null && (
+            <>
+              <Star size={11} color="#FBBF24" fill="#FBBF24" />
+              <Text style={s.pillValue}>{rating}</Text>
+            </>
+          )}
+          {priceRange ? (
+            <>
+              <Text style={s.pillDot}>•</Text>
+              <Text style={s.pillValue}>{priceRange}</Text>
+            </>
+          ) : null}
+          {distance && distance !== 'nearby' ? (
+            <>
+              <Text style={s.pillDot}>•</Text>
+              <Text style={s.pillValue}>{distance}</Text>
+            </>
+          ) : null}
+        </View>
+      )}
+
+      {/* ── Top-Right: Open / Closed Glass Badge ── */}
       {isOpen !== undefined && (
-        <View style={[s.openBadge, { backgroundColor: isOpen ? CC.success : CC.error }]}>
-          <View style={[s.openDot, { backgroundColor: '#FFF' }]} />
-          <Text style={s.openText}>{isOpen ? 'Open' : 'Closed'}</Text>
+        <View style={[s.glassBadgeTopRight, isOpen ? s.badgeOpen : s.badgeClosed]}>
+          <View style={[s.statusDot, { backgroundColor: isOpen ? '#34D399' : '#FCA5A5' }]} />
+          <Text style={s.badgeText}>{isOpen ? 'Open' : 'Closed'}</Text>
         </View>
       )}
 
-      {/* Google Reviews badge - below Open badge */}
-      {reviews > 0 && (
-        <View style={s.googleBadge}>
-          <Text style={s.googleG}>G</Text>
-          <Star size={10} color="#FBBF24" fill="#FBBF24" />
-          <Text style={s.googleText}>{reviews >= 1000 ? `${(reviews / 1000).toFixed(1)}k` : reviews}</Text>
+      {/* ── Bottom-Left: Cuisine Glass Tag (floating above gradient) ── */}
+      {cuisineTag ? (
+        <View style={s.glassTagBottom}>
+          <Text style={s.glassTagText}>{cuisineTag}</Text>
         </View>
-      )}
+      ) : null}
 
-      {/* Top-right: Slide counter (if multiple) */}
-      {imgs.length > 1 && (
-        <View style={s.slideCounter}>
-          <Text style={s.slideCounterText}>{activeIdx + 1}/{imgs.length}</Text>
-        </View>
-      )}
-
-      {/* Bottom-left: Cuisine + Vibe tags */}
-      <View style={s.bottomTags}>
-        {cuisineTag && (
-          <View style={s.tag}>
-            <Text style={s.tagText}>{cuisineTag}</Text>
-          </View>
-        )}
-        {vibeTag && (
-          <View style={[s.tag, { backgroundColor: 'rgba(139,92,246,0.85)' }]}>
-            <Text style={s.tagText}>{vibeTag}</Text>
-          </View>
-        )}
-      </View>
-
-      {/* Bottom-center: Dot indicators */}
+      {/* ── Bottom-Center: Dot Indicators (subtle) ── */}
       {imgs.length > 1 && (
         <View style={s.dots}>
           {imgs.map((_, i) => (
-            <View key={i} style={[s.dot, activeIdx === i && s.dotActive]} />
+            <View
+              key={i}
+              style={[
+                s.dot,
+                activeIdx === i && s.dotActive,
+              ]}
+            />
           ))}
         </View>
       )}
@@ -156,54 +147,151 @@ export default function ImageCarousel({
   );
 }
 
+// ─── Premium Styles ───────────────────────────────
+const GLASS_BG = 'rgba(255,255,255,0.14)';
+const GLASS_BORDER = 'rgba(255,255,255,0.22)';
+const GLASS_DARK_BG = 'rgba(0,0,0,0.32)';
+const GLASS_DARK_BORDER = 'rgba(255,255,255,0.12)';
+
 const s = StyleSheet.create({
-  wrap: { position: 'relative' },
-  topLeftPill: {
-    position: 'absolute', top: 10, left: 10,
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: CC.bgOverlay, borderRadius: 999,
-    paddingHorizontal: 10, paddingVertical: 5,
+  wrap: {
+    position: 'relative',
+    borderRadius: 18,
+    overflow: 'hidden',
   },
-  pillText: { fontSize: 12, fontWeight: '700', color: '#FFF' },
-  pillDot: { fontSize: 10, color: 'rgba(255,255,255,0.5)' },
-  openBadge: {
-    position: 'absolute', top: 10, right: 10,
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5,
+
+  scrollView: {
+    width: IMG_W,
+    height: IMG_H,
   },
-  openDot: { width: 6, height: 6, borderRadius: 3 },
-  openText: { fontSize: 11, fontWeight: '700', color: '#FFF' },
-  googleBadge: {
-    position: 'absolute', top: 38, right: 10,
-    flexDirection: 'row', alignItems: 'center', gap: 3,
-    backgroundColor: CC.bgOverlay, borderRadius: 999,
-    paddingHorizontal: 8, paddingVertical: 4,
+
+  img: {
+    width: IMG_W,
+    height: IMG_H,
   },
-  googleG: { fontSize: 12, fontWeight: '800', color: '#FFFFFF' },
-  googleText: { fontSize: 11, fontWeight: '600', color: '#FFF' },
-  slideCounter: {
-    position: 'absolute', top: 10, right: 10,
-    backgroundColor: CC.bgOverlay, borderRadius: 999,
-    paddingHorizontal: 8, paddingVertical: 4,
+
+  errorFrame: {
+    width: IMG_W,
+    height: IMG_H,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  slideCounterText: { fontSize: 11, fontWeight: '600', color: '#FFF' },
-  bottomTags: {
-    position: 'absolute', bottom: 36, left: 10,
-    flexDirection: 'row', gap: 6,
+  errorText: {
+    color: '#9CA3AF',
+    fontSize: 12,
+    marginTop: 8,
+    fontWeight: '500',
   },
-  tag: {
-    backgroundColor: 'rgba(255,107,53,0.85)', borderRadius: 8,
-    paddingHorizontal: 10, paddingVertical: 4,
+
+  // ── Gradient ──
+  gradient: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: IMG_H * 0.48,
+    pointerEvents: 'none',
   },
-  tagText: { fontSize: 11, fontWeight: '700', color: '#FFF' },
+
+  // ── Top-Left Glass Pill ──
+  glassPillTopLeft: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: GLASS_DARK_BG,
+    borderWidth: 1,
+    borderColor: GLASS_DARK_BORDER,
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+  },
+  pillValue: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: 0.2,
+  },
+  pillDot: {
+    fontSize: 8,
+    color: 'rgba(255,255,255,0.45)',
+    marginHorizontal: 1,
+  },
+
+  // ── Top-Right Open/Closed Badge ──
+  glassBadgeTopRight: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderWidth: 1,
+  },
+  badgeOpen: {
+    backgroundColor: 'rgba(16,185,129,0.22)',
+    borderColor: 'rgba(52,211,153,0.35)',
+  },
+  badgeClosed: {
+    backgroundColor: 'rgba(239,68,68,0.22)',
+    borderColor: 'rgba(252,165,165,0.35)',
+  },
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  badgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: 0.3,
+  },
+
+  // ── Bottom-Left Cuisine Glass Tag ──
+  glassTagBottom: {
+    position: 'absolute',
+    bottom: 32,
+    left: 12,
+    backgroundColor: GLASS_BG,
+    borderWidth: 1,
+    borderColor: GLASS_BORDER,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+  },
+  glassTagText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: 0.3,
+  },
+
+  // ── Dot Indicators ──
   dots: {
-    position: 'absolute', bottom: 10,
-    flexDirection: 'row', alignSelf: 'center',
-    left: 0, right: 0, justifyContent: 'center', gap: 5,
+    position: 'absolute',
+    bottom: 10,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 5,
   },
   dot: {
-    width: 6, height: 6, borderRadius: 3,
-    backgroundColor: 'rgba(255,255,255,0.4)',
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: 'rgba(255,255,255,0.35)',
   },
-  dotActive: { backgroundColor: '#FFF', width: 18, borderRadius: 3 },
+  dotActive: {
+    backgroundColor: '#FFFFFF',
+    width: 16,
+    borderRadius: 2.5,
+  },
 });

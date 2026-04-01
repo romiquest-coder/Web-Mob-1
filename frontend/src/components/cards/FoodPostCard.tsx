@@ -167,23 +167,24 @@ export default function FoodPostCard({ post, onPress, onLike, onComment, onShare
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
+    borderRadius: 22,
     overflow: 'hidden',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12, shadowRadius: 8, elevation: 6,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08, shadowRadius: 16, elevation: 5,
   },
   imgWrap: { position: 'relative' },
   img: { width: '100%', aspectRatio: 4 / 3, backgroundColor: '#E4E4E7' },
-  imgGradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '50%' },
+  imgGradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '48%' },
   badgeRow: {
     position: 'absolute', bottom: 12, left: 12, right: 12,
     flexDirection: 'row', flexWrap: 'wrap', gap: 8,
   },
   badge: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.6)', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
+    paddingVertical: 5, paddingHorizontal: 10, borderRadius: 10,
   },
-  badgeText: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
+  badgeText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700', letterSpacing: 0.2 },
   authorRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 14, paddingVertical: 12,
@@ -209,8 +210,8 @@ const styles = StyleSheet.create({
 
 const compactStyles = StyleSheet.create({
   card: {
-    width: SCREEN_W * 0.6, borderRadius: 20, overflow: 'hidden',
-    shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4,
+    width: SCREEN_W * 0.6, borderRadius: 22, overflow: 'hidden',
+    shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 4,
   },
   img: { width: '100%', aspectRatio: 4 / 3, backgroundColor: '#E4E4E7' },
   gradient: {
@@ -218,10 +219,10 @@ const compactStyles = StyleSheet.create({
     justifyContent: 'flex-end', paddingBottom: 8, paddingHorizontal: 8,
   },
   badgeRow: { flexDirection: 'row', gap: 4 },
-  badge: { backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeText: { fontSize: 10, fontWeight: '700', color: '#FFFFFF' },
+  badge: { backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+  badgeText: { fontSize: 10, fontWeight: '700', color: '#FFFFFF', letterSpacing: 0.2 },
   body: { padding: 12 },
-  title: { fontSize: 14, fontWeight: '800' },
+  title: { fontSize: 14, fontWeight: '800', letterSpacing: -0.2 },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
   author: { fontSize: 12, fontWeight: '600' },
   dot: { fontSize: 12, marginHorizontal: 4 },

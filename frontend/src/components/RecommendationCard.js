@@ -191,24 +191,24 @@ export default function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
 const s = StyleSheet.create({
   card: {
     backgroundColor: CC.white,
-    borderRadius: 20,
+    borderRadius: 22,
     overflow: 'hidden',
     marginHorizontal: 16,
     marginVertical: 10,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1, shadowRadius: 12, elevation: 6,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08, shadowRadius: 16, elevation: 5,
   },
-  body: { padding: 16 },
+  body: { padding: 16, paddingTop: 14 },
 
   // 2. Title
-  title: { fontSize: 18, fontWeight: '800', color: CC.textDark, marginBottom: 2 },
+  title: { fontSize: 19, fontWeight: '800', color: CC.textDark, marginBottom: 3, letterSpacing: -0.3 },
 
   // 3. Restaurant
-  restaurant: { fontSize: 14, fontWeight: '600', color: CC.textMedium, marginBottom: 4 },
+  restaurant: { fontSize: 14, fontWeight: '600', color: CC.textMedium, marginBottom: 4, letterSpacing: 0.1 },
 
   // 4. Location
-  locRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 10 },
-  locText: { fontSize: 12, color: CC.textLight },
+  locRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 12 },
+  locText: { fontSize: 12, color: CC.textLight, letterSpacing: 0.1 },
 
   // 5. Why this?
   whyToggle: {
