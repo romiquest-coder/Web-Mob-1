@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useRef, useCallback } from 'react';
+import React, { createContext, useContext, useRef, useCallback, useEffect } from 'react';
 import { InteractionManager } from 'react-native';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
@@ -26,6 +26,7 @@ const PrefetchContext = createContext<PrefetchContextType>({
 
 export function PrefetchProvider({ children }: { children: React.ReactNode }) {
   const cache = useRef<Record<string, CacheEntry>>({});
+  const prefetched = useRef(false);
 
   const getCached = useCallback((key: string) => {
     const entry = cache.current[key];
@@ -58,32 +59,56 @@ export function PrefetchProvider({ children }: { children: React.ReactNode }) {
         const data = await res.json();
         cache.current[key] = { data, timestamp: Date.now() };
       }
-    } catch (e) {
+    } catch {
       // Silent fail for prefetch
     }
   }, []);
 
   const prefetchAll = useCallback(() => {
-    // Wait for current interactions (animations, etc.) to finish
+    if (prefetched.current) return;
+    prefetched.current = true;
+
+    // Wait for app to be interactive first
     InteractionManager.runAfterInteractions(() => {
-      // Prefetch recommendations (used by Surprise Me and Recommendations pages)
-      fetchAndCache('recommendations:dine-out', '/api/recommendations', {
-        method: 'POST',
-        body: JSON.stringify({ location: 'New York', comfort: 'any', mode: 'dine-out' }),
-      });
+      // Prefetch all major pages in parallel
+      const tasks = [
+        // Home feed
+        fetchAndCache('home-feed', '/api/home/foodie-feed', {
+          method: 'POST',
+          body: JSON.stringify({ location: 'Sydney, Australia' }),
+        }),
+        // Recommendations - all 3 modes
+        fetchAndCache('recommendations:dine-out', '/api/recommendations', {
+          method: 'POST',
+          body: JSON.stringify({ location: 'New York', comfort: 'any', mode: 'dine-out' }),
+        }),
+        fetchAndCache('recommendations:order-in', '/api/recommendations', {
+          method: 'POST',
+          body: JSON.stringify({ location: 'New York', comfort: 'any', mode: 'order-in' }),
+        }),
+        fetchAndCache('recommendations:prepare-it', '/api/recommendations', {
+          method: 'POST',
+          body: JSON.stringify({ location: 'New York', comfort: 'any', mode: 'prepare-it' }),
+        }),
+        // Quests
+        fetchAndCache('quests', '/api/quests/daily?city=Sydney%2C%20Australia'),
+        // Foodie feed
+        fetchAndCache('foodie-feed', '/api/home/foodie-feed', {
+          method: 'POST',
+          body: JSON.stringify({ location: 'New York' }),
+        }),
+      ];
 
-      // Prefetch home feed (already loaded on home, but cache it)
-      fetchAndCache('home-feed', '/api/home/foodie-feed', {
-        method: 'POST',
-        body: JSON.stringify({ location: 'Sydney, Australia' }),
-      });
-
-      // Prefetch quests
-      fetchAndCache('quests', '/api/quests/daily?city=Sydney%2C%20Australia', {
-        method: 'GET',
+      Promise.allSettled(tasks).then(() => {
+        console.log('[Prefetch] All pages prefetched');
       });
     });
   }, [fetchAndCache]);
+
+  // Prefetch everything on app startup
+  useEffect(() => {
+    prefetchAll();
+  }, [prefetchAll]);
 
   return (
     <PrefetchContext.Provider value={{ getCached, setCached, prefetchAll, invalidate }}>

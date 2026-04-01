@@ -30,27 +30,69 @@ export default function FoodieFeedScreen() {
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [page, setPage] = useState(0);
 
-  const fetchPosts = useCallback(async () => {
+  const fetchPosts = useCallback(async (append = false) => {
     try {
+      const offset = append ? posts.length : 0;
       const headers: any = { 'Content-Type': 'application/json' };
-      const res = await fetch(`${API_URL}/api/posts/feed?tab=${activeTab}&limit=20`, { headers });
+      const res = await fetch(`${API_URL}/api/posts/feed?tab=${activeTab}&limit=20&offset=${offset}`, { headers });
       if (res.ok) {
         const data = await res.json();
-        setPosts(data.posts || []);
+        const newPosts = data.posts || [];
+        if (append) {
+          if (newPosts.length === 0) {
+            setHasMore(false);
+          } else {
+            const existingIds = new Set(posts.map((p: any) => p.post_id || p.id));
+            const unique = newPosts.filter((p: any) => !existingIds.has(p.post_id || p.id));
+            if (unique.length === 0) setHasMore(false);
+            else setPosts(prev => [...prev, ...unique]);
+          }
+        } else {
+          setPosts(newPosts);
+          setHasMore(newPosts.length >= 10);
+        }
       }
     } catch (e) {
       console.log('Feed fetch error:', e);
     } finally {
       setLoading(false);
       setRefreshing(false);
+      setLoadingMore(false);
     }
-  }, [activeTab]);
+  }, [activeTab, posts]);
 
   useEffect(() => {
     setLoading(true);
+    setHasMore(true);
+    setPage(0);
     fetchPosts();
-  }, [fetchPosts]);
+  }, [activeTab]);
+
+  const handleLoadMore = useCallback(() => {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    setPage(prev => prev + 1);
+    fetchPosts(true);
+  }, [loadingMore, hasMore, fetchPosts]);
+
+  const renderFooter = () => {
+    if (loadingMore) return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 24 }}>
+        <ActivityIndicator size="small" color={COLORS.primary} />
+        <Text style={{ fontSize: 13, color: colors.textMuted }}>Loading more...</Text>
+      </View>
+    );
+    if (!hasMore && posts.length > 0) return (
+      <View style={{ alignItems: 'center', paddingVertical: 24 }}>
+        <Text style={{ fontSize: 13, color: colors.textMuted }}>You're all caught up!</Text>
+      </View>
+    );
+    return null;
+  };
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>

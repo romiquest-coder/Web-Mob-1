@@ -142,7 +142,7 @@ export default function FeedScreen() {
   const router = useRouter();
   const { isDark } = useTheme();
   const { user } = useAuth();
-  const { prefetchAll, setCached } = usePrefetch();
+  const { setCached } = usePrefetch();
   const tc = themeColors(isDark);
 
   const [city, setCity] = useState('Sydney, Australia');
@@ -180,10 +180,8 @@ export default function FeedScreen() {
       /* silent */
     } finally {
       setLoading(false);
-      // Prefetch other tab data in the background
-      prefetchAll();
     }
-  }, [city, prefetchAll, setCached]);
+  }, [city, setCached]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 

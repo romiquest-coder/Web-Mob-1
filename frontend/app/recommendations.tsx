@@ -8,52 +8,117 @@ import { ArrowLeft } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import RecommendationCard from '../src/components/RecommendationCard';
 import LoadingScreen from '../src/components/ui/LoadingScreen';
-import { SkeletonList } from '../src/components/ui/SkeletonCard';
-import FadeInView from '../src/components/ui/FadeInView';
 import EmptyState from '../src/components/ui/EmptyState';
 import { useTheme } from '../src/contexts/ThemeContext';
+import { usePrefetch } from '../src/contexts/PrefetchContext';
 import { COLORS, API_URL } from '../src/constants/theme';
+
+const CUISINES_POOL = ['italian', 'japanese', 'mexican', 'indian', 'thai', 'chinese', 'american', 'korean', 'mediterranean', 'french'];
 
 export default function RecommendationsScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
+  const { getCached, setCached } = usePrefetch();
   const params = useLocalSearchParams<{ comfort?: string; vibe?: string; cuisine?: string; diet?: string; sort?: string; location?: string }>();
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadPage, setLoadPage] = useState(0);
 
-  const fetchData = useCallback(async () => {
+  const comfort = params.comfort || 'dine-out';
+  const cacheKey = `recommendations:${comfort}`;
+
+  const fetchData = useCallback(async (append = false) => {
     try {
-      const comfort = params.comfort || 'dine-out';
-      const cuisine = params.cuisine || 'all';
+      // Check prefetch cache on first load
+      if (!append) {
+        const cached = getCached(cacheKey);
+        if (cached) {
+          const cards = cached.recommendations || cached.results || [];
+          if (cards.length > 0) {
+            setItems(cards);
+            setLoading(false);
+            setRefreshing(false);
+            return;
+          }
+        }
+      }
+
+      const cuisine = append ? CUISINES_POOL[loadPage % CUISINES_POOL.length] : (params.cuisine || 'all');
       const vibe = params.vibe || 'all';
       const loc = params.location || 'New York';
-      // Use POST method as required by the backend
+
       const res = await fetch(`${API_URL}/api/recommendations`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          comfort,
-          cuisine,
-          vibe,
-          location: loc,
-        }),
+        body: JSON.stringify({ comfort, cuisine, vibe, location: loc }),
       });
+
       if (res.ok) {
         const data = await res.json();
-        setItems(data.recommendations || data.results || []);
+        const newItems = data.recommendations || data.results || [];
+
+        if (!append) {
+          setItems(newItems);
+          setCached(cacheKey, data);
+        } else {
+          // Deduplicate by name
+          const existingNames = new Set(items.map((i: any) => i.name || i.dish_name));
+          const unique = newItems.filter((i: any) => !existingNames.has(i.name || i.dish_name));
+          if (unique.length === 0) {
+            setHasMore(false);
+          } else {
+            setItems(prev => [...prev, ...unique]);
+          }
+        }
       }
     } catch (e) {
       console.log('Recommendations error:', e);
     } finally {
       setLoading(false);
       setRefreshing(false);
+      setLoadingMore(false);
     }
-  }, [params.comfort, params.cuisine, params.vibe, params.location]);
+  }, [comfort, params.cuisine, params.vibe, params.location, loadPage, items, getCached, setCached, cacheKey]);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => { fetchData(); }, []);
+
+  const handleLoadMore = useCallback(() => {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    setLoadPage(prev => prev + 1);
+    fetchData(true);
+  }, [loadingMore, hasMore, fetchData]);
+
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    setLoadPage(0);
+    setHasMore(true);
+    fetchData();
+  }, [fetchData]);
 
   const title = params.sort === 'hidden-gems' ? 'Hidden Gems' : params.sort === 'distance' ? 'Near You' : 'Recommendations';
+
+  const renderFooter = () => {
+    if (!hasMore) {
+      return (
+        <View style={styles.footerEnd}>
+          <Text style={[styles.footerText, { color: colors.textMuted }]}>You've seen all recommendations</Text>
+        </View>
+      );
+    }
+    if (loadingMore) {
+      return (
+        <View style={styles.footerLoading}>
+          <ActivityIndicator size="small" color={COLORS.primary} />
+          <Text style={[styles.footerText, { color: colors.textMuted }]}>Loading more...</Text>
+        </View>
+      );
+    }
+    return null;
+  };
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
@@ -92,11 +157,14 @@ export default function RecommendationsScreen() {
           keyExtractor={(item, i) => item.id || `rec-${i}`}
           contentContainerStyle={styles.list}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchData(); }} tintColor={COLORS.primary} />
+            <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={COLORS.primary} />
           }
           renderItem={({ item }) => (
-            <RecommendationCard dish={item} mode={params.comfort || 'dine-out'} />
+            <RecommendationCard dish={item} mode={comfort} />
           )}
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.3}
+          ListFooterComponent={renderFooter}
           ListEmptyComponent={
             <EmptyState
               icon="search-outline"
@@ -134,4 +202,12 @@ const styles = StyleSheet.create({
   loadingText: { fontSize: 14 },
   list: { padding: 16, gap: 20 },
   cardWrap: { marginBottom: 0 },
+  footerLoading: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    gap: 8, paddingVertical: 24,
+  },
+  footerEnd: {
+    alignItems: 'center', paddingVertical: 24,
+  },
+  footerText: { fontSize: 13, fontWeight: '500' },
 });
