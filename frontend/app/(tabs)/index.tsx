@@ -262,7 +262,7 @@ export default function FeedScreen() {
                   <Lock size={12} color={C.secondary} />
                   <Text style={st.promoteBtnText}>Promote</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={st.discoverBtnWrap} onPress={() => router.push('/recommendations')} activeOpacity={0.8}>
+                <TouchableOpacity style={st.discoverBtnWrap} onPress={() => router.push(`/recommendations?comfort=${mode}&location=${encodeURIComponent(city)}`)} activeOpacity={0.8}>
                   <LinearGradient colors={C.gradient} style={st.discoverBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
                     <Sparkles size={12} color="#FFF" />
                     <Text style={st.discoverBtnText}>Discover</Text>

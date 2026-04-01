@@ -18,6 +18,14 @@ const MODES = {
     { key: 'doordash', label: 'DoorDash', color: CC.doorDash, emoji: '🏃',
       action: (r) => Linking.openURL(`https://www.doordash.com/search/store/${encodeURIComponent(r)}`) },
   ],
+  'prepare-it': [
+    { key: 'cook', label: 'Cook This', color: CC.primary, emoji: '👨‍🍳',
+      action: (r, d) => Alert.alert('Recipe', `Opening recipe for ${d}...`) },
+    { key: 'grocery', label: 'Grocery Cart', color: CC.instacart, emoji: '🛒',
+      action: (r, d) => Alert.alert('Grocery', `Adding ${d} ingredients to cart...`) },
+    { key: 'video', label: 'Watch Recipe', color: '#FF0000', emoji: '▶️',
+      action: (r, d) => Linking.openURL(`https://www.youtube.com/results?search_query=${encodeURIComponent(d + ' recipe')}`) },
+  ],
   'cook-at-home': [
     { key: 'cook', label: 'Cook This', color: CC.primary, emoji: '👨‍🍳',
       action: (r, d) => Alert.alert('Recipe', `Opening recipe for ${d}...`) },
@@ -31,7 +39,9 @@ const MODES = {
 export default function ServicePills({ mode = 'dine-out', restaurant = '', dishName = '' }) {
   const [expanded, setExpanded] = useState(false);
   const pills = MODES[mode] || MODES['dine-out'];
-  const modeLabel = mode === 'dine-out' ? 'Dine Out' : mode === 'order-in' ? 'Order In' : 'Cook at Home';
+  const modeLabel = mode === 'dine-out' ? 'Dine Out' 
+    : mode === 'order-in' ? 'Order In' 
+    : 'Cook at Home';
 
   return (
     <View style={s.wrap}>
