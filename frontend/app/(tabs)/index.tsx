@@ -406,7 +406,7 @@ const st = StyleSheet.create({
   searchPanel: {
     marginHorizontal: 12,
     marginTop: 24,
-    backgroundColor: 'rgba(18,18,18,0.88)',
+    backgroundColor: 'rgba(30,30,30,0.55)',
     borderRadius: 18,
     paddingVertical: 14,
     paddingHorizontal: 16,
