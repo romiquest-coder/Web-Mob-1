@@ -454,7 +454,7 @@ const st = StyleSheet.create({
     height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginVertical: 10,
   },
   actionRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
+    flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'flex-end',
   },
   panelDivider: {
     width: 1, height: 18, backgroundColor: 'rgba(255,255,255,0.15)', marginHorizontal: 4,
