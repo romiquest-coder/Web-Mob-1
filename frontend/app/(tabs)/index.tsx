@@ -277,7 +277,7 @@ export default function FeedScreen() {
 
           {/* ═══ SEARCH / FILTER PANEL ═══ */}
           <View style={st.searchPanel}>
-            {/* Row 1: Mode + Location */}
+            {/* Row 1: Mode + Location + Discover */}
             <View style={st.panelRow1}>
               <View style={st.modeLocationRow}>
                 <Dice3 size={15} color="rgba(180,160,220,0.8)" />
@@ -290,21 +290,6 @@ export default function FeedScreen() {
                 <Text style={st.dotSep}>·</Text>
                 <MapPin size={15} color={C.primary} />
                 <Text style={st.locationText} numberOfLines={1}>{city}</Text>
-              </View>
-            </View>
-
-            {/* Divider line */}
-            <View style={st.panelHLine} />
-
-            {/* Row 2: Refine + Vibe + Promote + Discover */}
-            <View style={st.panelRow2}>
-              <Text style={st.refineLabel}>Refine:</Text>
-              <InlineDropdown label="Vibe" options={VIBE_OPTIONS} value={vibe} onSelect={setVibe} />
-              <View style={st.row2Buttons}>
-                <TouchableOpacity style={st.promoteBtn} activeOpacity={0.7}>
-                  <Lock size={12} color={C.secondary} />
-                  <Text style={st.promoteBtnText}>Promote</Text>
-                </TouchableOpacity>
                 <TouchableOpacity style={st.discoverBtnWrap} onPress={() => router.push(`/recommendations?comfort=${mode}&location=${encodeURIComponent(city)}`)} activeOpacity={0.8}>
                   <LinearGradient colors={C.gradient} style={st.discoverBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
                     <Sparkles size={12} color="#FFF" />
@@ -314,8 +299,13 @@ export default function FeedScreen() {
               </View>
             </View>
 
-            {/* Row 3: Cuisine + Diet */}
-            <View style={st.panelRow3}>
+            {/* Divider */}
+            <View style={st.panelHLine} />
+
+            {/* Row 2 (bottom): Vibe · Cuisine · Diet — all 3 in one line */}
+            <View style={st.refineRow}>
+              <InlineDropdown label="Vibe" options={VIBE_OPTIONS} value={vibe} onSelect={setVibe} />
+              <Text style={st.dotSep}>·</Text>
               <InlineDropdown label="Cuisine" options={CUISINE_OPTIONS} value={cuisine} onSelect={setCuisine} />
               <Text style={st.dotSep}>·</Text>
               <InlineDropdown label="Diet" options={DIET_OPTIONS} value={diet} onSelect={setDiet} />
