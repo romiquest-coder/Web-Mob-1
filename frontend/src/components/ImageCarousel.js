@@ -116,16 +116,32 @@ export default memo(function ImageCarousel({
 
       {/* ── Top-Right: Open / Closed Glass Badge ── */}
       {isOpen !== undefined && (
-        <View style={[s.glassBadgeTopRight, isOpen ? s.badgeOpen : s.badgeClosed]}>
+        <View style={[s.glassBadgeTopRight, isOpen ? s.badgeOpen : s.badgeClosed, imgs.length > 1 && { top: 40 }]}>
           <View style={[s.statusDot, { backgroundColor: isOpen ? '#34D399' : '#FCA5A5' }]} />
           <Text style={s.badgeText}>{isOpen ? 'Open' : 'Closed'}</Text>
         </View>
       )}
 
-      {/* ── Bottom-Left: Cuisine Glass Tag (floating above gradient) ── */}
-      {cuisineTag ? (
-        <View style={s.glassTagBottom}>
-          <Text style={s.glassTagText}>{cuisineTag}</Text>
+      {/* ── Top-Right: Slide Counter ── */}
+      {imgs.length > 1 && (
+        <View style={s.slideCounter}>
+          <Text style={s.slideCounterText}>{activeIdx + 1}/{imgs.length}</Text>
+        </View>
+      )}
+
+      {/* ── Bottom-Left: Cuisine + Vibe Glass Tags (floating above gradient) ── */}
+      {(cuisineTag || vibeTag) ? (
+        <View style={s.bottomTagRow}>
+          {cuisineTag ? (
+            <View style={s.glassTagBottom}>
+              <Text style={s.glassTagText}>{cuisineTag}</Text>
+            </View>
+          ) : null}
+          {vibeTag ? (
+            <View style={s.vibeTag}>
+              <Text style={s.vibeTagText}>{vibeTag}</Text>
+            </View>
+          ) : null}
         </View>
       ) : null}
 
@@ -233,6 +249,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 6,
     borderWidth: 1,
+    zIndex: 5,
   },
   badgeOpen: {
     backgroundColor: 'rgba(16,185,129,0.22)',
@@ -255,10 +272,15 @@ const s = StyleSheet.create({
   },
 
   // ── Bottom-Left Cuisine Glass Tag ──
-  glassTagBottom: {
+  bottomTagRow: {
     position: 'absolute',
     bottom: 32,
     left: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  glassTagBottom: {
     backgroundColor: GLASS_BG,
     borderWidth: 1,
     borderColor: GLASS_BORDER,
@@ -271,6 +293,38 @@ const s = StyleSheet.create({
     fontWeight: '700',
     color: '#FFFFFF',
     letterSpacing: 0.3,
+  },
+  vibeTag: {
+    backgroundColor: GLASS_BG,
+    borderWidth: 1,
+    borderColor: GLASS_BORDER,
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  vibeTagText: {
+    fontSize: 10,
+    fontWeight: '500',
+    color: '#FFFFFF',
+  },
+
+  // ── Top-Right Slide Counter ──
+  slideCounter: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    backgroundColor: GLASS_DARK_BG,
+    borderWidth: 1,
+    borderColor: GLASS_DARK_BORDER,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+    zIndex: 10,
+  },
+  slideCounterText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '500',
   },
 
   // ── Dot Indicators ──
