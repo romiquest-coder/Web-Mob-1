@@ -277,38 +277,47 @@ export default function FeedScreen() {
 
           {/* ═══ SEARCH / FILTER PANEL ═══ */}
           <View style={st.searchPanel}>
-            {/* Row 1: Mode + Location + Discover */}
-            <View style={st.panelRow1}>
-              <View style={st.modeLocationRow}>
-                <Dice3 size={15} color="rgba(180,160,220,0.8)" />
-                <InlineDropdown
-                  label="Mode"
-                  options={MODE_OPTIONS}
-                  value={mode}
-                  onSelect={setMode}
-                />
-                <Text style={st.dotSep}>·</Text>
-                <MapPin size={15} color={C.primary} />
-                <Text style={st.locationText} numberOfLines={1}>{city}</Text>
-                <TouchableOpacity style={st.discoverBtnWrap} onPress={() => router.push(`/recommendations?comfort=${mode}&location=${encodeURIComponent(city)}`)} activeOpacity={0.8}>
-                  <LinearGradient colors={C.gradient} style={st.discoverBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
-                    <Sparkles size={12} color="#FFF" />
-                    <Text style={st.discoverBtnText}>Discover</Text>
-                  </LinearGradient>
-                </TouchableOpacity>
-              </View>
+            {/* Row 1: Mode + Location */}
+            <View style={st.modeLocationRow}>
+              <Dice3 size={15} color="rgba(180,160,220,0.8)" />
+              <InlineDropdown
+                label="Mode"
+                options={MODE_OPTIONS}
+                value={mode}
+                onSelect={setMode}
+              />
+              <Text style={st.dotSep}>·</Text>
+              <MapPin size={15} color={C.primary} />
+              <Text style={st.locationText} numberOfLines={1}>{city}</Text>
             </View>
 
             {/* Divider */}
             <View style={st.panelHLine} />
 
-            {/* Row 2 (bottom): Vibe · Cuisine · Diet — all 3 in one line */}
+            {/* Row 2: Promote + Discover (left-aligned) */}
+            <View style={st.actionRow}>
+              <TouchableOpacity style={st.promoteBtn} activeOpacity={0.7}>
+                <Lock size={12} color={C.secondary} />
+                <Text style={st.promoteBtnText}>Promote</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={st.discoverBtnWrap} onPress={() => router.push(`/recommendations?comfort=${mode}&location=${encodeURIComponent(city)}`)} activeOpacity={0.8}>
+                <LinearGradient colors={C.gradient} style={st.discoverBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
+                  <Sparkles size={12} color="#FFF" />
+                  <Text style={st.discoverBtnText}>Discover</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
+
+            {/* Divider */}
+            <View style={st.panelHLine} />
+
+            {/* Row 3: Cuisine · Diet · Vibe (bottom line) */}
             <View style={st.refineRow}>
-              <InlineDropdown label="Vibe" options={VIBE_OPTIONS} value={vibe} onSelect={setVibe} />
-              <Text style={st.dotSep}>·</Text>
               <InlineDropdown label="Cuisine" options={CUISINE_OPTIONS} value={cuisine} onSelect={setCuisine} />
               <Text style={st.dotSep}>·</Text>
               <InlineDropdown label="Diet" options={DIET_OPTIONS} value={diet} onSelect={setDiet} />
+              <Text style={st.dotSep}>·</Text>
+              <InlineDropdown label="Vibe" options={VIBE_OPTIONS} value={vibe} onSelect={setVibe} />
             </View>
           </View>
         </View>
@@ -443,6 +452,9 @@ const st = StyleSheet.create({
   dotSep: { fontSize: 16, color: 'rgba(255,255,255,0.3)', marginHorizontal: 2 },
   panelHLine: {
     height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginVertical: 10,
+  },
+  actionRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
   },
   panelDivider: {
     width: 1, height: 18, backgroundColor: 'rgba(255,255,255,0.15)', marginHorizontal: 4,
