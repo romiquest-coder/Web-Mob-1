@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, memo } from 'react';
 import {
   View, Text, TouchableOpacity, TextInput, StyleSheet,
   Dimensions,
@@ -20,7 +20,7 @@ const TAG_COLORS = {
   organic: CC.organic, vegetarian: CC.vegan,
 };
 
-export default function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
+export default memo(function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
   const { colors: tc, isDark } = useTheme();
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(dish.likes || 0);
@@ -165,7 +165,7 @@ export default function RecommendationCard({ dish = {}, mode = 'dine-out' }) {
       </View>
     </View>
   );
-}
+});
 
 const s = StyleSheet.create({
   card: {

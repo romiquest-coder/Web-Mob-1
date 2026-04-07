@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Layers, ThumbsDown } from 'lucide-react-native';
 import { CARD_COLORS as CC } from '../constants/colors';
 import { RepostIcon, FoodCardIcon } from './CustomIcons';
 
-export default function EngagementBar({
+export default memo(function EngagementBar({
   reposts = 0,
   reviews = 0,
   foodlistCount = 0,
@@ -49,7 +49,7 @@ export default function EngagementBar({
       </TouchableOpacity>
     </View>
   );
-}
+});
 
 const s = StyleSheet.create({
   bar: {

@@ -9,6 +9,7 @@ import { useRouter } from 'expo-router';
 import { useTheme } from '../src/contexts/ThemeContext';
 import QuestCard from '../src/components/cards/QuestCard';
 import EmptyState from '../src/components/ui/EmptyState';
+import { SkeletonList } from '../src/components/ui/SkeletonCard';
 import { COLORS, API_URL } from '../src/constants/theme';
 
 const { width: SCREEN_W } = Dimensions.get('window');
@@ -45,9 +46,7 @@ export default function QuestsScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
-        </View>
+        <SkeletonList count={2} dark={isDark} />
       ) : (
         <ScrollView
           contentContainerStyle={styles.content}

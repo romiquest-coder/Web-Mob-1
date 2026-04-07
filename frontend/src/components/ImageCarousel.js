@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, memo } from 'react';
 import {
   View, Text, ScrollView, Dimensions, StyleSheet,
 } from 'react-native';
@@ -23,7 +23,7 @@ function optimizeImageUrl(url) {
   return url;
 }
 
-export default function ImageCarousel({
+export default memo(function ImageCarousel({
   images = [],
   rating,
   priceRange,
@@ -145,7 +145,7 @@ export default function ImageCarousel({
       )}
     </View>
   );
-}
+});
 
 // ─── Premium Styles ───────────────────────────────
 const GLASS_BG = 'rgba(255,255,255,0.14)';
