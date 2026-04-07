@@ -10,6 +10,7 @@ import { useTheme } from '../src/contexts/ThemeContext';
 import QuestCard from '../src/components/cards/QuestCard';
 import EmptyState from '../src/components/ui/EmptyState';
 import { SkeletonList } from '../src/components/ui/SkeletonCard';
+import { usePrefetch } from '../src/contexts/PrefetchContext';
 import { COLORS, API_URL } from '../src/constants/theme';
 
 const { width: SCREEN_W } = Dimensions.get('window');
@@ -20,18 +21,30 @@ export default function QuestsScreen() {
   const [quest, setQuest] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const { getCached, setCached } = usePrefetch();
 
   const fetchQuest = useCallback(async () => {
+    // Cache-first for instant load
+    const cached = getCached('quests:Sydney, Australia');
+    if (cached) {
+      setQuest(cached);
+      setLoading(false);
+      return;
+    }
     try {
-      const res = await fetch(`${API_URL}/api/quests/daily?city=New%20York`);
-      if (res.ok) setQuest(await res.json());
+      const res = await fetch(`${API_URL}/api/quests/daily?city=Sydney%2C%20Australia`);
+      if (res.ok) {
+        const data = await res.json();
+        setQuest(data);
+        setCached('quests:Sydney, Australia', data);
+      }
     } catch (e) {
       console.log('Quest fetch error:', e);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [getCached, setCached]);
 
   useEffect(() => { fetchQuest(); }, [fetchQuest]);
 

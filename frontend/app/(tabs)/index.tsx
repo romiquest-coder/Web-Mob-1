@@ -143,7 +143,7 @@ export default function FeedScreen() {
   const router = useRouter();
   const { isDark } = useTheme();
   const { user } = useAuth();
-  const { setCached } = usePrefetch();
+  const { getCached, setCached, prefetchForLocation } = usePrefetch();
   const tc = themeColors(isDark);
 
   const [city, setCity] = useState('Sydney, Australia');
@@ -157,6 +157,21 @@ export default function FeedScreen() {
   const [loading, setLoading] = useState(true);
 
   const fetchData = useCallback(async () => {
+    // Try cache first for instant load
+    const cachedFeed = getCached(`home-feed:${city}`);
+    const cachedQuests = getCached(`quests:${city}`);
+    if (cachedFeed || cachedQuests) {
+      if (cachedFeed) {
+        const posts = cachedFeed.posts || cachedFeed.feed || [];
+        setFeed(posts);
+      }
+      if (cachedQuests) {
+        setQuests(cachedQuests.quests || []);
+      }
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
       const [feedRes, questRes] = await Promise.all([
@@ -170,19 +185,24 @@ export default function FeedScreen() {
         const d = await feedRes.json();
         const posts = d.posts || d.feed || [];
         setFeed(posts);
-        setCached('home-feed', d);
+        setCached(`home-feed:${city}`, d);
       }
       if (questRes.ok) {
         const d = await questRes.json();
         setQuests(d.quests || []);
-        setCached('quests', d);
+        setCached(`quests:${city}`, d);
       }
     } catch {
       /* silent */
     } finally {
       setLoading(false);
     }
-  }, [city, setCached]);
+  }, [city, getCached, setCached]);
+
+  // Prefetch all pages when city changes
+  useEffect(() => {
+    prefetchForLocation(city);
+  }, [city, prefetchForLocation]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 

@@ -10,6 +10,7 @@ import EventCard from '../src/components/cards/EventCard';
 import EmptyState from '../src/components/ui/EmptyState';
 import { SkeletonList } from '../src/components/ui/SkeletonCard';
 import { useTheme } from '../src/contexts/ThemeContext';
+import { usePrefetch } from '../src/contexts/PrefetchContext';
 import { COLORS, API_URL } from '../src/constants/theme';
 
 export default function EventsScreen() {
@@ -20,8 +21,19 @@ export default function EventsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  const { getCached, setCached } = usePrefetch();
 
   const fetchEvents = useCallback(async (append = false) => {
+    // Cache-first on initial load
+    if (!append) {
+      const cached = getCached('events:New York');
+      if (cached) {
+        const cachedEvents = cached.events || [];
+        setEvents(cachedEvents);
+        setLoading(false);
+        return;
+      }
+    }
     try {
       const res = await fetch(`${API_URL}/api/home/feed`, {
         method: 'POST',

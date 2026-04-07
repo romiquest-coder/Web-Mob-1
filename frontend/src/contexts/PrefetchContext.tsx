@@ -12,6 +12,7 @@ type PrefetchContextType = {
   getCached: (key: string) => any | null;
   setCached: (key: string, data: any) => void;
   prefetchAll: () => void;
+  prefetchForLocation: (city: string) => void;
   invalidate: (key: string) => void;
 };
 
@@ -21,6 +22,7 @@ const PrefetchContext = createContext<PrefetchContextType>({
   getCached: () => null,
   setCached: () => {},
   prefetchAll: () => {},
+  prefetchForLocation: () => {},
   invalidate: () => {},
 });
 
@@ -64,46 +66,54 @@ export function PrefetchProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const prefetchForLocation = useCallback((city: string) => {
+    const encoded = encodeURIComponent(city);
+    const tasks = [
+      // Recommendations — all 3 modes
+      fetchAndCache(`recommendations:dine-out`, '/api/recommendations', {
+        method: 'POST',
+        body: JSON.stringify({ location: city, comfort: 'any', mode: 'dine-out' }),
+      }),
+      fetchAndCache(`recommendations:order-in`, '/api/recommendations', {
+        method: 'POST',
+        body: JSON.stringify({ location: city, comfort: 'any', mode: 'order-in' }),
+      }),
+      fetchAndCache(`recommendations:prepare-it`, '/api/recommendations', {
+        method: 'POST',
+        body: JSON.stringify({ location: city, comfort: 'any', mode: 'prepare-it' }),
+      }),
+      // Home feed
+      fetchAndCache(`home-feed:${city}`, '/api/home/foodie-feed', {
+        method: 'POST',
+        body: JSON.stringify({ location: city }),
+      }),
+      // Quests
+      fetchAndCache(`quests:${city}`, `/api/quests/daily?city=${encoded}`),
+      // Events (uses home feed endpoint)
+      fetchAndCache(`events:${city}`, '/api/home/feed', {
+        method: 'POST',
+        body: JSON.stringify({ location: city, user_preferences: {} }),
+      }),
+      // Communities
+      fetchAndCache('communities', '/api/communities'),
+      // Foodie posts feed
+      fetchAndCache('posts-feed', '/api/posts/feed?tab=feed&limit=20&offset=0'),
+    ];
+
+    Promise.allSettled(tasks).then(() => {
+      console.log(`[Prefetch] All pages prefetched for ${city}`);
+    });
+  }, [fetchAndCache]);
+
   const prefetchAll = useCallback(() => {
     if (prefetched.current) return;
     prefetched.current = true;
 
-    // Wait for app to be interactive first
     InteractionManager.runAfterInteractions(() => {
-      // Prefetch all major pages in parallel
-      const tasks = [
-        // Home feed
-        fetchAndCache('home-feed', '/api/home/foodie-feed', {
-          method: 'POST',
-          body: JSON.stringify({ location: 'Sydney, Australia' }),
-        }),
-        // Recommendations - all 3 modes
-        fetchAndCache('recommendations:dine-out', '/api/recommendations', {
-          method: 'POST',
-          body: JSON.stringify({ location: 'New York', comfort: 'any', mode: 'dine-out' }),
-        }),
-        fetchAndCache('recommendations:order-in', '/api/recommendations', {
-          method: 'POST',
-          body: JSON.stringify({ location: 'New York', comfort: 'any', mode: 'order-in' }),
-        }),
-        fetchAndCache('recommendations:prepare-it', '/api/recommendations', {
-          method: 'POST',
-          body: JSON.stringify({ location: 'New York', comfort: 'any', mode: 'prepare-it' }),
-        }),
-        // Quests
-        fetchAndCache('quests', '/api/quests/daily?city=Sydney%2C%20Australia'),
-        // Foodie feed
-        fetchAndCache('foodie-feed', '/api/home/foodie-feed', {
-          method: 'POST',
-          body: JSON.stringify({ location: 'New York' }),
-        }),
-      ];
-
-      Promise.allSettled(tasks).then(() => {
-        console.log('[Prefetch] All pages prefetched');
-      });
+      // Default location — will be re-prefetched if user changes city
+      prefetchForLocation('Sydney, Australia');
     });
-  }, [fetchAndCache]);
+  }, [prefetchForLocation]);
 
   // Prefetch everything on app startup
   useEffect(() => {
@@ -111,7 +121,7 @@ export function PrefetchProvider({ children }: { children: React.ReactNode }) {
   }, [prefetchAll]);
 
   return (
-    <PrefetchContext.Provider value={{ getCached, setCached, prefetchAll, invalidate }}>
+    <PrefetchContext.Provider value={{ getCached, setCached, prefetchAll, prefetchForLocation, invalidate }}>
       {children}
     </PrefetchContext.Provider>
   );

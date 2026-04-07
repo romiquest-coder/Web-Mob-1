@@ -5,6 +5,7 @@ import { ArrowLeft, Plus, Users } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../src/contexts/ThemeContext';
+import { usePrefetch } from '../src/contexts/PrefetchContext';
 import { SkeletonList } from '../src/components/ui/SkeletonCard';
 import { apiFetch } from '../src/utils/api';
 import { C, themeColors, COLORS } from '../src/constants/theme';
@@ -18,8 +19,19 @@ export default function CommunitiesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  const { getCached, setCached } = usePrefetch();
 
   const fetchCommunities = useCallback(async (append = false) => {
+    // Cache-first on initial load
+    if (!append) {
+      const cached = getCached('communities');
+      if (cached) {
+        const items = cached.communities || cached || [];
+        setCommunities(items);
+        setLoading(false);
+        return;
+      }
+    }
     try {
       const r = await apiFetch('/api/communities');
       if (r.ok) {

@@ -8,6 +8,7 @@ import { ArrowLeft } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../src/contexts/AuthContext';
 import { useTheme } from '../src/contexts/ThemeContext';
+import { usePrefetch } from '../src/contexts/PrefetchContext';
 import RecommendationCard from '../src/components/RecommendationCard';
 import EmptyState from '../src/components/ui/EmptyState';
 import { SkeletonList } from '../src/components/ui/SkeletonCard';
@@ -26,6 +27,7 @@ export default function FoodieFeedScreen() {
   const { colors, isDark } = useTheme();
   const { tab: paramTab } = useLocalSearchParams<{ tab?: string }>();
   const { user } = useAuth();
+  const { getCached, setCached } = usePrefetch();
   const [activeTab, setActiveTab] = useState(paramTab || 'feed');
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,6 +37,17 @@ export default function FoodieFeedScreen() {
   const [page, setPage] = useState(0);
 
   const fetchPosts = useCallback(async (append = false) => {
+    // Cache-first on initial load
+    if (!append) {
+      const cached = getCached('posts-feed');
+      if (cached) {
+        const cachedPosts = cached.posts || [];
+        setPosts(cachedPosts);
+        setLoading(false);
+        setHasMore(cachedPosts.length >= 10);
+        return;
+      }
+    }
     try {
       const offset = append ? posts.length : 0;
       const headers: any = { 'Content-Type': 'application/json' };
@@ -54,6 +67,7 @@ export default function FoodieFeedScreen() {
         } else {
           setPosts(newPosts);
           setHasMore(newPosts.length >= 10);
+          setCached('posts-feed', data);
         }
       }
     } catch (e) {
