@@ -15,13 +15,14 @@ import { C, T, S, themeColors, FALLBACK_IMG, API_URL } from '../../src/constants
 import LoadingScreen from '../../src/components/ui/LoadingScreen';
 import { SkeletonList } from '../../src/components/ui/SkeletonCard';
 import FadeInView from '../../src/components/ui/FadeInView';
+import HeroBackground from '../../src/components/HeroBackground';
 
 const { width: W } = Dimensions.get('window');
 
 const HERO_CTAS = [
   { line1: 'Find Your Table', line2Prefix: 'in ', line2UseCity: true, accent: '#FF6B35' },
-  { line1: 'Order Delivered', line2Prefix: '', line2Text: 'to your door', line2UseCity: false, accent: '#8B5CF6' },
-  { line1: 'Cook Tonight', line2Prefix: '', line2Text: 'at home', line2UseCity: false, accent: '#10B981' },
+  { line1: 'Order Delivered', line2Prefix: '', line2Text: 'to your door', line2UseCity: false, accent: '#FF6B35' },
+  { line1: 'Cook Tonight', line2Prefix: '', line2Text: 'at home', line2UseCity: false, accent: '#FF6B35' },
 ];
 
 const VIBE_OPTIONS = [
@@ -249,40 +250,29 @@ export default function FeedScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
 
         {/* ═══ HERO SECTION ═══ */}
-        <View style={[st.hero, { backgroundColor: isDark ? '#0A0A0A' : '#111111' }]}>
-          {/* Subtle gradient accent */}
+        <View style={st.hero}>
+          <HeroBackground mode={['dine-out', 'order-in', 'prepare-it'][ctaIdx]} vibe="" />
           <LinearGradient
-            colors={[`${currentCta.accent}18`, 'transparent']}
-            start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+            colors={['rgba(0,0,0,0.10)', 'rgba(0,0,0,0.55)', 'rgba(0,0,0,0.88)']}
+            locations={[0, 0.5, 1]}
             style={StyleSheet.absoluteFillObject}
           />
 
-          {/* Animated Hero CTA Text */}
+          {/* Animated Hero CTA Text + Surprise CTA — all left-aligned after accent */}
           <View style={st.heroContent}>
             <Animated.View style={[st.heroTextRow, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
               <Animated.View style={[st.heroAccent, { backgroundColor: currentCta.accent, transform: [{ scaleY: accentWidth }] }]} />
               <View style={st.heroTextBlock}>
                 <Text style={st.heroLine1}>{currentCta.line1}</Text>
                 <Text style={[st.heroLine2, { color: currentCta.accent }]}>{ctaLine2}</Text>
+                <TouchableOpacity onPress={() => router.push('/surprise')} activeOpacity={0.7} style={st.aiMini}>
+                  <Sparkles size={13} color={C.secondary} />
+                  <Text style={st.aiMiniText}>
+                    Surprise Me — <Text style={st.aiMiniHighlight}>Let AI Suggest</Text>
+                  </Text>
+                </TouchableOpacity>
               </View>
             </Animated.View>
-            <TouchableOpacity onPress={() => router.push('/surprise')} activeOpacity={0.8}>
-              <LinearGradient
-                colors={['rgba(255,107,53,0.18)', 'rgba(139,92,246,0.18)']}
-                start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-                style={st.aiBox}
-              >
-                <View style={st.aiBoxInner}>
-                  <View style={st.aiIconWrap}>
-                    <Dice3 size={18} color={C.secondary} />
-                  </View>
-                  <Text style={st.aiBoxText}>
-                    Surprise Me — <Text style={st.aiBoxHighlight}>Let AI Suggest</Text>
-                  </Text>
-                  <Sparkles size={14} color={C.secondary} style={{ opacity: 0.7 }} />
-                </View>
-              </LinearGradient>
-            </TouchableOpacity>
           </View>
 
           {/* ═══ SEARCH / FILTER PANEL ═══ */}
@@ -421,7 +411,7 @@ const st = StyleSheet.create({
   safe: { flex: 1 },
 
   /* ── Hero ── */
-  hero: { position: 'relative', overflow: 'hidden', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  hero: { position: 'relative', minHeight: 420, overflow: 'hidden', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   heroImg: { width: '100%', height: 420, position: 'absolute', top: 0, left: 0 },
   heroContent: { paddingHorizontal: 22, paddingTop: 36, paddingBottom: 8, flexDirection: 'column' },
   heroTextRow: { flexDirection: 'row', alignItems: 'stretch', marginBottom: 18 },
@@ -435,24 +425,14 @@ const st = StyleSheet.create({
     fontSize: 34, fontWeight: '800', color: C.secondary, lineHeight: 40,
     letterSpacing: -0.5,
   },
-  aiBox: {
-    borderRadius: 999, borderWidth: 1,
-    borderColor: 'rgba(255,107,53,0.35)',
-    overflow: 'hidden',
+  aiMini: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    marginTop: 10,
   },
-  aiBoxInner: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-    paddingVertical: 10, paddingHorizontal: 16,
+  aiMiniText: {
+    fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.7)',
   },
-  aiIconWrap: {
-    width: 30, height: 30, borderRadius: 15,
-    backgroundColor: 'rgba(255,107,53,0.2)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  aiBoxText: {
-    flex: 1, fontSize: 15, fontWeight: '700', color: '#FFFFFF',
-  },
-  aiBoxHighlight: {
+  aiMiniHighlight: {
     color: C.secondary, fontWeight: '700',
   },
 
