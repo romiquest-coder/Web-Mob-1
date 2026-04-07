@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView, Image,
-  ActivityIndicator, Dimensions, FlatList, Modal, Animated,
+  ActivityIndicator, Dimensions, FlatList, Modal, Animated, Easing,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MapPin, ChevronDown, Sparkles, Lock, Dice3 } from 'lucide-react-native';
@@ -15,9 +15,14 @@ import { C, T, S, themeColors, FALLBACK_IMG, API_URL } from '../../src/constants
 import LoadingScreen from '../../src/components/ui/LoadingScreen';
 import { SkeletonList } from '../../src/components/ui/SkeletonCard';
 import FadeInView from '../../src/components/ui/FadeInView';
-import HeroBackground from '../../src/components/HeroBackground';
 
 const { width: W } = Dimensions.get('window');
+
+const HERO_CTAS = [
+  { line1: 'Find Your Table', line2Prefix: 'in ', line2UseCity: true, accent: '#FF6B35' },
+  { line1: 'Order Delivered', line2Prefix: '', line2Text: 'to your door', line2UseCity: false, accent: '#8B5CF6' },
+  { line1: 'Cook Tonight', line2Prefix: '', line2Text: 'at home', line2UseCity: false, accent: '#10B981' },
+];
 
 const VIBE_OPTIONS = [
   { value: '', label: 'Any Vibe' },
@@ -152,6 +157,39 @@ export default function FeedScreen() {
   const [cuisine, setCuisine] = useState('');
   const [diet, setDiet] = useState('');
 
+  // ── Animated Hero CTA ──
+  const [ctaIdx, setCtaIdx] = useState(0);
+  const fadeAnim = useRef(new Animated.Value(1)).current;
+  const slideAnim = useRef(new Animated.Value(0)).current;
+  const accentWidth = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(accentWidth, {
+      toValue: 1,
+      duration: 600,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+
+    const interval = setInterval(() => {
+      Animated.parallel([
+        Animated.timing(fadeAnim, { toValue: 0, duration: 350, useNativeDriver: true }),
+        Animated.timing(slideAnim, { toValue: -18, duration: 350, useNativeDriver: true }),
+      ]).start(() => {
+        setCtaIdx(prev => (prev + 1) % HERO_CTAS.length);
+        slideAnim.setValue(18);
+        Animated.parallel([
+          Animated.timing(fadeAnim, { toValue: 1, duration: 400, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+          Animated.timing(slideAnim, { toValue: 0, duration: 400, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+        ]).start();
+      });
+    }, 4000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const currentCta = HERO_CTAS[ctaIdx];
+  const ctaLine2 = currentCta.line2UseCity ? `${currentCta.line2Prefix}${city.split(',')[0]}` : currentCta.line2Text;
+
   const [feed, setFeed] = useState<any[]>([]);
   const [quests, setQuests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -211,27 +249,23 @@ export default function FeedScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
 
         {/* ═══ HERO SECTION ═══ */}
-        <View style={st.hero}>
-          <HeroBackground mode={mode} vibe={vibe} />
+        <View style={[st.hero, { backgroundColor: isDark ? '#0A0A0A' : '#111111' }]}>
+          {/* Subtle gradient accent */}
           <LinearGradient
-            colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.65)', 'rgba(0,0,0,0.85)']}
-            locations={[0, 0.55, 1]}
+            colors={[`${currentCta.accent}18`, 'transparent']}
+            start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
             style={StyleSheet.absoluteFillObject}
           />
 
-          {/* Hero Text Content */}
+          {/* Animated Hero CTA Text */}
           <View style={st.heroContent}>
-            <View style={st.heroTextRow}>
-              <View style={st.heroAccent} />
+            <Animated.View style={[st.heroTextRow, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
+              <Animated.View style={[st.heroAccent, { backgroundColor: currentCta.accent, transform: [{ scaleY: accentWidth }] }]} />
               <View style={st.heroTextBlock}>
-                <Text style={st.heroLine1}>
-                  {mode === 'dine-out' ? 'Find Your Table' : mode === 'order-in' ? 'Order Delivered' : 'Cook Tonight'}
-                </Text>
-                <Text style={st.heroLine2}>
-                  {mode === 'dine-out' ? `in ${city.split(',')[0]}` : mode === 'order-in' ? 'to your door' : 'at home'}
-                </Text>
+                <Text style={st.heroLine1}>{currentCta.line1}</Text>
+                <Text style={[st.heroLine2, { color: currentCta.accent }]}>{ctaLine2}</Text>
               </View>
-            </View>
+            </Animated.View>
             <TouchableOpacity onPress={() => router.push('/surprise')} activeOpacity={0.8}>
               <LinearGradient
                 colors={['rgba(255,107,53,0.18)', 'rgba(139,92,246,0.18)']}
@@ -387,9 +421,9 @@ const st = StyleSheet.create({
   safe: { flex: 1 },
 
   /* ── Hero ── */
-  hero: { position: 'relative', minHeight: 420 },
+  hero: { position: 'relative', overflow: 'hidden', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   heroImg: { width: '100%', height: 420, position: 'absolute', top: 0, left: 0 },
-  heroContent: { paddingHorizontal: 22, paddingTop: 32, flexDirection: 'column' },
+  heroContent: { paddingHorizontal: 22, paddingTop: 36, paddingBottom: 8, flexDirection: 'column' },
   heroTextRow: { flexDirection: 'row', alignItems: 'stretch', marginBottom: 18 },
   heroAccent: { width: 5, backgroundColor: C.primary, borderRadius: 3, marginRight: 14 },
   heroTextBlock: { flex: 1 },
