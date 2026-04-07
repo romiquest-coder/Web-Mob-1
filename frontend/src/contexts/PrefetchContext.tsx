@@ -68,19 +68,27 @@ export function PrefetchProvider({ children }: { children: React.ReactNode }) {
 
   const prefetchForLocation = useCallback((city: string) => {
     const encoded = encodeURIComponent(city);
+
+    // Map frontend modes to backend comfort values
+    const modeToComfort: Record<string, string> = {
+      'dine-out': 'dine-out',
+      'order-in': 'dine-in',
+      'prepare-it': 'cook-at-home',
+    };
+
     const tasks = [
-      // Recommendations — all 3 modes
+      // Recommendations — all 3 modes with correct comfort values
       fetchAndCache(`recommendations:dine-out`, '/api/recommendations', {
         method: 'POST',
-        body: JSON.stringify({ location: city, comfort: 'any', mode: 'dine-out' }),
+        body: JSON.stringify({ location: city, comfort: 'dine-out' }),
       }),
       fetchAndCache(`recommendations:order-in`, '/api/recommendations', {
         method: 'POST',
-        body: JSON.stringify({ location: city, comfort: 'any', mode: 'order-in' }),
+        body: JSON.stringify({ location: city, comfort: 'dine-in' }),
       }),
       fetchAndCache(`recommendations:prepare-it`, '/api/recommendations', {
         method: 'POST',
-        body: JSON.stringify({ location: city, comfort: 'any', mode: 'prepare-it' }),
+        body: JSON.stringify({ location: city, comfort: 'cook-at-home' }),
       }),
       // Home feed
       fetchAndCache(`home-feed:${city}`, '/api/home/foodie-feed', {

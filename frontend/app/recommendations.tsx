@@ -28,6 +28,13 @@ export default function RecommendationsScreen() {
   const [loadPage, setLoadPage] = useState(0);
 
   const comfort = params.comfort || 'dine-out';
+  // Map frontend mode names to backend comfort values
+  const comfortMap: Record<string, string> = {
+    'dine-out': 'dine-out',
+    'order-in': 'dine-in',
+    'prepare-it': 'cook-at-home',
+  };
+  const backendComfort = comfortMap[comfort] || comfort;
   const cacheKey = `recommendations:${comfort}`;
 
   const fetchData = useCallback(async (append = false) => {
@@ -53,7 +60,7 @@ export default function RecommendationsScreen() {
       const res = await fetch(`${API_URL}/api/recommendations`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ comfort, cuisine, vibe, location: loc }),
+        body: JSON.stringify({ comfort: backendComfort, cuisine, vibe, location: loc }),
       });
 
       if (res.ok) {
