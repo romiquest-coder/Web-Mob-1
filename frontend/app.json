@@ -53,7 +53,8 @@
           "cameraPermission": "Snap food photos to create FoodCards"
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true
