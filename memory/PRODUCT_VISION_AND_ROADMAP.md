@@ -92,8 +92,10 @@ FoodQuest is built for everyone who eats — but we acquire users in layers:
 |---|---|---|
 | Comment field name mismatch (`content` vs `text`) | Comments silently fail for all users | `post-detail.tsx:65` / `comments.py:28` |
 | Feed pagination protocol mismatch (offset vs cursor) | Infinite scroll broken — same page repeated | `foodie-feed.tsx` / `posts.py:347` |
-| Saved Addresses route missing | Users can't save Home/Work addresses | `location.py` — route doesn't exist |
-| Network Activity handler truncated | Partial backend stub | `foodcard.py:678+` |
+
+> **Audit corrections (June 2026):** Two items initially flagged as bugs were false positives from the static analysis:
+> - *Saved Addresses* — Full CRUD exists in `location.py` (lines 186, 197, 230) plus recent-places routes. The mobile frontend simply needs to call these endpoints.
+> - *Network Activity* — Handler is complete at lines 678–738 of `foodcard.py`. Gets followed users → fetches reposts → enriches with post data → returns activity feed. No truncation.
 
 ### Feature Gaps (P3 Backlog — Not Yet Started)
 - Direct Messaging (routes exist in mobile, not wired)
@@ -115,7 +117,7 @@ FoodQuest is built for everyone who eats — but we acquire users in layers:
 ## 7. PRODUCT ROADMAP
 
 ### Guiding Principles for Prioritization
-1. **Fix before build** — No new features until the 4 critical bugs are resolved
+1. **Fix before build** — No new features until the 2 confirmed bugs are resolved
 2. **Platform parity always** — Every change lands in both repos simultaneously
 3. **Retention before acquisition** — The gamification loop must be airtight before we market
 4. **B2B unlocks scale** — Restaurant tools are the monetization engine; consumer growth fills the network
